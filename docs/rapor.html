@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>TableFlow Proje Raporu</title>
+<style>
+ @page { size: A4; margin: 16mm 14mm; }
+ body { font-family: Helvetica, Arial, sans-serif; color:#1d2433; font-size: 11pt; line-height: 1.45; }
+ h1 { font-size: 26pt; margin: 0 0 6pt; } h2 { font-size: 15pt; margin: 18pt 0 6pt; border-bottom: 2px solid #1d2433; padding-bottom: 3pt; }
+ .no { display:inline-block; background:#d9562b; color:#fff; border-radius: 6px; padding: 0 7px; margin-right: 8px; font-size: 12pt; }
+ .kapak { height: 245mm; display:flex; flex-direction:column; justify-content:center; page-break-after: always; }
+ .kapak .alt { color:#6b7486; font-size: 13pt; }
+ pre { background:#141a26; color:#e3e7f1; padding: 8pt 10pt; border-radius: 6px; font-size: 8.2pt; line-height:1.35; white-space: pre-wrap; page-break-inside: avoid; }
+ code { font-family: Menlo, Consolas, monospace; } p code, li code, td code { background:#eef0f4; padding: 0 3px; border-radius:3px; font-size: 9.5pt; }
+ figure { margin: 10pt 0; page-break-inside: avoid; } img { max-width: 100%; border: 1px solid #d5d9e0; border-radius: 6px; }
+ figcaption { font-size: 9pt; color:#6b7486; margin-top: 3pt; }
+ .req { background:#fbf1d9; border-left: 4px solid #c58a12; padding: 6pt 9pt; }
+ table.mini { border-collapse: collapse; } table.mini td, table.mini th { border:1px solid #d5d9e0; padding: 3pt 9pt; } .n { text-align:right; }
+ section { page-break-before: always; }
+</style></head><body>
+<div class="kapak">
+  <div class="alt">BLM3041 Veritabanı Sistemleri · Laboratuvar Projesi 2026-27</div>
+  <h1>TableFlow</h1>
+  <div style="font-size:16pt">Restoran Masa ve Sipariş Yönetim Sistemi</div>
+  <p class="alt" style="margin-top:20pt">Grup üyeleri</p><ul><li>Ad Soyad — Öğrenci No</li><li>Ad Soyad — Öğrenci No</li><li>Ad Soyad — Öğrenci No</li></ul>
+  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + Bootstrap 5<br>Rapor tarihi: 11.12.2026</p>
+</div>
+
+<section style="page-break-before:auto"><h2>Proje özeti</h2>
+<p>TableFlow; masaların boş/dolu/rezerve durumunu izleyen, müşteriler için rezervasyon alan, garsonların masalara sipariş
+girdiği, siparişlerin mutfak ekranına düştüğü ve günlük ciro ile en çok satan ürünlerin raporlandığı bir restoran
+uygulamasıdır. İş kurallarının büyük bölümü veritabanında (kısıtlar, trigger'lar, fonksiyonlar, roller) uygulanır;
+arayüz bu nesneleri çağırır ve her ekranda "SQL'i göster" paneliyle çalıştırdığı SQL'i gösterir.</p>
+<ul>
+<li><b>Masalar</b> (garson, yönetici): masa planı, sipariş açma</li>
+<li><b>Sipariş</b>: menüden kalem ekleme, adet değiştirme, silme, servis, adisyon, hesap kapatma</li>
+<li><b>Mutfak</b> (mutfak): bekleyen / hazırlanan / hazır kalemler</li>
+<li><b>Rezervasyon</b>: müşteri arama (index), uygun masa bulma (fonksiyon), rezervasyon (trigger)</li>
+<li><b>Menü</b> (yönetici yazar, garson okur), <b>Raporlar</b> ve <b>Yönetim</b> (yalnız yönetici)</li>
+</ul>
+<figure><img src="ekran/01_giris.png" alt="Giriş ekranı"><figcaption>Giriş ekranı</figcaption></figure>
+</section>
+
+<section><h2>ER diyagramı</h2><figure><img src="er_diagram.png" alt="TableFlow ER diyagramı (9 tablo)"><figcaption>TableFlow ER diyagramı (9 tablo)</figcaption></figure>
+<p>Kardinaliteler: bir kategori çok ürün içerir; bir ürün çok sipariş kaleminde geçer; bir sipariş çok kalemden oluşur;
+bir masada zaman içinde çok sipariş ve rezervasyon olur; bir garson çok sipariş alır; bir müşteri çok rezervasyon yapar ve
+siparişlere opsiyonel olarak bağlanır. <code>islem_log</code> trigger'ların yazdığı bağımsız olay tablosudur.</p></section>
+
+<section><h2>Tablolar</h2><figure><img src="ekran/tablo_personel.png" alt="personel tablosu (12 kayıt)"><figcaption>personel tablosu (12 kayıt)</figcaption></figure><figure><img src="ekran/tablo_masa.png" alt="masa tablosu (16 kayıt)"><figcaption>masa tablosu (16 kayıt)</figcaption></figure><figure><img src="ekran/tablo_musteri.png" alt="musteri tablosu (1220 kayıt)"><figcaption>musteri tablosu (1220 kayıt)</figcaption></figure><figure><img src="ekran/tablo_kategori.png" alt="kategori tablosu (10 kayıt)"><figcaption>kategori tablosu (10 kayıt)</figcaption></figure><figure><img src="ekran/tablo_urun.png" alt="urun tablosu (40 kayıt)"><figcaption>urun tablosu (40 kayıt)</figcaption></figure><figure><img src="ekran/tablo_siparis.png" alt="siparis tablosu (248 kayıt)"><figcaption>siparis tablosu (248 kayıt)</figcaption></figure><figure><img src="ekran/tablo_siparis_kalemi.png" alt="siparis_kalemi tablosu (1293 kayıt)"><figcaption>siparis_kalemi tablosu (1293 kayıt)</figcaption></figure><figure><img src="ekran/tablo_rezervasyon.png" alt="rezervasyon tablosu (32 kayıt)"><figcaption>rezervasyon tablosu (32 kayıt)</figcaption></figure><figure><img src="ekran/tablo_islem_log.png" alt="islem_log tablosu (16 kayıt)"><figcaption>islem_log tablosu (16 kayıt)</figcaption></figure></section>
+
+<section><h2><span class="no">1</span>En az 4 tablo, her tabloda en az 10 kayıt</h2><p class="req">Veritabanında 9 tablo vardır; tümünde 10'dan fazla kayıt bulunur (sql/07_seed.sql).</p><table class='mini'><tr><th>Tablo</th><th>Kayıt</th></tr><tr><td><code>personel</code></td><td class='n'>12</td></tr><tr><td><code>masa</code></td><td class='n'>16</td></tr><tr><td><code>musteri</code></td><td class='n'>1220</td></tr><tr><td><code>kategori</code></td><td class='n'>10</td></tr><tr><td><code>urun</code></td><td class='n'>40</td></tr><tr><td><code>siparis</code></td><td class='n'>248</td></tr><tr><td><code>siparis_kalemi</code></td><td class='n'>1293</td></tr><tr><td><code>rezervasyon</code></td><td class='n'>32</td></tr><tr><td><code>islem_log</code></td><td class='n'>16</td></tr></table></section><section><h2><span class="no">2</span>Primary key ve foreign key kısıtları</h2><p class="req">Her tablonun PRIMARY KEY'i vardır; 8 FOREIGN KEY ilişkisi ER diyagramındaki ilişkilere karşılık gelir.</p><pre><code>CREATE TABLE siparis (
+    siparis_id     INTEGER        PRIMARY KEY DEFAULT nextval(&#x27;siparis_seq&#x27;),
+    masa_id        INTEGER        NOT NULL,
+    personel_id    INTEGER        NOT NULL,
+    musteri_id     INTEGER,
+    kisi_sayisi    SMALLINT       NOT NULL DEFAULT 1,
+    acilis         TIMESTAMP      NOT NULL DEFAULT now(),
+    kapanis        TIMESTAMP,
+    durum          VARCHAR(10)    NOT NULL DEFAULT &#x27;acik&#x27;,
+    odeme_turu     VARCHAR(10),
+    indirim_yuzde  NUMERIC(4,1)   NOT NULL DEFAULT 0,
+    toplam_tutar   NUMERIC(10,2)  NOT NULL DEFAULT 0,
+    odenen_tutar   NUMERIC(10,2)  GENERATED ALWAYS AS
+                   (ROUND(toplam_tutar * (100 - indirim_yuzde) / 100, 2)) STORED,
+    CONSTRAINT fk_siparis_masa     FOREIGN KEY (masa_id)     REFERENCES masa (masa_id)         ON DELETE RESTRICT,
+    CONSTRAINT fk_siparis_personel FOREIGN KEY (personel_id) REFERENCES personel (personel_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_siparis_musteri  FOREIGN KEY (musteri_id)  REFERENCES musteri (musteri_id)   ON DELETE SET NULL,
+    CONSTRAINT chk_siparis_kisi    CHECK (kisi_sayisi BETWEEN 1 AND 12),
+    CONSTRAINT chk_siparis_durum   CHECK (durum IN (&#x27;acik&#x27;, &#x27;odendi&#x27;, &#x27;iptal&#x27;)),
+    CONSTRAINT chk_siparis_odeme   CHECK (odeme_turu IN (&#x27;nakit&#x27;, &#x27;kart&#x27;)),
+    CONSTRAINT chk_siparis_indirim CHECK (indirim_yuzde BETWEEN 0 AND 50),
+    CONSTRAINT chk_siparis_toplam  CHECK (toplam_tutar &gt;= 0),
+    CONSTRAINT chk_siparis_kapanis CHECK (kapanis IS NULL OR kapanis &gt;= acilis),
+    -- ödenen siparişin ödeme türü olmalı ve boş olmamalı
+    CONSTRAINT chk_siparis_odendi  CHECK (durum &lt;&gt; &#x27;odendi&#x27; OR (odeme_turu IS NOT NULL AND toplam_tutar &gt; 0))
+);</code></pre><pre><code>CREATE TABLE siparis_kalemi (
+    kalem_id     SERIAL        PRIMARY KEY,
+    siparis_id   INTEGER       NOT NULL,
+    urun_id      INTEGER       NOT NULL,
+    adet         SMALLINT      NOT NULL,
+    birim_fiyat  NUMERIC(8,2)  NOT NULL,          -- trigger menüden kopyalar
+    aciklama     VARCHAR(100),
+    durum        VARCHAR(15)   NOT NULL DEFAULT &#x27;bekliyor&#x27;,
+    eklenme      TIMESTAMP     NOT NULL DEFAULT now(),
+    CONSTRAINT fk_kalem_siparis FOREIGN KEY (siparis_id) REFERENCES siparis (siparis_id) ON DELETE CASCADE,
+    CONSTRAINT fk_kalem_urun    FOREIGN KEY (urun_id)    REFERENCES urun (urun_id)       ON DELETE RESTRICT,
+    CONSTRAINT chk_kalem_adet   CHECK (adet BETWEEN 1 AND 20),                            -- sayı kısıtı
+    CONSTRAINT chk_kalem_fiyat  CHECK (birim_fiyat &gt; 0),
+    CONSTRAINT chk_kalem_durum  CHECK (durum IN (&#x27;bekliyor&#x27;, &#x27;hazirlaniyor&#x27;, &#x27;hazir&#x27;, &#x27;servis&#x27;))
+);</code></pre></section><section><h2><span class="no">3</span>Silme kısıtı ve sayı kısıtı</h2><p class="req">Silme kısıtı: <code>ON DELETE RESTRICT</code> (ürünü olan kategori, siparişte geçen ürün, siparişi olan personel silinemez). Sayı kısıtları: <code>CHECK</code> ile kapasite 2–12, fiyat &gt; 0, adet 1–20, indirim 0–50. Arayüzde Menü › Kategoriler › sil ve Sipariş › Adet ile tetiklenir.</p><pre><code>CREATE TABLE urun (
+    urun_id       INTEGER       PRIMARY KEY DEFAULT nextval(&#x27;urun_seq&#x27;),
+    kategori_id   INTEGER       NOT NULL,
+    ad            VARCHAR(60)   NOT NULL UNIQUE,
+    fiyat         NUMERIC(8,2)  NOT NULL,
+    hazirlama_dk  SMALLINT      NOT NULL DEFAULT 10,
+    aktif         BOOLEAN       NOT NULL DEFAULT TRUE,
+    CONSTRAINT fk_urun_kategori FOREIGN KEY (kategori_id)
+        REFERENCES kategori (kategori_id) ON DELETE RESTRICT ON UPDATE CASCADE,  -- silme kısıtı
+    CONSTRAINT chk_urun_fiyat     CHECK (fiyat &gt; 0 AND fiyat &lt;= 10000),           -- sayı kısıtı
+    CONSTRAINT chk_urun_hazirlama CHECK (hazirlama_dk BETWEEN 0 AND 120)
+);</code></pre><pre><code>CREATE TABLE masa (
+    masa_id   SERIAL       PRIMARY KEY,
+    masa_no   SMALLINT     NOT NULL UNIQUE,
+    kapasite  SMALLINT     NOT NULL,
+    bolge     VARCHAR(10)  NOT NULL DEFAULT &#x27;salon&#x27;,
+    durum     VARCHAR(10)  NOT NULL DEFAULT &#x27;bos&#x27;,
+    CONSTRAINT chk_masa_no       CHECK (masa_no &gt; 0),
+    CONSTRAINT chk_masa_kapasite CHECK (kapasite BETWEEN 2 AND 12),          -- sayı kısıtı
+    CONSTRAINT chk_masa_bolge    CHECK (bolge IN (&#x27;salon&#x27;, &#x27;bahce&#x27;, &#x27;teras&#x27;)),
+    CONSTRAINT chk_masa_durum    CHECK (durum IN (&#x27;bos&#x27;, &#x27;dolu&#x27;, &#x27;rezerve&#x27;))
+);</code></pre><figure><img src="ekran/07_menu_restrict.png" alt="Menü: ürünü olan &#x27;Tatlılar&#x27; kategorisini silme denemesi → ON DELETE RESTRICT mesajı"><figcaption>Menü: ürünü olan &#x27;Tatlılar&#x27; kategorisini silme denemesi → ON DELETE RESTRICT mesajı</figcaption></figure></section><section><h2><span class="no">4</span>Arayüzden insert, update, delete</h2><p class="req">Sipariş ekranında kalem ekleme (INSERT), adet değiştirme (UPDATE), kalem silme (DELETE); ayrıca menü, rezervasyon ve personel ekranlarında ekleme/güncelleme/silme vardır (app/queries.py).</p><pre><code>INSERT INTO siparis_kalemi (siparis_id, urun_id, adet, aciklama)
+VALUES (:siparis_id, :urun_id, :adet, NULLIF(:aciklama, &#x27;&#x27;))</code></pre><pre><code>UPDATE siparis_kalemi
+SET adet = :adet
+WHERE kalem_id = :kalem_id AND siparis_id = :siparis_id</code></pre><pre><code>DELETE FROM siparis_kalemi
+WHERE kalem_id = :kalem_id AND siparis_id = :siparis_id</code></pre><pre><code>UPDATE urun
+SET fiyat = :fiyat, hazirlama_dk = :hazirlama_dk, aktif = :aktif
+WHERE urun_id = :urun_id</code></pre><pre><code>INSERT INTO rezervasyon (masa_id, musteri_id, zaman, kisi_sayisi, aciklama)
+VALUES (:masa_id, :musteri_id, :zaman, :kisi, NULLIF(:aciklama, &#x27;&#x27;))
+RETURNING rezervasyon_id</code></pre><figure><img src="ekran/03_siparis_trigger.png" alt="Sipariş ekranı: kalem eklenince trigger mesajı ekrana düşer"><figcaption>Sipariş ekranı: kalem eklenince trigger mesajı ekrana düşer</figcaption></figure></section><section><h2><span class="no">5</span>Girilen değere göre sonuç listeleyen sorgu</h2><p class="req">Rezervasyon ekranında telefon ya da isim girilir, eşleşen müşteriler listelenir; seçilen müşterinin rezervasyonları view'dan gelir. Kişi sayısı / saat / bölge girilerek uygun masalar listelenir.</p><pre><code>SELECT musteri_id, ad_soyad, telefon, kayit_tarihi
+FROM musteri
+WHERE telefon LIKE :desen
+ORDER BY telefon
+LIMIT 25</code></pre><pre><code>SELECT *
+FROM v_rezervasyon_detay
+WHERE musteri_id = :musteri_id
+ORDER BY zaman DESC</code></pre></section><section><h2><span class="no">6</span>Arayüzden çağrılan view</h2><p class="req">Üç view vardır: masa planı (<code>v_masa_durumu</code>), mutfak ekranı (<code>v_mutfak_kuyrugu</code>), rezervasyon listesi (<code>v_rezervasyon_detay</code>).</p><pre><code>CREATE VIEW v_mutfak_kuyrugu AS
+SELECT k.kalem_id,
+       k.siparis_id,
+       m.masa_no,
+       u.ad                                                   AS urun,
+       c.ad                                                   AS kategori,
+       k.adet,
+       k.aciklama,
+       k.durum,
+       k.eklenme,
+       (EXTRACT(EPOCH FROM now() - k.eklenme) / 60)::int      AS bekleme_dk,
+       u.hazirlama_dk,
+       (now() - k.eklenme) &gt; make_interval(mins =&gt; u.hazirlama_dk) AS gecikti,
+       p.ad_soyad                                             AS garson
+FROM siparis_kalemi k
+JOIN siparis  s ON s.siparis_id  = k.siparis_id
+JOIN masa     m ON m.masa_id     = s.masa_id
+JOIN urun     u ON u.urun_id     = k.urun_id
+JOIN kategori c ON c.kategori_id = u.kategori_id
+JOIN personel p ON p.personel_id = s.personel_id
+WHERE s.durum = &#x27;acik&#x27;
+  AND k.durum IN (&#x27;bekliyor&#x27;, &#x27;hazirlaniyor&#x27;, &#x27;hazir&#x27;);</code></pre><pre><code>SELECT *
+FROM v_mutfak_kuyrugu
+ORDER BY eklenme</code></pre><figure><img src="ekran/02_masalar.png" alt="Masa planı (v_masa_durumu)"><figcaption>Masa planı (v_masa_durumu)</figcaption></figure><figure><img src="ekran/04_mutfak.png" alt="Mutfak ekranı (v_mutfak_kuyrugu)"><figcaption>Mutfak ekranı (v_mutfak_kuyrugu)</figcaption></figure></section><section><h2><span class="no">7</span>Index ve index üzerinden arama</h2><p class="req">Müşteri araması <code>idx_musteri_telefon</code> (telefon text_pattern_ops) ve <code>idx_musteri_ad</code> (lower(ad_soyad) ifade index'i) üzerinden çalışır. musteri tablosunda 1.220 kayıt vardır; arayüz aramanın EXPLAIN planını gösterir ve kullanılan index'in adını yazar.</p><pre><code>CREATE INDEX idx_musteri_telefon ON musteri (telefon text_pattern_ops);</code></pre><pre><code>CREATE INDEX idx_musteri_ad ON musteri (lower(ad_soyad) text_pattern_ops);</code></pre><pre><code>SELECT musteri_id, ad_soyad, telefon, kayit_tarihi
+FROM musteri
+WHERE telefon LIKE :desen
+ORDER BY telefon
+LIMIT 25</code></pre><figure><img src="ekran/05_rezervasyon_index.png" alt="Telefonla müşteri arama: planner idx_musteri_telefon index&#x27;ini kullandı"><figcaption>Telefonla müşteri arama: planner idx_musteri_telefon index&#x27;ini kullandı</figcaption></figure></section><section><h2><span class="no">8</span>Sequence ile otomatik değer</h2><p class="req"><code>siparis_seq</code> (1001'den) sipariş numarasını, <code>urun_seq</code> (100'den) ürün kodunu üretir. Arayüzden INSERT'te id verilmez; sequence DEFAULT ile atar ve yeni numara ekranda gösterilir.</p><pre><code>CREATE SEQUENCE urun_seq    START WITH 100  INCREMENT BY 1 NO CYCLE;   -- menü ürün kodu</code></pre><pre><code>CREATE SEQUENCE siparis_seq START WITH 1001 INCREMENT BY 1 NO CYCLE;   -- adisyon / sipariş no</code></pre><pre><code>siparis_id  INTEGER  PRIMARY KEY DEFAULT nextval(&#x27;siparis_seq&#x27;)</code></pre><pre><code>INSERT INTO siparis (masa_id, personel_id, musteri_id, kisi_sayisi)
+VALUES (:masa_id, :personel_id, :musteri_id, :kisi_sayisi)
+RETURNING siparis_id</code></pre><pre><code>INSERT INTO urun (kategori_id, ad, fiyat, hazirlama_dk)
+VALUES (:kategori_id, :ad, :fiyat, :hazirlama_dk)
+RETURNING urun_id</code></pre></section><section><h2><span class="no">9</span>UNION / INTERSECT / EXCEPT</h2><p class="req">Üçü de kullanılır: masa hareket geçmişi (UNION), satılmayan ürünler (EXCEPT), sadık müşteriler (INTERSECT).</p><pre><code>SELECT u.urun_id, u.ad, k.ad AS kategori, u.fiyat
+FROM urun u
+JOIN kategori k ON k.kategori_id = u.kategori_id
+WHERE u.aktif
+EXCEPT
+SELECT u.urun_id, u.ad, k.ad, u.fiyat
+FROM siparis_kalemi sk
+JOIN siparis s  ON s.siparis_id = sk.siparis_id
+JOIN urun u     ON u.urun_id = sk.urun_id
+JOIN kategori k ON k.kategori_id = u.kategori_id
+WHERE s.durum = &#x27;odendi&#x27;
+  AND s.acilis &gt;= :bas AND s.acilis &lt; CAST(:bit AS date) + 1
+ORDER BY kategori, ad</code></pre><pre><code>SELECT r.zaman AS zaman, &#x27;Rezervasyon&#x27; AS olay,
+       mu.ad_soyad || &#x27; · &#x27; || r.kisi_sayisi || &#x27; kişi&#x27; AS detay, r.durum AS durum
+FROM rezervasyon r
+JOIN musteri mu ON mu.musteri_id = r.musteri_id
+WHERE r.masa_id = :masa_id
+  AND r.zaman &gt;= :tarih AND r.zaman &lt; CAST(:tarih AS date) + 1
+UNION
+SELECT s.acilis, &#x27;Sipariş açıldı&#x27;,
+       &#x27;#&#x27; || s.siparis_id || &#x27; · &#x27; || p.ad_soyad || &#x27; · &#x27; || s.kisi_sayisi || &#x27; kişi&#x27;, s.durum
+FROM siparis s
+JOIN personel p ON p.personel_id = s.personel_id
+WHERE s.masa_id = :masa_id
+  AND s.acilis &gt;= :tarih AND s.acilis &lt; CAST(:tarih AS date) + 1
+UNION
+SELECT s.kapanis, &#x27;Hesap kapandı&#x27;,
+       &#x27;#&#x27; || s.siparis_id || &#x27; · &#x27; || s.odenen_tutar || &#x27; ₺&#x27;, COALESCE(s.odeme_turu, s.durum)
+FROM siparis s
+WHERE s.masa_id = :masa_id
+  AND s.kapanis &gt;= :tarih AND s.kapanis &lt; CAST(:tarih AS date) + 1
+ORDER BY zaman</code></pre><pre><code>SELECT mu.musteri_id, mu.ad_soyad, mu.telefon
+FROM musteri mu
+JOIN rezervasyon r ON r.musteri_id = mu.musteri_id
+WHERE r.durum = &#x27;geldi&#x27;
+INTERSECT
+SELECT mu.musteri_id, mu.ad_soyad, mu.telefon
+FROM musteri mu
+JOIN siparis s ON s.musteri_id = mu.musteri_id
+WHERE s.durum = &#x27;odendi&#x27;
+  AND s.acilis &gt;= CURRENT_DATE - CAST(:gun AS int)
+ORDER BY ad_soyad</code></pre><figure><img src="ekran/12_rapor_except.png" alt="Raporlar › Satılmayan ürünler (EXCEPT)"><figcaption>Raporlar › Satılmayan ürünler (EXCEPT)</figcaption></figure><figure><img src="ekran/13_rapor_union.png" alt="Raporlar › Masa geçmişi (UNION)"><figcaption>Raporlar › Masa geçmişi (UNION)</figcaption></figure><figure><img src="ekran/14_rapor_intersect.png" alt="Raporlar › Sadık müşteriler (INTERSECT)"><figcaption>Raporlar › Sadık müşteriler (INTERSECT)</figcaption></figure></section><section><h2><span class="no">10</span>Aggregate fonksiyonlar ve HAVING</h2><p class="req">Garson performansı COUNT, SUM, AVG kullanır; alt sınırı arayüzden girilen HAVING koşuluyla süzülür.</p><pre><code>SELECT p.ad_soyad,
+       COUNT(s.siparis_id)               AS siparis_sayisi,
+       SUM(s.kisi_sayisi)                AS misafir,
+       SUM(s.odenen_tutar)               AS ciro,
+       ROUND(AVG(s.odenen_tutar), 2)     AS ort_adisyon,
+       ROUND(AVG(EXTRACT(EPOCH FROM s.kapanis - s.acilis) / 60)) AS ort_masa_suresi_dk
+FROM personel p
+JOIN siparis s ON s.personel_id = p.personel_id
+WHERE s.durum = &#x27;odendi&#x27;
+  AND s.acilis &gt;= :bas AND s.acilis &lt; CAST(:bit AS date) + 1
+GROUP BY p.personel_id, p.ad_soyad
+HAVING COUNT(s.siparis_id) &gt;= :min_siparis
+ORDER BY ciro DESC</code></pre><figure><img src="ekran/11_rapor_garson_having.png" alt="Raporlar › Garson performansı (HAVING)"><figcaption>Raporlar › Garson performansı (HAVING)</figcaption></figure></section><section><h2><span class="no">11</span>Parametreli 3+ fonksiyon, record ve cursor</h2><p class="req">Dört fonksiyon arayüzden parametre alır. <code>fn_adisyon</code> parametreli cursor'u OPEN/FETCH/CLOSE ile, <code>fn_en_cok_satanlar</code> FOR ... IN cursor ile dolaşır; ikisi de RECORD kullanır, fn_adisyon CREATE TYPE ile tanımlı <code>adisyon_satiri</code> döndürür.</p><pre><code>CREATE TYPE adisyon_satiri AS (
+    sira         INTEGER,
+    aciklama     VARCHAR(80),
+    adet         INTEGER,
+    birim_fiyat  NUMERIC(10,2),
+    tutar        NUMERIC(10,2),
+    satir_turu   VARCHAR(12)      -- kalem | ara_toplam | indirim | kdv | toplam
+);</code></pre><pre><code>CREATE FUNCTION fn_adisyon(p_siparis_id INTEGER, p_indirim NUMERIC DEFAULT NULL)
+RETURNS SETOF adisyon_satiri
+LANGUAGE plpgsql STABLE
+AS $$
+DECLARE
+    c_kalemler CURSOR (c_siparis INTEGER) FOR
+        SELECT u.ad,
+               k.birim_fiyat,
+               SUM(k.adet)                 AS adet,
+               SUM(k.adet * k.birim_fiyat) AS tutar
+        FROM siparis_kalemi k
+        JOIN urun u ON u.urun_id = k.urun_id
+        WHERE k.siparis_id = c_siparis
+        GROUP BY u.ad, k.birim_fiyat
+        ORDER BY MIN(k.kalem_id);
+    v_kalem       RECORD;
+    v_siparis     RECORD;
+    v_satir       adisyon_satiri;
+    v_sira        INTEGER       := 0;
+    v_ara_toplam  NUMERIC(10,2) := 0;
+    v_genel       NUMERIC(10,2);
+    v_indirim     NUMERIC(4,1);
+BEGIN
+    SELECT s.siparis_id, s.durum, s.indirim_yuzde, m.masa_no
+      INTO v_siparis
+      FROM siparis s JOIN masa m ON m.masa_id = s.masa_id
+     WHERE s.siparis_id = p_siparis_id;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION &#x27;Sipariş #% bulunamadı&#x27;, p_siparis_id;
+    END IF;
+
+    v_indirim := COALESCE(p_indirim, v_siparis.indirim_yuzde);
+    IF v_indirim &lt; 0 OR v_indirim &gt; 50 THEN
+        RAISE EXCEPTION &#x27;İndirim %%0 ile %%50 arasında olmalı (girilen: %)&#x27;, v_indirim;
+    END IF;
+
+    OPEN c_kalemler(p_siparis_id);
+    LOOP
+        FETCH c_kalemler INTO v_kalem;
+        EXIT WHEN NOT FOUND;
+
+        v_sira       := v_sira + 1;
+        v_ara_toplam := v_ara_toplam + v_kalem.tutar;
+        v_satir      := ROW(v_sira, v_kalem.ad, v_kalem.adet,
+                            v_kalem.birim_fiyat, v_kalem.tutar, &#x27;kalem&#x27;);
+        RETURN NEXT v_satir;
+    END LOOP;
+    CLOSE c_kalemler;
+
+    v_satir := ROW(NULL, &#x27;Ara toplam&#x27;, NULL, NULL, v_ara_toplam, &#x27;ara_toplam&#x27;);
+    RETURN NEXT v_satir;
+
+    v_genel := ROUND(v_ara_toplam * (100 - v_indirim) / 100, 2);
+    IF v_indirim &gt; 0 THEN
+        v_satir := ROW(NULL, &#x27;İndirim (%&#x27; || trim_scale(v_indirim) || &#x27;)&#x27;, NULL, NULL,
+                       v_genel - v_ara_toplam, &#x27;indirim&#x27;);
+        RETURN NEXT v_satir;
+    END IF;
+
+    v_satir := ROW(NULL, &#x27;KDV (%10, fiyatlara dahil)&#x27;, NULL, NULL,
+                   ROUND(v_genel * 10 / 110, 2), &#x27;kdv&#x27;);
+    RETURN NEXT v_satir;
+
+    v_satir := ROW(NULL, &#x27;GENEL TOPLAM&#x27;, NULL, NULL, v_genel, &#x27;toplam&#x27;);
+    RETURN NEXT v_satir;
+    RETURN;
+END;
+$$;</code></pre><pre><code>CREATE FUNCTION fn_en_cok_satanlar(p_bas DATE, p_bit DATE, p_limit INTEGER DEFAULT 10)
+RETURNS TABLE (sira INTEGER, urun_adi VARCHAR, kategori_adi VARCHAR,
+               toplam_adet BIGINT, ciro NUMERIC, pay_yuzde NUMERIC,
+               kumulatif_yuzde NUMERIC)
+LANGUAGE plpgsql STABLE
+AS $$
+DECLARE
+    c_satislar CURSOR (c_bas DATE, c_bit DATE) FOR
+        SELECT u.ad                        AS u_ad,
+               kt.ad                       AS kt_ad,
+               SUM(k.adet)                 AS adet,
+               SUM(k.adet * k.birim_fiyat) AS tutar
+        FROM siparis_kalemi k
+        JOIN siparis  s  ON s.siparis_id   = k.siparis_id
+        JOIN urun     u  ON u.urun_id      = k.urun_id
+        JOIN kategori kt ON kt.kategori_id = u.kategori_id
+        WHERE s.durum = &#x27;odendi&#x27;
+          AND s.acilis &gt;= c_bas
+          AND s.acilis &lt;  c_bit + 1
+        GROUP BY u.ad, kt.ad
+        ORDER BY adet DESC, tutar DESC;
+    v_rec    RECORD;
+    v_genel  NUMERIC := 0;
+    v_kum    NUMERIC := 0;
+    v_sira   INTEGER := 0;
+BEGIN
+    IF p_bas IS NULL OR p_bit IS NULL OR p_bit &lt; p_bas THEN
+        RAISE EXCEPTION &#x27;Geçersiz tarih aralığı: % – %&#x27;, p_bas, p_bit;
+    END IF;
+    IF p_limit IS NULL OR p_limit &lt; 1 OR p_limit &gt; 50 THEN
+        RAISE EXCEPTION &#x27;Listelenecek ürün sayısı 1 ile 50 arasında olmalı&#x27;;
+    END IF;
+
+    SELECT COALESCE(SUM(k.adet * k.birim_fiyat), 0)
+      INTO v_genel
+      FROM siparis_kalemi k
+      JOIN siparis s ON s.siparis_id = k.siparis_id
+     WHERE s.durum = &#x27;odendi&#x27; AND s.acilis &gt;= p_bas AND s.acilis &lt; p_bit + 1;
+
+    IF v_genel = 0 THEN
+        RAISE NOTICE &#x27;% – % arasında ödenmiş sipariş yok&#x27;, p_bas, p_bit;
+        RETURN;
+    END IF;
+
+    FOR v_rec IN c_satislar(p_bas, p_bit) LOOP
+        v_sira := v_sira + 1;
+        EXIT WHEN v_sira &gt; p_limit;
+        v_kum := v_kum + v_rec.tutar;
+
+        sira            := v_sira;
+        urun_adi        := v_rec.u_ad;
+        kategori_adi    := v_rec.kt_ad;
+        toplam_adet     := v_rec.adet;
+        ciro            := v_rec.tutar;
+        pay_yuzde       := ROUND(100 * v_rec.tutar / v_genel, 1);
+        kumulatif_yuzde := ROUND(100 * v_kum / v_genel, 1);
+        RETURN NEXT;
+    END LOOP;
+END;
+$$;</code></pre><pre><code>CREATE FUNCTION fn_musait_masalar(p_kisi INTEGER,
+                                  p_zaman TIMESTAMP,
+                                  p_bolge VARCHAR DEFAULT NULL)
+RETURNS TABLE (masa_id INTEGER, masa_no SMALLINT, bolge VARCHAR,
+               kapasite SMALLINT, bos_koltuk INTEGER)
+LANGUAGE plpgsql STABLE
+AS $$
+#variable_conflict use_column
+BEGIN
+    IF p_kisi IS NULL OR p_kisi &lt; 1 OR p_kisi &gt; 12 THEN
+        RAISE EXCEPTION &#x27;Kişi sayısı 1 ile 12 arasında olmalı (girilen: %)&#x27;, p_kisi;
+    END IF;
+    IF p_zaman &lt; now() - INTERVAL &#x27;15 minutes&#x27; THEN
+        RAISE EXCEPTION &#x27;Geçmiş bir saat için masa aranamaz (%)&#x27;, to_char(p_zaman, &#x27;DD.MM.YYYY HH24:MI&#x27;);
+    END IF;
+
+    RETURN QUERY
+    SELECT m.masa_id, m.masa_no, m.bolge, m.kapasite,
+           (m.kapasite - p_kisi)::INTEGER
+    FROM masa m
+    WHERE m.kapasite &gt;= p_kisi
+      AND (p_bolge IS NULL OR p_bolge = &#x27;&#x27; OR m.bolge = p_bolge)
+      AND NOT EXISTS (SELECT 1 FROM rezervasyon r
+                      WHERE r.masa_id = m.masa_id
+                        AND r.durum = &#x27;aktif&#x27;
+                        AND r.zaman &gt; p_zaman - INTERVAL &#x27;2 hours&#x27;
+                        AND r.zaman &lt; p_zaman + INTERVAL &#x27;2 hours&#x27;)
+      AND NOT (p_zaman &lt; now() + INTERVAL &#x27;2 hours&#x27;
+               AND EXISTS (SELECT 1 FROM siparis s
+                           WHERE s.masa_id = m.masa_id AND s.durum = &#x27;acik&#x27;))
+    ORDER BY m.kapasite - p_kisi, m.masa_no;
+END;
+$$;</code></pre><pre><code>CREATE FUNCTION fn_gunluk_ciro(p_tarih DATE)
+RETURNS TABLE (kategori_adi VARCHAR, siparis_sayisi BIGINT,
+               satilan_adet BIGINT, brut_ciro NUMERIC)
+LANGUAGE sql STABLE
+AS $$
+    SELECT COALESCE(kt.ad, &#x27;TOPLAM&#x27;)::VARCHAR,
+           COUNT(DISTINCT s.siparis_id),
+           SUM(k.adet),
+           SUM(k.adet * k.birim_fiyat)
+    FROM siparis s
+    JOIN siparis_kalemi k  ON k.siparis_id   = s.siparis_id
+    JOIN urun           u  ON u.urun_id      = k.urun_id
+    JOIN kategori       kt ON kt.kategori_id = u.kategori_id
+    WHERE s.durum = &#x27;odendi&#x27;
+      AND s.acilis &gt;= p_tarih
+      AND s.acilis &lt;  p_tarih + 1
+    GROUP BY ROLLUP (kt.ad)
+    ORDER BY GROUPING(kt.ad), SUM(k.adet * k.birim_fiyat) DESC;
+$$;</code></pre><figure><img src="ekran/10_rapor_en_cok_satanlar.png" alt="fn_en_cok_satanlar (cursor + record)"><figcaption>fn_en_cok_satanlar (cursor + record)</figcaption></figure><figure><img src="ekran/09_rapor_ciro.png" alt="fn_gunluk_ciro (ROLLUP)"><figcaption>fn_gunluk_ciro (ROLLUP)</figcaption></figure></section><section><h2><span class="no">12</span>2 trigger, arayüzden tetikleme ve bilgilendirme mesajı</h2><p class="req">Altı trigger vardır. Mesajlar <code>RAISE NOTICE</code> ile gönderilir; uygulama psycopg notice handler ile yakalayıp "Trigger" bildirimi olarak gösterir. Kural ihlalinde <code>RAISE EXCEPTION</code> işlemi geri alır.</p><pre><code>CREATE FUNCTION trg_fn_kalem_toplam()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_sid     INTEGER;
+    v_toplam  NUMERIC(10,2);
+    v_masa    SMALLINT;
+    v_urun    VARCHAR;
+    v_mesaj   TEXT;
+BEGIN
+    IF TG_OP = &#x27;DELETE&#x27; THEN
+        v_sid := OLD.siparis_id;
+        SELECT ad INTO v_urun FROM urun WHERE urun_id = OLD.urun_id;
+    ELSE
+        v_sid := NEW.siparis_id;
+        SELECT ad INTO v_urun FROM urun WHERE urun_id = NEW.urun_id;
+    END IF;
+
+    UPDATE siparis
+       SET toplam_tutar = (SELECT COALESCE(SUM(adet * birim_fiyat), 0)
+                             FROM siparis_kalemi WHERE siparis_id = v_sid)
+     WHERE siparis_id = v_sid
+    RETURNING toplam_tutar INTO v_toplam;
+
+    IF NOT FOUND THEN           -- sipariş silinirken CASCADE ile gelen silme
+        RETURN NULL;
+    END IF;
+
+    SELECT m.masa_no INTO v_masa
+      FROM siparis s JOIN masa m ON m.masa_id = s.masa_id
+     WHERE s.siparis_id = v_sid;
+
+    IF TG_OP = &#x27;INSERT&#x27; THEN
+        v_mesaj := format(&#x27;Masa %s: %s x %s mutfağa iletildi. Sipariş #%s toplamı %s ₺ oldu.&#x27;,
+                          v_masa, NEW.adet, v_urun, v_sid, v_toplam);
+    ELSIF TG_OP = &#x27;UPDATE&#x27; THEN
+        v_mesaj := format(&#x27;Masa %s: %s adedi %s → %s yapıldı. Sipariş #%s toplamı %s ₺.&#x27;,
+                          v_masa, v_urun, OLD.adet, NEW.adet, v_sid, v_toplam);
+    ELSE
+        v_mesaj := format(&#x27;Masa %s: %s x %s siparişten çıkarıldı. Sipariş #%s toplamı %s ₺.&#x27;,
+                          v_masa, OLD.adet, v_urun, v_sid, v_toplam);
+    END IF;
+
+    PERFORM fn_log_yaz(&#x27;siparis_kalemi&#x27;, TG_OP, v_mesaj);
+    RETURN NULL;
+END;
+$$;</code></pre><pre><code>CREATE TRIGGER trg_kalem_toplam
+AFTER INSERT OR DELETE OR UPDATE OF adet ON siparis_kalemi
+FOR EACH ROW EXECUTE PROCEDURE trg_fn_kalem_toplam();</code></pre><pre><code>CREATE FUNCTION trg_fn_rezervasyon_kontrol()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_masa     RECORD;
+    v_cakisan  RECORD;
+BEGIN
+    IF TG_OP = &#x27;UPDATE&#x27; THEN
+        IF OLD.durum &lt;&gt; &#x27;aktif&#x27; AND NEW.durum = &#x27;aktif&#x27; THEN
+            RAISE EXCEPTION &#x27;Rezervasyon #% &quot;%&quot; durumunda, yeniden aktif yapılamaz&#x27;, OLD.rezervasyon_id, OLD.durum;
+        END IF;
+        IF NEW.durum &lt;&gt; &#x27;aktif&#x27;
+           OR (NEW.masa_id = OLD.masa_id AND NEW.zaman = OLD.zaman AND NEW.kisi_sayisi = OLD.kisi_sayisi) THEN
+            RETURN NEW;          -- iptal / geldi / yalnız açıklama değişikliği
+        END IF;
+    END IF;
+
+    IF NEW.durum &lt;&gt; &#x27;aktif&#x27; THEN
+        RETURN NEW;
+    END IF;
+
+    SELECT masa_no, kapasite INTO v_masa FROM masa WHERE masa_id = NEW.masa_id;
+
+    IF NEW.zaman &lt; now() THEN
+        RAISE EXCEPTION &#x27;Geçmiş bir saate rezervasyon yapılamaz (%)&#x27;, to_char(NEW.zaman, &#x27;DD.MM.YYYY HH24:MI&#x27;);
+    END IF;
+    IF NEW.zaman::TIME &lt; TIME &#x27;11:00&#x27; OR NEW.zaman::TIME &gt; TIME &#x27;22:00&#x27; THEN
+        RAISE EXCEPTION &#x27;Rezervasyon saati 11:00 – 22:00 arasında olmalı (girilen: %)&#x27;, to_char(NEW.zaman, &#x27;HH24:MI&#x27;);
+    END IF;
+    IF NEW.kisi_sayisi &gt; v_masa.kapasite THEN
+        RAISE EXCEPTION &#x27;Masa % en fazla % kişilik; % kişilik rezervasyon yapılamaz&#x27;,
+                        v_masa.masa_no, v_masa.kapasite, NEW.kisi_sayisi;
+    END IF;
+
+    SELECT r.rezervasyon_id, r.zaman, mu.ad_soyad INTO v_cakisan
+      FROM rezervasyon r JOIN musteri mu ON mu.musteri_id = r.musteri_id
+     WHERE r.masa_id = NEW.masa_id
+       AND r.durum = &#x27;aktif&#x27;
+       AND r.rezervasyon_id &lt;&gt; NEW.rezervasyon_id
+       AND r.zaman &gt; NEW.zaman - INTERVAL &#x27;2 hours&#x27;
+       AND r.zaman &lt; NEW.zaman + INTERVAL &#x27;2 hours&#x27;
+     ORDER BY r.zaman
+     LIMIT 1;
+    IF FOUND THEN
+        RAISE EXCEPTION &#x27;Masa % için % saatinde % adına rezervasyon var (aynı masaya 2 saat arayla rezervasyon alınır)&#x27;,
+                        v_masa.masa_no, to_char(v_cakisan.zaman, &#x27;DD.MM HH24:MI&#x27;), v_cakisan.ad_soyad;
+    END IF;
+
+    RETURN NEW;
+END;
+$$;</code></pre><pre><code>CREATE TRIGGER trg_rezervasyon_kontrol
+BEFORE INSERT OR UPDATE ON rezervasyon
+FOR EACH ROW EXECUTE PROCEDURE trg_fn_rezervasyon_kontrol();</code></pre><figure><img src="ekran/06_rezervasyon_trigger.png" alt="Çakışan rezervasyonu trigger engelledi"><figcaption>Çakışan rezervasyonu trigger engelledi</figcaption></figure></section><section><h2><span class="no">13</span>En az 2 farklı rol ve yetki</h2><p class="req">Uygulamada admin, garson ve mutfak profilleri vardır. Her profil bir veritabanı rolüne karşılık gelir (tf_admin, tf_garson, tf_mutfak); uygulama her işlemde <code>SET LOCAL ROLE</code> ile o role geçer, böylece yetkiyi PostgreSQL de GRANT'lerle ayrıca denetler.</p><pre><code>-- tf_garson
+-- ---------------------------------------------------------------------
+GRANT SELECT ON masa, kategori, urun TO tf_garson;
+GRANT SELECT (personel_id, ad_soyad, rol, aktif) ON personel TO tf_garson;   -- sifre_hash hariç
+GRANT SELECT, INSERT          ON musteri        TO tf_garson;
+GRANT SELECT, INSERT, UPDATE  ON siparis        TO tf_garson;
+GRANT SELECT, INSERT, UPDATE, DELETE ON siparis_kalemi TO tf_garson;
+GRANT SELECT, INSERT, UPDATE  ON rezervasyon    TO tf_garson;
+GRANT SELECT ON v_masa_durumu, v_mutfak_kuyrugu, v_rezervasyon_detay TO tf_garson;
+GRANT USAGE ON SEQUENCE siparis_seq,
+                        siparis_kalemi_kalem_id_seq,
+                        rezervasyon_rezervasyon_id_seq,
+                        musteri_musteri_id_seq TO tf_garson;
+GRANT EXECUTE ON FUNCTION fn_musait_masalar(INTEGER, TIMESTAMP, VARCHAR),
+                          fn_adisyon(INTEGER, NUMERIC),
+                          fn_masa_durum_hesapla(INTEGER) TO tf_garson;
+-- garson menüde</code></pre><pre><code>GRANT SELECT ON v_mutfak_kuyrugu TO tf_mutfak;
+GRANT SELECT (kalem_id, siparis_id, durum) ON siparis_kalemi TO tf_mutfak;
+GRANT UPDATE (durum)                       ON siparis_kalemi TO tf_mutfak;</code></pre><pre><code>GRANT tf_admin, tf_garson, tf_mutfak TO tf_app;</code></pre><pre><code>SET LOCAL ROLE tf_garson;   -- app/db.py: her işlemin başında</code></pre><figure><img src="ekran/08_menu_garson_yetki.png" alt="Garson menüde fiyat değiştirmeyi denedi → PostgreSQL yetkiyi reddetti"><figcaption>Garson menüde fiyat değiştirmeyi denedi → PostgreSQL yetkiyi reddetti</figcaption></figure><figure><img src="ekran/15_yonetim.png" alt="Yönetim: personel/roller, yetki matrisi, sequence&#x27;lar, trigger log&#x27;u"><figcaption>Yönetim: personel/roller, yetki matrisi, sequence&#x27;lar, trigger log&#x27;u</figcaption></figure></section>
+
+<section><h2>Kurulum ve çalıştırma</h2>
+<pre><code>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -r requirements.txt
+PGUSER=postgres ./scripts/setup_db.sh          # tableflow veritabanını kurar (Windows: scripts\setup_db.bat)
+.venv/bin/uvicorn app.main:app                 # http://127.0.0.1:8000</code></pre>
+<p>Örnek hesaplar: admin / admin123 · ayse / garson123 · mutfak / mutfak123</p></section>
+</body></html>

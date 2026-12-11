@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Raporlar{% endblock %}
+{% macro sql_detay(grup) %}
+<details class="mt-3"><summary class="small text-secondary">SQL</summary>
+  {% for baslik, sql in sorgu_gruplari[grup] %}<div class="small fw-semibold mt-2">{{ baslik }}</div><pre class="sql-block mt-1">{{ sql }}</pre>{% endfor %}
+</details>
+{% endmacro %}
+{% macro tarih_araligi(sekme) %}
+  <input type="hidden" name="sekme" value="{{ sekme }}">
+  <div class="col-auto"><label class="form-label">Başlangıç</label><input type="date" name="bas" value="{{ p.bas }}" class="form-control form-control-sm"></div>
+  <div class="col-auto"><label class="form-label">Bitiş</label><input type="date" name="bit" value="{{ p.bit }}" class="form-control form-control-sm"></div>
+{% endmacro %}
+{% block content %}
+<div class="mb-3">
+  <h1 class="page-title">Raporlar</h1>
+  <div class="page-sub">Günlük ciro, en çok satanlar ve işletme analizleri · yalnız <code>tf_admin</code> rolü çalıştırabilir</div>
+</div>
+
+<ul class="nav nav-pills gap-1 mb-3">
+  {% for anahtar, baslik, ikon in [('ciro','Günlük ciro','bi-cash-stack'), ('satanlar','En çok satanlar','bi-trophy'), ('garson','Garson performansı','bi-person-badge'), ('satilmayan','Satılmayan ürünler','bi-dash-circle'), ('gecmis','Masa geçmişi','bi-clock-history'), ('sadik','Sadık müşteriler','bi-heart')] %}
+  <li class="nav-item"><button class="nav-link {{ 'active' if p.sekme == anahtar }}" data-bs-toggle="pill" data-bs-target="#t-{{ anahtar }}" type="button"><i class="bi {{ ikon }} me-1"></i>{{ baslik }}</button></li>
+  {% endfor %}
+</ul>
+
+<div class="tab-content">
+  <!-- günlük ciro -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'ciro' }}" id="t-ciro">
+    <div class="row g-3">
+      <div class="col-lg-5">
+        <div class="tf-card h-100">
+          <div class="tf-card-head"><h2>Gün özeti</h2>
+            <form method="get" class="d-flex gap-2"><input type="hidden" name="sekme" value="ciro">
+              <input type="date" name="tarih" value="{{ p.tarih }}" class="form-control form-control-sm"><button class="btn btn-sm btn-dark">Göster</button></form>
+          </div>
+          <div class="tf-card-body">
+            {% set o = r.ozet %}
+            <div class="row g-2 mb-3">
+              <div class="col-6"><div class="summary-chip"><div class="v">{{ o.net_ciro|tl if o else '—' }}</div><div class="l">Net ciro</div></div></div>
+              <div class="col-6"><div class="summary-chip"><div class="v">{{ o.siparis_sayisi if o else 0 }}</div><div class="l">Adisyon</div></div></div>
+              <div class="col-6"><div class="summary-chip"><div class="v">{{ o.ort_adisyon|tl if o and o.ort_adisyon else '—' }}</div><div class="l">Ort. adisyon</div></div></div>
+              <div class="col-6"><div class="summary-chip"><div class="v">{{ o.misafir if o else 0 }}</div><div class="l">Misafir · {{ o.kartli if o else 0 }} kartlı ödeme</div></div></div>
+            </div>
+            <div class="small fw-semibold mb-1">Kategori bazında brüt ciro <span class="tf-tag ms-1">fn_gunluk_ciro · ROLLUP</span></div>
+            <table class="table table-sm">
+              <thead><tr><th>Kategori</th><th class="num">Adisyon</th><th class="num">Adet</th><th class="num">Ciro</th></tr></thead>
+              <tbody>
+              {% for k in r.kategori_ciro %}
+              <tr class="{{ 'fw-bold' if k.kategori_adi == 'TOPLAM' }}"><td>{{ k.kategori_adi }}</td><td class="num">{{ k.siparis_sayisi }}</td><td class="num">{{ k.satilan_adet }}</td><td class="num">{{ k.brut_ciro|tl }}</td></tr>
+              {% else %}<tr><td colspan="4" class="text-secondary">Bu gün için ödenmiş sipariş yok.</td></tr>{% endfor %}
+              </tbody>
+            </table>
+            {{ sql_detay('ciro') }}
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="tf-card h-100">
+          <div class="tf-card-head"><h2>Son 14 gün net ciro</h2><small class="text-secondary"><span style="color:var(--tf-accent)">■</span> Cuma–Pazar</small></div>
+          <div class="tf-card-body">
+            <div class="bar-wrap">
+              {% for g in r.trend %}
+              <a class="bar text-decoration-none {{ 'weekend' if g.gun.weekday() >= 4 }}" href="/raporlar?sekme=ciro&tarih={{ g.gun }}" title="{{ g.gun|tarih }} · {{ g.siparis_sayisi }} adisyon · {{ g.ciro|tl }}">
+                <span class="val">{{ (g.ciro / 1000)|round(1) }}k</span>
+                <span class="fill" style="height: {{ (g.ciro / en_yuksek * 100)|round(1) }}%"></span>
+                <span class="lbl">{{ g.gun.strftime('%d.%m') }}<br>{{ g.gun|gun_adi }}</span>
+              </a>
+              {% endfor %}
+            </div>
+            <div class="small text-secondary mt-2">Bir çubuğa tıklayınca o günün özeti açılır.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- en çok satanlar -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'satanlar' }}" id="t-satanlar">
+    <div class="tf-card">
+      <div class="tf-card-head"><h2>En çok satan ürünler</h2><span class="tf-tag">fn_en_cok_satanlar · CURSOR + RECORD</span></div>
+      <div class="tf-card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+          {{ tarih_araligi('satanlar') }}
+          <div class="col-auto"><label class="form-label">İlk</label><input type="number" name="limit" value="{{ p.limit }}" class="form-control form-control-sm" style="width:5rem"></div>
+          <div class="col-auto"><button class="btn btn-sm btn-dark">Listele</button></div>
+        </form>
+        <table class="table table-sm align-middle">
+          <thead><tr><th>#</th><th>Ürün</th><th>Kategori</th><th class="num">Adet</th><th class="num">Ciro</th><th class="num">Pay</th><th>Kümülatif pay</th></tr></thead>
+          <tbody>
+          {% for u in r.en_cok %}
+          <tr><td class="fw-bold">{{ u.sira }}</td><td class="fw-semibold">{{ u.urun_adi }}</td><td>{{ u.kategori_adi }}</td>
+            <td class="num">{{ u.toplam_adet }}</td><td class="num">{{ u.ciro|tl }}</td><td class="num">%{{ u.pay_yuzde }}</td>
+            <td><div class="d-flex align-items-center gap-2"><div class="pct-bar flex-grow-1"><span style="width:{{ u.kumulatif_yuzde }}%"></span></div><small>%{{ u.kumulatif_yuzde }}</small></div></td></tr>
+          {% else %}<tr><td colspan="7" class="text-secondary">Bu aralıkta satış yok.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {{ sql_detay('satanlar') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- garson performansı -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'garson' }}" id="t-garson">
+    <div class="tf-card">
+      <div class="tf-card-head"><h2>Garson performansı</h2><span class="tf-tag">COUNT · SUM · AVG · HAVING</span></div>
+      <div class="tf-card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+          {{ tarih_araligi('garson') }}
+          <div class="col-auto"><label class="form-label">En az adisyon (HAVING)</label><input type="number" name="min_siparis" value="{{ p.min_siparis }}" class="form-control form-control-sm" style="width:7rem"></div>
+          <div class="col-auto"><button class="btn btn-sm btn-dark">Listele</button></div>
+        </form>
+        <table class="table table-sm">
+          <thead><tr><th>Garson</th><th class="num">Adisyon</th><th class="num">Misafir</th><th class="num">Ciro</th><th class="num">Ort. adisyon</th><th class="num">Ort. masa süresi</th></tr></thead>
+          <tbody>
+          {% for g in r.garson %}
+          <tr><td class="fw-semibold">{{ g.ad_soyad }}</td><td class="num">{{ g.siparis_sayisi }}</td><td class="num">{{ g.misafir }}</td><td class="num">{{ g.ciro|tl }}</td><td class="num">{{ g.ort_adisyon|tl }}</td><td class="num">{{ g.ort_masa_suresi_dk|int }} dk</td></tr>
+          {% else %}<tr><td colspan="6" class="text-secondary">HAVING koşulunu sağlayan garson yok.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {{ sql_detay('garson') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- satılmayanlar -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'satilmayan' }}" id="t-satilmayan">
+    <div class="tf-card">
+      <div class="tf-card-head"><h2>Menüde olup hiç satılmayan ürünler</h2><span class="tf-tag">EXCEPT</span></div>
+      <div class="tf-card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+          {{ tarih_araligi('satilmayan') }}
+          <div class="col-auto"><button class="btn btn-sm btn-dark">Listele</button></div>
+        </form>
+        <p class="small text-secondary">Aktif menü ürünleri <strong>EXCEPT</strong> bu aralıkta ödenmiş siparişlerde geçen ürünler → menüden çıkarılma adayları.</p>
+        <table class="table table-sm">
+          <thead><tr><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th></tr></thead>
+          <tbody>
+          {% for u in r.satilmayan %}<tr><td class="text-secondary">{{ u.urun_id }}</td><td class="fw-semibold">{{ u.ad }}</td><td>{{ u.kategori }}</td><td class="num">{{ u.fiyat|tl }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-secondary">Bu aralıkta menüdeki her ürün en az bir kez satılmış.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {{ sql_detay('satilmayan') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- masa geçmişi -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'gecmis' }}" id="t-gecmis">
+    <div class="tf-card">
+      <div class="tf-card-head"><h2>Masa hareket geçmişi</h2><span class="tf-tag">UNION</span></div>
+      <div class="tf-card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+          <input type="hidden" name="sekme" value="gecmis">
+          <div class="col-auto"><label class="form-label">Masa</label>
+            <select name="masa_id" class="form-select form-select-sm">{% for m in r.masalar %}<option value="{{ m.masa_id }}" {{ 'selected' if m.masa_id == p.masa_id }}>Masa {{ m.masa_no }} ({{ m.bolge|etiket }})</option>{% endfor %}</select>
+          </div>
+          <div class="col-auto"><label class="form-label">Gün</label><input type="date" name="gecmis_tarihi" value="{{ p.gecmis_tarihi }}" class="form-control form-control-sm"></div>
+          <div class="col-auto"><button class="btn btn-sm btn-dark">Göster</button></div>
+        </form>
+        <p class="small text-secondary">Rezervasyonlar ∪ açılan siparişler ∪ kapanan hesaplar, tek zaman çizelgesinde.</p>
+        <table class="table table-sm">
+          <thead><tr><th>Saat</th><th>Olay</th><th>Detay</th><th>Durum</th></tr></thead>
+          <tbody>
+          {% for h in r.gecmis %}<tr><td class="fw-bold">{{ h.zaman|saat }}</td><td>{{ h.olay }}</td><td>{{ h.detay }}</td><td><span class="st st-{{ h.durum }}">{{ h.durum|etiket }}</span></td></tr>
+          {% else %}<tr><td colspan="4" class="text-secondary">Bu masada o gün hareket yok.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {{ sql_detay('gecmis') }}
+      </div>
+    </div>
+  </div>
+
+  <!-- sadık müşteriler -->
+  <div class="tab-pane fade {{ 'show active' if p.sekme == 'sadik' }}" id="t-sadik">
+    <div class="tf-card">
+      <div class="tf-card-head"><h2>Sadık müşteriler</h2><span class="tf-tag">INTERSECT</span></div>
+      <div class="tf-card-body">
+        <form method="get" class="row g-2 align-items-end mb-3">
+          <input type="hidden" name="sekme" value="sadik">
+          <div class="col-auto"><label class="form-label">Son kaç gün</label><input type="number" name="gun" value="{{ p.gun }}" class="form-control form-control-sm" style="width:6rem"></div>
+          <div class="col-auto"><button class="btn btn-sm btn-dark">Listele</button></div>
+        </form>
+        <p class="small text-secondary">Rezervasyonla gelmiş müşteriler <strong>INTERSECT</strong> son {{ p.gun }} günde adına hesap kapatılmış müşteriler.</p>
+        <table class="table table-sm">
+          <thead><tr><th>Müşteri</th><th>Telefon</th><th></th></tr></thead>
+          <tbody>
+          {% for m in r.sadik %}<tr><td class="fw-semibold">{{ m.ad_soyad }}</td><td>{{ m.telefon }}</td><td class="text-end"><a class="btn btn-sm btn-outline-dark" href="/rezervasyon?musteri_id={{ m.musteri_id }}">Rezervasyonları</a></td></tr>
+          {% else %}<tr><td colspan="3" class="text-secondary">Kayıt yok.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {{ sql_detay('sadik') }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

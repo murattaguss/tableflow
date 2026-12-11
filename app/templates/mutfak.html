@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Mutfak{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
+  <div>
+    <h1 class="page-title">Mutfak ekranı</h1>
+    <div class="page-sub">Kaynak: <code>v_mutfak_kuyrugu</code> view'ı · 30 sn'de bir yenilenir ·
+      {% if user.rol == 'garson' %}garson bu ekranı yalnız görüntüler{% else %}mutfak rolü yalnız <code>durum</code> sütununu güncelleyebilir (kolon bazlı GRANT){% endif %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <div class="summary-chip"><div class="v">{{ kuyruk|length }}</div><div class="l">Kalem</div></div>
+    <div class="summary-chip"><div class="v" style="color:#d23f31">{{ kuyruk|selectattr('gecikti')|selectattr('durum', 'ne', 'hazir')|list|length }}</div><div class="l">Geciken</div></div>
+  </div>
+</div>
+
+{% set basliklar = {'bekliyor': ('Bekliyor', 'bi-hourglass-split'), 'hazirlaniyor': ('Hazırlanıyor', 'bi-fire'), 'hazir': ('Hazır · servis bekliyor', 'bi-bell-fill')} %}
+<div class="row g-3">
+  {% for durum, kalemler in kolonlar.items() %}
+  <div class="col-lg-4">
+    <div class="kanban-col">
+      <h3><span><i class="bi {{ basliklar[durum][1] }} me-1"></i>{{ basliklar[durum][0] }}</span><span>{{ kalemler|length }}</span></h3>
+      {% for k in kalemler %}
+      <div class="ticket {{ 'late' if k.gecikti and durum != 'hazir' }}">
+        <div class="d-flex justify-content-between">
+          <span class="t-masa">Masa {{ k.masa_no }}</span>
+          <span class="t-time"><i class="bi bi-stopwatch"></i> {{ k.bekleme_dk }} dk / {{ k.hazirlama_dk }} dk</span>
+        </div>
+        <div class="t-item">{{ k.adet }} × {{ k.urun }}</div>
+        {% if k.aciklama %}<div class="t-note"><i class="bi bi-chat-left-text"></i> {{ k.aciklama }}</div>{% endif %}
+        <div class="t-time">#{{ k.siparis_id }} · {{ k.kategori }} · {{ k.garson }}</div>
+        {% if user.rol in ('admin', 'mutfak') and durum != 'hazir' %}
+        <form method="post" action="/mutfak/{{ k.kalem_id }}/durum" class="mt-2">
+          {% if durum == 'bekliyor' %}
+          <input type="hidden" name="durum" value="hazirlaniyor">
+          <button class="btn btn-sm btn-warning w-100"><i class="bi bi-play-fill"></i> Hazırlamaya başla</button>
+          {% else %}
+          <input type="hidden" name="durum" value="hazir">
+          <button class="btn btn-sm btn-success w-100"><i class="bi bi-check2-all"></i> Hazır</button>
+          {% endif %}
+        </form>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="text-center text-secondary small py-4">Boş</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
