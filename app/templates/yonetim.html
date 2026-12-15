@@ -1,118 +1,153 @@
 {% extends "base.html" %}
 {% block title %}Yönetim{% endblock %}
+{% block baslik %}Yönetim{% endblock %}
+{% block altbaslik %}Ekip, masalar, yetkiler ve işlem günlüğü{% endblock %}
 {% block content %}
-<div class="mb-3">
-  <h1 class="page-title">Yönetim</h1>
-  <div class="page-sub">Personel ve roller, veritabanı yetkileri, sequence'lar ve trigger log'u</div>
+<nav class="tabs">
+  {% for anahtar, baslik, ikon in [('personel','Personel','users'), ('masalar','Masalar','armchair'), ('yetki','Rol yetkileri','shield-check'), ('gunluk','İşlem günlüğü','scroll-text')] %}
+  <a href="/yonetim?sekme={{ anahtar }}" class="{{ 'active' if sekme == anahtar }}"><i data-lucide="{{ ikon }}"></i>{{ baslik }}</a>
+  {% endfor %}
+</nav>
+
+{% if sekme == 'personel' %}
+<section class="panel">
+  <div class="panel-head"><h2><i data-lucide="users"></i>{{ personel|length }} personel</h2><span class="hint">Şifreler tek yönlü özet olarak saklanır</span></div>
+  <table class="table">
+    <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Rol</th><th class="num">Adisyon</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for p in personel %}
+    <tr class="{{ 'off' if not p.aktif }}">
+      <td><div class="row"><span class="avatar" style="width:28px;height:28px;font-size:11px;cursor:default">{{ p.ad_soyad.split()|map('first')|join('')|upper }}</span><span class="strong">{{ p.ad_soyad }}</span></div></td>
+      <td class="mono muted">{{ p.kullanici_adi }}</td>
+      <td><span class="badge {{ {'admin':'b-hazirlaniyor','garson':'b-acik','mutfak':'b-bekliyor'}[p.rol] }}">{{ p.rol|etiket }}</span></td>
+      <td class="num">{{ p.siparis_sayisi }}</td>
+      <td><span class="badge {{ 'b-bos' if p.aktif else 'b-pasif' }}">{{ 'Aktif' if p.aktif else 'Pasif' }}</span></td>
+      <td class="right nowrap">
+        {% if p.personel_id != user.personel_id %}
+        <form method="post" action="/yonetim/personel/{{ p.personel_id }}/aktif" style="display:inline">
+          <button class="btn sm ghost">{{ 'Pasife al' if p.aktif else 'Aktif et' }}</button>
+        </form>
+        <form method="post" action="/yonetim/personel/{{ p.personel_id }}/sil" style="display:inline" data-onay="{{ p.ad_soyad }} silinsin mi?">
+          <button class="btn sm icon ghost danger" title="Sil"><i data-lucide="trash-2"></i></button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="/yonetim/personel/ekle" class="panel-foot form-grid">
+    <div class="c3"><label class="lbl">Ad soyad</label><input name="ad_soyad" class="input sm" required maxlength="60"></div>
+    <div class="c2"><label class="lbl">Kullanıcı adı</label><input name="kullanici_adi" class="input sm" required maxlength="30"></div>
+    <div class="c2"><label class="lbl">Şifre</label><input name="sifre" type="password" class="input sm" required minlength="6"></div>
+    <div class="c2"><label class="lbl">Rol</label>
+      <select name="rol_adi" class="select sm"><option value="garson">Garson</option><option value="mutfak">Mutfak</option><option value="admin">Yönetici</option></select></div>
+    <div class="c2"><label class="lbl">Telefon</label><input name="telefon" class="input sm"></div>
+    <div class="c1" style="grid-column: span 1"><button class="btn sm primary block" title="Ekle"><i data-lucide="user-plus"></i></button></div>
+  </form>
+</section>
+
+{% elif sekme == 'masalar' %}
+<div class="grid cols-main-side" style="align-items:start">
+  <section class="panel">
+    <div class="panel-head"><h2><i data-lucide="armchair"></i>{{ masalar|length }} masa</h2><span class="hint">Kapasite 2–12 kişi</span></div>
+    <table class="table">
+      <thead><tr><th>Masa</th><th>Bölge</th><th>Kapasite</th><th>Şu an</th><th class="num">Geçmiş adisyon</th><th></th></tr></thead>
+      <tbody>
+      {% for m in masalar %}
+      <tr>
+        <td class="strong">Masa {{ m.masa_no }}</td>
+        <td>
+          <form method="post" action="/yonetim/masa/{{ m.masa_id }}/guncelle" id="m{{ m.masa_id }}">
+            <select name="bolge" class="select sm" style="width:110px">{% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}" {{ 'selected' if m.bolge == b }}>{{ b|etiket }}</option>{% endfor %}</select>
+          </form>
+        </td>
+        <td><input form="m{{ m.masa_id }}" type="number" name="kapasite" value="{{ m.kapasite }}" class="input sm" style="width:70px" aria-label="Kapasite"></td>
+        <td><span class="badge b-{{ m.durum }}">{{ m.durum|etiket }}</span></td>
+        <td class="num">{{ m.siparis_sayisi }}</td>
+        <td class="right nowrap">
+          <button form="m{{ m.masa_id }}" class="btn sm icon" title="Kaydet"><i data-lucide="save"></i></button>
+          <form method="post" action="/yonetim/masa/{{ m.masa_id }}/sil" style="display:inline" data-onay="Masa {{ m.masa_no }} kaldırılsın mı?">
+            <button class="btn sm icon ghost danger" title="Kaldır"><i data-lucide="trash-2"></i></button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2><i data-lucide="square-plus"></i>Yeni masa</h2></div>
+    <form method="post" action="/yonetim/masa/ekle" class="panel-body form-grid">
+      <div class="c6"><label class="lbl">Masa no</label><input type="number" name="masa_no" class="input" value="{{ (masalar|map(attribute='masa_no')|max or 0) + 1 }}" required></div>
+      <div class="c6"><label class="lbl">Kapasite</label><input type="number" name="kapasite" class="input" value="4" required></div>
+      <div class="c12"><label class="lbl">Bölge</label>
+        <select name="bolge" class="select">{% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}">{{ b|etiket }}</option>{% endfor %}</select></div>
+      <div class="c12"><button class="btn primary block"><i data-lucide="plus"></i>Masa ekle</button></div>
+    </form>
+  </section>
 </div>
 
-<div class="row g-3">
-  <div class="col-xl-7">
-    <div class="tf-card mb-3">
-      <div class="tf-card-head"><h2><i class="bi bi-people me-1"></i>Personel</h2><span class="tf-tag">rol: admin · garson · mutfak</span></div>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle">
-          <thead><tr><th class="ps-3">Ad soyad</th><th>Kullanıcı</th><th>Rol</th><th class="num">Sipariş</th><th>Durum</th><th></th></tr></thead>
-          <tbody>
-          {% for p in personel %}
-          <tr class="{{ 'opacity-50' if not p.aktif }}">
-            <td class="ps-3 fw-semibold">{{ p.ad_soyad }}</td><td><code>{{ p.kullanici_adi }}</code></td>
-            <td><span class="tf-role" style="background:{{ {'admin':'var(--tf-accent)','garson':'#3b4459','mutfak':'#2f9e6e'}[p.rol] }}">{{ p.rol|etiket }}</span></td>
-            <td class="num">{{ p.siparis_sayisi }}</td>
-            <td>{{ 'Aktif' if p.aktif else 'Pasif' }}</td>
-            <td class="text-end pe-3 text-nowrap">
-              {% if p.personel_id != user.personel_id %}
-              <form method="post" action="/yonetim/personel/{{ p.personel_id }}/aktif" class="d-inline">
-                <button class="btn btn-sm btn-outline-secondary">{{ 'Pasif yap' if p.aktif else 'Aktif yap' }}</button>
-              </form>
-              <form method="post" action="/yonetim/personel/{{ p.personel_id }}/sil" class="d-inline" onsubmit="return confirm('{{ p.ad_soyad }} silinsin mi?')">
-                <button class="btn btn-sm btn-outline-danger" title="Siparişi olan personel silinemez (fk_siparis_personel)"><i class="bi bi-trash"></i></button>
-              </form>
-              {% endif %}
-            </td>
-          </tr>
+{% elif sekme == 'yetki' %}
+<div class="grid cols-main-side" style="align-items:start">
+  <section class="panel">
+    <div class="panel-head"><h2><i data-lucide="shield-check"></i>Rollerin veri erişimi</h2><span class="hint">Okuma · Ekleme · Güncelleme · Silme</span></div>
+    <table class="table compact">
+      <thead><tr><th>Veri</th><th>Yönetici</th><th>Garson</th><th>Mutfak</th></tr></thead>
+      <tbody>
+      {% for tablo_adi, roller in matris.items() %}
+      <tr>
+        <td class="mono">{{ tablo_adi }}</td>
+        {% for r in ('tf_admin', 'tf_garson', 'tf_mutfak') %}{% set y = roller[r] %}
+        <td><span class="perm">
+          {% for harf, var, tam in [('O', y.secme, y.secme_tum), ('E', y.ekleme, true), ('G', y.guncelleme, y.guncelleme_tum), ('S', y.silme, true)] %}
+            {% if var and tam %}<i class="y">{{ harf }}</i>{% elif var %}<i class="k" title="Yalnız bazı sütunlar">{{ harf }}</i>{% else %}<i class="n">·</i>{% endif %}
           {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <div class="tf-card-body border-top">
-        <form method="post" action="/yonetim/personel/ekle" class="row g-2 align-items-end">
-          <div class="col-md-3"><label class="form-label">Ad soyad</label><input name="ad_soyad" class="form-control form-control-sm" required maxlength="60"></div>
-          <div class="col-md-2"><label class="form-label">Kullanıcı adı</label><input name="kullanici_adi" class="form-control form-control-sm" required maxlength="30"></div>
-          <div class="col-md-2"><label class="form-label">Şifre</label><input name="sifre" type="password" class="form-control form-control-sm" required minlength="6"></div>
-          <div class="col-md-2"><label class="form-label">Rol</label>
-            <select name="rol_adi" class="form-select form-select-sm"><option value="garson">Garson</option><option value="mutfak">Mutfak</option><option value="admin">Yönetici</option></select></div>
-          <div class="col-md-2"><label class="form-label">Telefon</label><input name="telefon" class="form-control form-control-sm"></div>
-          <div class="col-md-1"><button class="btn btn-sm btn-accent w-100"><i class="bi bi-plus-lg"></i></button></div>
-        </form>
-        <div class="form-text">Şifre veritabanında <code>crypt(sifre, gen_salt('bf'))</code> ile bcrypt özeti olarak saklanır.</div>
-      </div>
+        </span></td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="panel-foot small muted">
+      <span class="perm"><i class="y">O</i></span> tam erişim · <span class="perm"><i class="k">G</i></span> yalnız bazı sütunlar (ör. mutfak yalnız hazırlık durumunu değiştirir, garson şifre özetlerini göremez).
     </div>
-
-    <div class="tf-card">
-      <div class="tf-card-head"><h2><i class="bi bi-lightning-charge me-1"></i>Trigger log'u (<code>islem_log</code>)</h2>
-        <form method="get" class="d-flex gap-2">
-          <select name="tablo" class="form-select form-select-sm" onchange="this.form.submit()">
-            <option value="">Tüm tablolar</option>
-            {% for t in ('siparis', 'siparis_kalemi', 'rezervasyon') %}<option value="{{ t }}" {{ 'selected' if tablo == t }}>{{ t }}</option>{% endfor %}
-          </select>
-        </form>
-      </div>
-      <div class="table-responsive" style="max-height: 520px">
-        <table class="table table-sm align-middle">
-          <thead class="sticky-top bg-white"><tr><th class="ps-3">Zaman</th><th>Tablo</th><th>Olay</th><th>Kullanıcı</th><th>Mesaj</th></tr></thead>
-          <tbody>
-          {% for l in log %}
-          <tr><td class="ps-3 text-nowrap small">{{ l.zaman|tarih }}</td><td><code>{{ l.tablo }}</code></td><td><span class="badge text-bg-light">{{ l.olay }}</span></td><td>{{ l.kullanici }}</td><td class="small">{{ l.mesaj }}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-xl-5">
-    <div class="tf-card mb-3">
-      <div class="tf-card-head"><h2><i class="bi bi-shield-lock me-1"></i>Veritabanı yetki matrisi</h2><span class="tf-tag">GRANT</span></div>
-      <div class="tf-card-body pb-2">
-        <p class="small text-secondary mb-2">Uygulama <code>tf_app</code> ile bağlanır ve her işlemde <code>SET LOCAL ROLE</code> ile personelin rolüne geçer. S/I/U/D = SELECT/INSERT/UPDATE/DELETE; <span class="yetki-kolon">kolon</span> = yalnız bazı sütunlarda.</p>
-        <div class="table-responsive">
-          <table class="table table-sm text-center align-middle">
-            <thead><tr><th class="text-start">Tablo / view</th><th>tf_admin</th><th>tf_garson</th><th>tf_mutfak</th></tr></thead>
-            <tbody>
-            {% for tablo_adi, roller in matris.items() %}
-            <tr>
-              <td class="text-start"><code>{{ tablo_adi }}</code></td>
-              {% for r in ('tf_admin', 'tf_garson', 'tf_mutfak') %}{% set y = roller[r] %}
-              <td class="text-nowrap small">
-                {% for harf, var, tam in [('S', y.secme, y.secme_tum), ('I', y.ekleme, true), ('U', y.guncelleme, y.guncelleme_tum), ('D', y.silme, true)] %}
-                  {% if var and tam %}<span class="yetki-ok fw-bold">{{ harf }}</span>{% elif var %}<span class="yetki-kolon" title="kolon bazlı">{{ harf }}*</span>{% else %}<span class="yetki-no">·</span>{% endif %}
-                {% endfor %}
-              </td>
-              {% endfor %}
-            </tr>
-            {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <div class="small text-secondary">* kolon bazlı yetki (ör. mutfak yalnız <code>siparis_kalemi.durum</code> güncelleyebilir; garson <code>personel.sifre_hash</code> göremez)</div>
-      </div>
-    </div>
-
-    <div class="tf-card">
-      <div class="tf-card-head"><h2><i class="bi bi-123 me-1"></i>Sequence'lar</h2></div>
-      <div class="tf-card-body">
-        <table class="table table-sm">
-          <thead><tr><th>Sequence</th><th class="num">Son değer</th><th>Kullanıldığı yer</th></tr></thead>
-          <tbody>
-          {% for s in seq %}
-          <tr><td><code>{{ s.sequence_adi }}</code></td><td class="num">{{ s.last_value }}</td>
-            <td class="small">{{ 'urun.urun_id — Menü › Yeni ürün' if s.sequence_adi == 'urun_seq' else 'siparis.siparis_id — Masalar › Sipariş aç' }}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2><i data-lucide="hash"></i>Numaralandırma</h2></div>
+    <table class="table compact">
+      <thead><tr><th>Seri</th><th class="num">Son numara</th></tr></thead>
+      <tbody>
+      {% for s in seq %}
+      <tr><td>{{ 'Ürün kodu' if s.sequence_adi == 'urun_seq' else 'Adisyon numarası' }}<div class="small muted mono">{{ s.sequence_adi }}</div></td><td class="num strong">{{ s.last_value }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
 </div>
+
+{% else %}
+<section class="panel">
+  <div class="panel-head">
+    <h2><i data-lucide="scroll-text"></i>İşlem günlüğü</h2>
+    <form method="get" class="row">
+      <input type="hidden" name="sekme" value="gunluk">
+      <select name="tablo" class="select sm" style="width:170px" data-otomatik>
+        <option value="">Tüm kayıtlar</option>
+        {% for t, ad in [('siparis', 'Adisyonlar'), ('siparis_kalemi', 'Adisyon kalemleri'), ('rezervasyon', 'Rezervasyonlar')] %}<option value="{{ t }}" {{ 'selected' if tablo == t }}>{{ ad }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+  <div class="scroll" style="max-height:640px">
+    <table class="table compact">
+      <thead><tr><th>Zaman</th><th>Kayıt</th><th>Olay</th><th>Kullanıcı</th><th>Mesaj</th></tr></thead>
+      <tbody>
+      {% for l in log %}
+      <tr><td class="nowrap small">{{ l.zaman|tarih }}</td><td class="mono small muted">{{ l.tablo }}</td><td><span class="badge">{{ l.olay }}</span></td><td class="small">{{ l.kullanici }}</td><td class="small">{{ l.mesaj }}</td></tr>
+      {% else %}<tr><td colspan="5"><div class="empty"><i data-lucide="scroll-text"></i>Kayıt yok.</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

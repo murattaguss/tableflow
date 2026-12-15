@@ -1,176 +1,159 @@
 {% extends "base.html" %}
-{% block title %}Rezervasyon{% endblock %}
-{% block content %}
-<div class="mb-3">
-  <h1 class="page-title">Rezervasyon</h1>
-  <div class="page-sub">1) Müşteriyi bulun ya da kaydedin · 2) kişi sayısı ve saate göre uygun masayı seçin · 3) rezervasyonu kaydedin (kurallar trigger'da)</div>
-</div>
-
-<div class="row g-3">
-  <!-- 1. müşteri -->
-  <div class="col-lg-5">
-    <div class="tf-card mb-3">
-      <div class="tf-card-head"><h2><span class="badge text-bg-dark me-1">1</span>Müşteri ara</h2><span class="tf-tag">INDEX</span></div>
-      <div class="tf-card-body">
-        <form method="get" action="/rezervasyon" class="d-flex gap-2">
-          {% for k in ('kisi', 'gun', 'saat', 'bolge', 'liste_tarihi') %}{% if durum[k] %}<input type="hidden" name="{{ k }}" value="{{ durum[k] }}">{% endif %}{% endfor %}
-          <input name="q" class="form-control" value="{{ durum.q }}" placeholder="Telefon (0532…) ya da ad soyad başı" autofocus>
-          <button class="btn btn-dark"><i class="bi bi-search"></i></button>
-        </form>
-        <div class="form-text">Telefonla arama <code>idx_musteri_telefon</code>, isimle arama <code>idx_musteri_ad</code> index'ini kullanır (1.200+ müşteri kaydı içinde).</div>
-
-        {% if durum.q %}
-          {% if index_adi %}
-          <div class="tf-alert success mt-3 mb-2"><i class="bi bi-lightning-fill"></i><div>Planner bu aramada <strong>{{ index_adi }}</strong> index'ini kullandı.</div></div>
-          {% else %}
-          <div class="tf-alert warning mt-3 mb-2"><i class="bi bi-exclamation-triangle-fill"></i><div>Bu aramada index kullanılmadı (çok kısa/geniş arama).</div></div>
-          {% endif %}
-          <details class="mb-2">
-            <summary class="small text-secondary">EXPLAIN çıktısı</summary>
-            <pre class="plan mt-2">{% for satir in plan %}{% if 'Index' in satir %}<span class="hl">{{ satir }}</span>{% else %}{{ satir }}{% endif %}
+{% block title %}Rezervasyonlar{% endblock %}
+{% block baslik %}Rezervasyonlar{% endblock %}
+{% block altbaslik %}Müşteriyi bulun, uygun masayı seçin, ayırın{% endblock %}
+{% block dev_ek %}
+{% if durum.q %}
+<h4>Arama planı (EXPLAIN) · {{ 'kullanılan index: ' ~ index_adi if index_adi else 'index kullanılmadı' }}</h4>
+<pre class="sql">{% for satir in plan %}{% if 'Index' in satir %}<span class="hl">{{ satir }}</span>{% else %}{{ satir }}{% endif %}
 {% endfor %}</pre>
-          </details>
-          <div class="list-group list-group-flush" style="max-height:340px;overflow:auto">
-            {% for m in arama %}
-            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {{ 'active' if m.musteri_id == durum.musteri_id }}"
-               href="/rezervasyon?musteri_id={{ m.musteri_id }}&q={{ durum.q|urlencode }}{% if durum.kisi %}&kisi={{ durum.kisi }}&gun={{ durum.gun }}&saat={{ durum.saat }}&bolge={{ durum.bolge }}{% endif %}">
-              <span><strong>{{ m.ad_soyad }}</strong><br><small>{{ m.telefon }}</small></span>
-              <i class="bi bi-chevron-right"></i>
-            </a>
-            {% else %}
-            <div class="text-secondary small py-2">Eşleşen müşteri yok — aşağıdan yeni kayıt açabilirsiniz.</div>
-            {% endfor %}
-          </div>
-        {% endif %}
-
-        <details class="mt-3" {{ 'open' if durum.q and not arama }}>
-          <summary class="small fw-semibold">Yeni müşteri kaydet</summary>
-          <form method="post" action="/rezervasyon/musteri" class="row g-2 mt-1">
-            <div class="col-7"><input name="ad_soyad" class="form-control form-control-sm" placeholder="Ad soyad" required maxlength="60"></div>
-            <div class="col-5"><input name="telefon" class="form-control form-control-sm" placeholder="05XXXXXXXXX" required></div>
-            <div class="col-12"><button class="btn btn-sm btn-outline-dark w-100"><i class="bi bi-person-plus"></i> Kaydet</button></div>
-          </form>
-        </details>
+{% else %}
+<h4>Arama planı</h4>
+<p class="small muted">Müşteri araması yapınca PostgreSQL'in sorgu planı (EXPLAIN) burada görünür: telefon araması <code>idx_musteri_telefon</code>, isim araması <code>idx_musteri_ad</code> index'ini kullanır.</p>
+{% endif %}
+{% endblock %}
+{% block content %}
+<div class="grid cols-side-main" style="align-items:start">
+  <!-- müşteri -->
+  <div class="stack" style="gap:16px">
+    <section class="panel">
+      <div class="panel-head"><h2><span class="step">1</span>Müşteri</h2><span class="hint">1.200+ kayıtlı müşteri</span></div>
+      <div class="panel-body">
+        <form method="get" action="/rezervasyon" class="row">
+          {% for k in ('kisi', 'gun', 'saat', 'bolge', 'liste_tarihi') %}{% if durum[k] %}<input type="hidden" name="{{ k }}" value="{{ durum[k] }}">{% endif %}{% endfor %}
+          <div class="input-icon grow"><i data-lucide="search"></i><input name="q" class="input" value="{{ durum.q }}" placeholder="Telefon ya da ad soyad" autofocus></div>
+          <button class="btn dark icon" title="Ara"><i data-lucide="arrow-right"></i></button>
+        </form>
+        {% if durum.q %}<div class="help">{{ arama|length }} sonuç{% if arama|length == 25 %} (ilk 25){% endif %}</div>{% endif %}
       </div>
-    </div>
+      {% if durum.q %}
+      <div class="scroll" style="max-height:300px">
+        {% for m in arama %}
+        <a class="list-link {{ 'active' if m.musteri_id == durum.musteri_id }}"
+           href="/rezervasyon?musteri_id={{ m.musteri_id }}&q={{ durum.q|urlencode }}{% if durum.kisi %}&kisi={{ durum.kisi }}&gun={{ durum.gun }}&saat={{ durum.saat }}&bolge={{ durum.bolge }}{% endif %}">
+          <span><b>{{ m.ad_soyad }}</b><br><span class="small muted">{{ m.telefon }}</span></span>
+          <i data-lucide="chevron-right" class="faint"></i>
+        </a>
+        {% else %}
+        <div class="empty small"><i data-lucide="user-search"></i>Eşleşen müşteri yok. Aşağıdan yeni kayıt açabilirsiniz.</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <details class="panel-foot" {{ 'open' if durum.q and not arama }}>
+        <summary><i data-lucide="chevron-right" class="chev"></i><i data-lucide="user-plus"></i>Yeni müşteri</summary>
+        <form method="post" action="/rezervasyon/musteri" class="form-grid mt-12">
+          <div class="c7"><input name="ad_soyad" class="input" placeholder="Ad soyad" required maxlength="60"></div>
+          <div class="c5"><input name="telefon" class="input" placeholder="05XXXXXXXXX" required></div>
+          <div class="c12"><button class="btn block"><i data-lucide="check"></i>Kaydet</button></div>
+        </form>
+      </details>
+    </section>
 
-  </div>
-
-  <!-- 2. uygun masa -->
-  <div class="col-lg-7">
     {% if musteri %}
-    <div class="tf-card mb-3" style="border-color:var(--tf-accent)">
-      <div class="tf-card-head">
-        <h2><i class="bi bi-person-check me-1"></i>Seçili müşteri: {{ musteri.ad_soyad }}</h2>
-        <small class="text-secondary">{{ musteri.telefon }}</small>
+    <section class="panel selected-cust">
+      <div class="panel-head">
+        <h2><i data-lucide="user-round-check"></i>{{ musteri.ad_soyad }}</h2>
+        <span class="hint">{{ musteri.telefon }}</span>
       </div>
-      <div class="tf-card-body pb-2">
-        <div class="small text-secondary mb-2">Müşterinin rezervasyonları · <code>v_rezervasyon_detay</code></div>
-        <table class="table table-sm">
-          <tbody>
-          {% for r in musteri_rez %}
-          <tr><td>{{ r.zaman|tarih }}</td><td>Masa {{ r.masa_no }}</td><td>{{ r.kisi_sayisi }} kişi</td><td><span class="st st-{{ r.durum }}">{{ r.durum|etiket }}</span></td></tr>
-          {% else %}
-          <tr><td class="text-secondary">Henüz rezervasyonu yok.</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <table class="table compact">
+        <tbody>
+        {% for r in musteri_rez %}
+        <tr><td class="nowrap">{{ r.zaman|tarih }}</td><td class="nowrap">Masa {{ r.masa_no }}</td><td class="num">{{ r.kisi_sayisi }} kişi</td><td class="right"><span class="badge b-{{ r.durum }}">{{ r.durum|etiket }}</span></td></tr>
+        {% else %}
+        <tr><td class="muted">Daha önce rezervasyonu yok.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
     {% endif %}
-    <div class="tf-card">
-      <div class="tf-card-head"><h2><span class="badge text-bg-dark me-1">2</span>Uygun masa bul</h2><span class="tf-tag">fn_musait_masalar(kişi, zaman, bölge)</span></div>
-      <div class="tf-card-body">
-        <form method="get" action="/rezervasyon" class="row g-2 align-items-end">
-          {% if durum.musteri_id %}<input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">{% endif %}
-          {% if durum.q %}<input type="hidden" name="q" value="{{ durum.q }}">{% endif %}
-          <div class="col-6 col-md-2"><label class="form-label">Kişi</label><input type="number" name="kisi" class="form-control" value="{{ durum.kisi or 2 }}" required></div>
-          <div class="col-6 col-md-3"><label class="form-label">Gün</label><input type="date" name="gun" class="form-control" value="{{ durum.gun }}" required></div>
-          <div class="col-6 col-md-2"><label class="form-label">Saat</label><input type="time" name="saat" class="form-control" value="{{ durum.saat }}" required></div>
-          <div class="col-6 col-md-3"><label class="form-label">Bölge</label>
-            <select name="bolge" class="form-select">
-              <option value="">Farketmez</option>
-              {% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}" {{ 'selected' if durum.bolge == b }}>{{ b|etiket }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="col-md-2"><button class="btn btn-dark w-100"><i class="bi bi-search"></i> Bul</button></div>
-        </form>
+  </div>
 
-        {% if musait is not none %}
-        <div class="mt-3">
-          {% if not durum.musteri_id %}
-          <div class="tf-alert info"><i class="bi bi-info-circle-fill"></i><div>Masa ayırmak için önce soldan bir müşteri seçin.</div></div>
-          {% endif %}
-          <table class="table table-sm align-middle">
-            <thead><tr><th>Masa</th><th>Bölge</th><th>Kapasite</th><th>Boş koltuk</th><th></th></tr></thead>
-            <tbody>
-            {% for m in musait %}
-            <tr>
-              <td class="fw-bold">{{ m.masa_no }}</td><td>{{ m.bolge|etiket }}</td><td>{{ m.kapasite }}</td>
-              <td>{% if m.bos_koltuk == 0 %}<span class="st st-bos">tam uygun</span>{% else %}{{ m.bos_koltuk }}{% endif %}</td>
-              <td class="text-end">
-                {% if durum.musteri_id %}
-                <form method="post" action="/rezervasyon/ekle" class="d-flex gap-1 justify-content-end">
-                  <input type="hidden" name="masa_id" value="{{ m.masa_id }}">
-                  <input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">
-                  <input type="hidden" name="kisi" value="{{ durum.kisi }}">
-                  <input type="hidden" name="gun" value="{{ durum.gun }}">
-                  <input type="hidden" name="saat" value="{{ durum.saat }}">
-                  <input name="aciklama" class="form-control form-control-sm" placeholder="Not (ops.)" style="max-width:10rem">
-                  <button class="btn btn-sm btn-accent text-nowrap"><i class="bi bi-calendar-plus"></i> Ayır</button>
-                </form>
-                {% endif %}
-              </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="5" class="text-secondary py-3">Bu kriterlere uygun boş masa yok. Saati ya da bölgeyi değiştirin.</td></tr>
-            {% endfor %}
-            </tbody>
-          </table>
+  <!-- uygun masa -->
+  <section class="panel">
+    <div class="panel-head"><h2><span class="step">2</span>Uygun masa</h2><span class="hint">11:00–22:00 · aynı masada en az 2 saat ara</span></div>
+    <div class="panel-body">
+      <form method="get" action="/rezervasyon" class="form-grid">
+        {% if durum.musteri_id %}<input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">{% endif %}
+        {% if durum.q %}<input type="hidden" name="q" value="{{ durum.q }}">{% endif %}
+        <div class="c2"><label class="lbl">Kişi</label><input type="number" name="kisi" class="input" value="{{ durum.kisi or 2 }}" required></div>
+        <div class="c3"><label class="lbl">Gün</label><input type="date" name="gun" class="input" value="{{ durum.gun }}" required></div>
+        <div class="c2"><label class="lbl">Saat</label><input type="time" name="saat" class="input" value="{{ durum.saat }}" required></div>
+        <div class="c3"><label class="lbl">Bölge</label>
+          <select name="bolge" class="select">
+            <option value="">Farketmez</option>
+            {% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}" {{ 'selected' if durum.bolge == b }}>{{ b|etiket }}</option>{% endfor %}
+          </select>
         </div>
-        {% endif %}
-        <div class="form-text">Kurallar (<code>trg_rezervasyon_kontrol</code>): 11:00–22:00 arası, geçmiş saat yok, kişi ≤ kapasite, aynı masada ±2 saat çakışma yok.</div>
-      </div>
+        <div class="c2"><button class="btn dark block"><i data-lucide="search"></i>Bul</button></div>
+      </form>
     </div>
-  </div>
-
-  <!-- 3. günün listesi -->
-  <div class="col-12">
-    <div class="tf-card">
-      <div class="tf-card-head">
-        <h2><i class="bi bi-calendar3 me-1"></i>{{ listele|tarih }} {{ listele|gun_adi }} rezervasyonları</h2>
-        <form method="get" action="/rezervasyon" class="d-flex gap-2">
-          {% if durum.musteri_id %}<input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">{% endif %}
-          <input type="date" name="liste_tarihi" class="form-control form-control-sm" value="{{ durum.liste_tarihi }}">
-          <button class="btn btn-sm btn-outline-dark">Göster</button>
-        </form>
-      </div>
-      <div class="table-responsive">
-        <table class="table align-middle">
-          <thead><tr><th class="ps-3">Saat</th><th>Müşteri</th><th>Telefon</th><th>Masa</th><th>Kişi</th><th>Not</th><th>Durum</th><th></th></tr></thead>
-          <tbody>
-          {% for r in gunun %}
-          <tr>
-            <td class="ps-3 fw-bold">{{ r.zaman|saat }}</td><td>{{ r.ad_soyad }}</td><td class="text-secondary">{{ r.telefon }}</td>
-            <td>Masa {{ r.masa_no }} <small class="text-secondary">({{ r.bolge|etiket }}, {{ r.kapasite }})</small></td>
-            <td>{{ r.kisi_sayisi }}</td><td class="small">{{ r.aciklama or '' }}</td>
-            <td><span class="st st-{{ r.durum }}">{{ r.durum|etiket }}</span></td>
-            <td class="text-end pe-3 text-nowrap">
-              {% if r.durum == 'aktif' %}
-              <form method="post" action="/rezervasyon/{{ r.rezervasyon_id }}/durum" class="d-inline">
-                <input type="hidden" name="durum" value="iptal"><input type="hidden" name="geri" value="{{ request.url.path }}?{{ request.url.query }}">
-                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> İptal</button>
-              </form>
-              {% endif %}
-            </td>
-          </tr>
-          {% else %}
-          <tr><td colspan="8" class="text-center text-secondary py-4">Bu gün için rezervasyon yok.</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    {% if musait is not none %}
+      {% if not durum.musteri_id %}
+      <div class="panel-body" style="padding-top:0"><div class="res-card" style="border-color:var(--border);background:var(--surface-2)"><i data-lucide="info" style="color:var(--text-2)"></i><span class="small">Masa ayırmak için önce soldan bir müşteri seçin.</span></div></div>
+      {% endif %}
+      <table class="table">
+        <thead><tr><th>Masa</th><th>Bölge</th><th class="num">Kapasite</th><th>Uyum</th><th></th></tr></thead>
+        <tbody>
+        {% for m in musait %}
+        <tr>
+          <td class="strong">Masa {{ m.masa_no }}</td><td>{{ m.bolge|etiket }}</td><td class="num">{{ m.kapasite }}</td>
+          <td>{% if m.bos_koltuk == 0 %}<span class="badge b-bos">Tam uygun</span>{% else %}<span class="muted small">{{ m.bos_koltuk }} boş koltuk</span>{% endif %}</td>
+          <td class="right">
+            {% if durum.musteri_id %}
+            <form method="post" action="/rezervasyon/ekle" class="row" style="justify-content:flex-end">
+              <input type="hidden" name="masa_id" value="{{ m.masa_id }}">
+              <input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">
+              <input type="hidden" name="kisi" value="{{ durum.kisi }}">
+              <input type="hidden" name="gun" value="{{ durum.gun }}">
+              <input type="hidden" name="saat" value="{{ durum.saat }}">
+              <input name="aciklama" class="input sm" placeholder="Not" style="max-width:150px">
+              <button class="btn sm primary"><i data-lucide="calendar-plus"></i>Ayır</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty"><i data-lucide="calendar-x"></i>Bu kriterlere uygun boş masa yok. Saati ya da bölgeyi değiştirin.</div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="empty" style="border-top:1px solid var(--border)"><i data-lucide="armchair"></i>Kişi sayısı ve saat seçip uygun masaları listeleyin.</div>
+    {% endif %}
+  </section>
 </div>
+
+<!-- günün listesi -->
+<section class="panel mt-16">
+  <div class="panel-head">
+    <h2><i data-lucide="calendar-days"></i>{{ listele|tarih }} {{ listele|gun_adi }} · {{ gunun|length }} rezervasyon</h2>
+    <form method="get" action="/rezervasyon" class="row">
+      {% if durum.musteri_id %}<input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">{% endif %}
+      <input type="date" name="liste_tarihi" class="input sm" value="{{ durum.liste_tarihi }}" data-otomatik>
+    </form>
+  </div>
+  <table class="table">
+    <thead><tr><th>Saat</th><th>Müşteri</th><th>Telefon</th><th>Masa</th><th class="num">Kişi</th><th>Not</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+    {% for r in gunun %}
+    <tr class="{{ 'off' if r.durum == 'iptal' }}">
+      <td class="strong">{{ r.zaman|saat }}</td><td>{{ r.ad_soyad }}</td><td class="muted">{{ r.telefon }}</td>
+      <td>Masa {{ r.masa_no }} <span class="small muted">· {{ r.bolge|etiket }}, {{ r.kapasite }} kişilik</span></td>
+      <td class="num">{{ r.kisi_sayisi }}</td><td class="small">{{ r.aciklama or '' }}</td>
+      <td><span class="badge b-{{ r.durum }}">{{ r.durum|etiket }}</span></td>
+      <td class="right">
+        {% if r.durum == 'aktif' %}
+        <form method="post" action="/rezervasyon/{{ r.rezervasyon_id }}/durum" data-onay="{{ r.ad_soyad }} rezervasyonu iptal edilsin mi?">
+          <input type="hidden" name="durum" value="iptal"><input type="hidden" name="geri" value="{{ request.url.path }}?{{ request.url.query }}">
+          <button class="btn sm ghost danger"><i data-lucide="x"></i>İptal</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8"><div class="empty"><i data-lucide="calendar"></i>Bu gün için rezervasyon yok.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
 {% endblock %}

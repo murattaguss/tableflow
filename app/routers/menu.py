@@ -43,7 +43,7 @@ def urun_ekle(request: Request, kategori_id: int = Form(...), ad: str = Form(...
     db_islem(request, user,
              lambda t: t.scalar(Q.URUN_EKLE, kategori_id=kategori_id, ad=ad.strip(), fiyat=f,
                                 hazirlama_dk=hazirlama_dk),
-             lambda uid: f"\"{ad.strip()}\" menüye eklendi. Ürün kodu {uid} urun_seq sequence'ından atandı.")
+             lambda uid: f"{ad.strip()} menüye eklendi. Ürün kodu: {uid}.")
     return yonlendir("/menu")
 
 
@@ -57,7 +57,7 @@ def urun_guncelle(request: Request, urun_id: int, fiyat: str = Form(...), hazirl
     db_islem(request, user,
              lambda t: t.run(Q.URUN_GUNCELLE, urun_id=urun_id, fiyat=f, hazirlama_dk=hazirlama_dk,
                              aktif=aktif == "true"),
-             f"Ürün {urun_id} güncellendi.")
+             f"Ürün {urun_id} kaydedildi.")
     return yonlendir(f"/menu#urun-{urun_id}")
 
 
@@ -67,7 +67,7 @@ def yetki_testi(request: Request, urun_id: int, user=rol("admin", "garson")):
     tf_garson rolüyle veritabanına gönderir; GRANT olmadığı için PostgreSQL reddeder."""
     db_islem(request, user,
              lambda t: t.run("UPDATE urun SET fiyat = fiyat WHERE urun_id = :urun_id", urun_id=urun_id),
-             "Güncelleme yetkisi var (bu rol urun tablosuna yazabiliyor).")
+             "Fiyat güncellendi.")
     return yonlendir(f"/menu#urun-{urun_id}")
 
 
@@ -79,7 +79,7 @@ def urun_sil(request: Request, urun_id: int, user=rol("admin")):
 
 @router.post("/kategori/ekle")
 def kategori_ekle(request: Request, ad: str = Form(...), user=rol("admin")):
-    db_islem(request, user, lambda t: t.run(Q.KATEGORI_EKLE, ad=ad.strip()), f"\"{ad.strip()}\" kategorisi eklendi.")
+    db_islem(request, user, lambda t: t.run(Q.KATEGORI_EKLE, ad=ad.strip()), f"{ad.strip()} kategorisi eklendi.")
     return yonlendir("/menu")
 
 

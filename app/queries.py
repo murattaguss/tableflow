@@ -231,6 +231,27 @@ ORDER BY zaman"""
 
 MASALAR_KISA = "SELECT masa_id, masa_no, bolge FROM masa ORDER BY masa_no"
 
+# ---------------------------------------------------------------- masa yönetimi (yönetici)
+MASA_LISTE = """SELECT m.masa_id, m.masa_no, m.kapasite, m.bolge, m.durum,
+       COUNT(s.siparis_id) AS siparis_sayisi
+FROM masa m
+LEFT JOIN siparis s ON s.masa_id = m.masa_id
+GROUP BY m.masa_id
+ORDER BY m.masa_no"""
+
+# masa_id SERIAL (masa_masa_id_seq) ile otomatik atanır
+MASA_EKLE = """INSERT INTO masa (masa_no, kapasite, bolge)
+VALUES (:masa_no, :kapasite, :bolge)
+RETURNING masa_id"""
+
+# chk_masa_kapasite: 2–12
+MASA_GUNCELLE = """UPDATE masa
+SET kapasite = :kapasite, bolge = :bolge
+WHERE masa_id = :masa_id"""
+
+# fk_siparis_masa ON DELETE RESTRICT: adisyonu olan masa silinemez
+MASA_SIL = "DELETE FROM masa WHERE masa_id = :masa_id"
+
 # INTERSECT: rezervasyonla gelmiş VE son N günde sipariş vermiş müşteriler
 SADIK_MUSTERILER = """SELECT mu.musteri_id, mu.ad_soyad, mu.telefon
 FROM musteri mu

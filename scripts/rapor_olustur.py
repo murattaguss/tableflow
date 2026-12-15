@@ -148,13 +148,14 @@ def main() -> None:
     STATIC_GECICI.write_text("""<!DOCTYPE html><meta charset="utf-8"><script>
       const [c, y] = decodeURIComponent(location.hash.slice(1)).split('|');
       document.cookie = 'tf_oturum=' + c + '; path=/';
+      sessionStorage.setItem('tfKaliciBildirim', '1');   // bildirimler ekran görüntüsünde kalsın
       location.replace(y);
     </script>""", encoding="utf-8")
     try:
         admin, garson, mutfak = giris("admin", "admin123"), giris("ayse", "garson123"), giris("mutfak", "mutfak123")
         e = {}
         e["giris"] = ekran("01_giris", "/giris", None, 900)
-        e["masalar"] = ekran("02_masalar", "/masalar", admin, 1480)
+        e["masalar"] = ekran("02_masalar", "/masalar", admin, 1100)
 
         with db.tx({"rol": "admin", "kullanici_adi": "rapor"}) as t:
             acik = t.one("SELECT s.siparis_id FROM siparis s JOIN masa m USING (masa_id) "
@@ -166,10 +167,10 @@ def main() -> None:
         sid = acik["siparis_id"]
 
         _istek("POST", f"/siparis/{sid}/kalem", {"urun_id": cay, "adet": 2, "aciklama": "demlik"}, garson)
-        e["siparis"] = ekran("03_siparis_trigger", f"/siparis/{sid}", garson, 1250)
+        e["siparis"] = ekran("03_siparis_trigger", f"/siparis/{sid}", garson, 1000)
         e["mutfak"] = ekran("04_mutfak", "/mutfak", mutfak, 950)
 
-        e["rez_index"] = ekran("05_rezervasyon_index", "/rezervasyon?q=0532&musteri_id=3&kisi=4", garson, 1250)
+        e["rez_index"] = ekran("05_rezervasyon_index", "/rezervasyon?q=0532&musteri_id=3&kisi=4#gelistirici", garson, 1000)
         z = rez["zaman"] + timedelta(minutes=30)
         _istek("POST", "/rezervasyon/ekle", {"masa_id": rez["masa_id"], "musteri_id": 3, "kisi": 2,
                                              "gun": z.date().isoformat(), "saat": z.strftime("%H:%M")}, garson)
@@ -188,7 +189,7 @@ def main() -> None:
         e["r_except"] = ekran("12_rapor_except", "/raporlar?sekme=satilmayan", admin, 650)
         e["r_union"] = ekran("13_rapor_union", f"/raporlar?sekme=gecmis&masa_id=3&gecmis_tarihi={date.today()}", admin, 700)
         e["r_intersect"] = ekran("14_rapor_intersect", "/raporlar?sekme=sadik", admin, 750)
-        e["yonetim"] = ekran("15_yonetim", "/yonetim", admin, 1500)
+        e["yonetim"] = ekran("15_yonetim", "/yonetim?sekme=yetki", admin, 900)
     finally:
         STATIC_GECICI.unlink(missing_ok=True)
 
@@ -221,7 +222,7 @@ def rapor_html(e: dict, tablolar: list) -> None:
           "Sipariş ekranında kalem ekleme (INSERT), adet değiştirme (UPDATE), kalem silme (DELETE); ayrıca menü, "
           "rezervasyon ve personel ekranlarında ekleme/güncelleme/silme vardır (app/queries.py).",
           kod(q("KALEM_EKLE"), q("KALEM_ADET"), q("KALEM_SIL"), q("URUN_GUNCELLE"), q("REZERVASYON_EKLE"))
-          + resim(e["siparis"], "Sipariş ekranı: kalem eklenince trigger mesajı ekrana düşer"))
+          + resim(e["siparis"], "Adisyon çekmecesi: ürün eklenince trigger mesajı sağ üstte bildirim olarak görünür"))
     bolum(5, "Girilen değere göre sonuç listeleyen sorgu",
           "Rezervasyon ekranında telefon ya da isim girilir, eşleşen müşteriler listelenir; seçilen müşterinin "
           "rezervasyonları view'dan gelir. Kişi sayısı / saat / bölge girilerek uygun masalar listelenir.",
@@ -230,14 +231,14 @@ def rapor_html(e: dict, tablolar: list) -> None:
           "Üç view vardır: masa planı (<code>v_masa_durumu</code>), mutfak ekranı (<code>v_mutfak_kuyrugu</code>), "
           "rezervasyon listesi (<code>v_rezervasyon_detay</code>).",
           kod(parca("sql/03_views.sql", "CREATE VIEW v_mutfak_kuyrugu AS"), q("MUTFAK_KUYRUGU"))
-          + resim(e["masalar"], "Masa planı (v_masa_durumu)") + resim(e["mutfak"], "Mutfak ekranı (v_mutfak_kuyrugu)"))
+          + resim(e["masalar"], "Salon ekranı: masa planı (v_masa_durumu)") + resim(e["mutfak"], "Mutfak ekranı (v_mutfak_kuyrugu)"))
     bolum(7, "Index ve index üzerinden arama",
           "Müşteri araması <code>idx_musteri_telefon</code> (telefon text_pattern_ops) ve <code>idx_musteri_ad</code> "
           "(lower(ad_soyad) ifade index'i) üzerinden çalışır. musteri tablosunda 1.220 kayıt vardır; arayüz aramanın "
           "EXPLAIN planını gösterir ve kullanılan index'in adını yazar.",
           kod(parca("sql/02_indexes.sql", "CREATE INDEX idx_musteri_telefon"),
               parca("sql/02_indexes.sql", "CREATE INDEX idx_musteri_ad"), q("MUSTERI_ARA_TELEFON"))
-          + resim(e["rez_index"], "Telefonla müşteri arama: planner idx_musteri_telefon index'ini kullandı"))
+          + resim(e["rez_index"], "Telefonla müşteri arama; geliştirici panelindeki EXPLAIN planı idx_musteri_telefon index'ini gösteriyor"))
     bolum(8, "Sequence ile otomatik değer",
           "<code>siparis_seq</code> (1001'den) sipariş numarasını, <code>urun_seq</code> (100'den) ürün kodunu üretir. "
           "Arayüzden INSERT'te id verilmez; sequence DEFAULT ile atar ve yeni numara ekranda gösterilir.",
@@ -246,19 +247,19 @@ def rapor_html(e: dict, tablolar: list) -> None:
     bolum(9, "UNION / INTERSECT / EXCEPT",
           "Üçü de kullanılır: masa hareket geçmişi (UNION), satılmayan ürünler (EXCEPT), sadık müşteriler (INTERSECT).",
           kod(q("SATILMAYANLAR"), q("MASA_GECMISI"), q("SADIK_MUSTERILER"))
-          + resim(e["r_except"], "Raporlar › Satılmayan ürünler (EXCEPT)")
-          + resim(e["r_union"], "Raporlar › Masa geçmişi (UNION)")
-          + resim(e["r_intersect"], "Raporlar › Sadık müşteriler (INTERSECT)"))
+          + resim(e["r_except"], "Raporlar › Satılmayan Ürünler (EXCEPT)")
+          + resim(e["r_union"], "Raporlar › Masa Hareketleri (UNION)")
+          + resim(e["r_intersect"], "Raporlar › Sadık Müşteriler (INTERSECT)"))
     bolum(10, "Aggregate fonksiyonlar ve HAVING",
           "Garson performansı COUNT, SUM, AVG kullanır; alt sınırı arayüzden girilen HAVING koşuluyla süzülür.",
-          kod(q("GARSON_PERFORMANSI")) + resim(e["r_garson"], "Raporlar › Garson performansı (HAVING)"))
+          kod(q("GARSON_PERFORMANSI")) + resim(e["r_garson"], "Raporlar › Personel Performansı (HAVING)"))
     bolum(11, "Parametreli 3+ fonksiyon, record ve cursor",
           "Dört fonksiyon arayüzden parametre alır. <code>fn_adisyon</code> parametreli cursor'u OPEN/FETCH/CLOSE ile, "
           "<code>fn_en_cok_satanlar</code> FOR ... IN cursor ile dolaşır; ikisi de RECORD kullanır, fn_adisyon "
           "CREATE TYPE ile tanımlı <code>adisyon_satiri</code> döndürür.",
           kod(parca(F, "CREATE TYPE adisyon_satiri AS ("), fonksiyon(F, "fn_adisyon"),
               fonksiyon(F, "fn_en_cok_satanlar"), fonksiyon(F, "fn_musait_masalar"), fonksiyon(F, "fn_gunluk_ciro"))
-          + resim(e["r_satan"], "fn_en_cok_satanlar (cursor + record)") + resim(e["r_ciro"], "fn_gunluk_ciro (ROLLUP)"))
+          + resim(e["r_satan"], "Popüler Ürün Analizi: fn_en_cok_satanlar (cursor + record)") + resim(e["r_ciro"], "Gün Sonu Z-Raporu: fn_gunluk_ciro (ROLLUP)"))
     bolum(12, "2 trigger, arayüzden tetikleme ve bilgilendirme mesajı",
           "Altı trigger vardır. Mesajlar <code>RAISE NOTICE</code> ile gönderilir; uygulama psycopg notice handler ile "
           "yakalayıp \"Trigger\" bildirimi olarak gösterir. Kural ihlalinde <code>RAISE EXCEPTION</code> işlemi geri alır.",
@@ -273,8 +274,8 @@ def rapor_html(e: dict, tablolar: list) -> None:
               parca("sql/06_roles.sql", "GRANT SELECT ON v_mutfak_kuyrugu TO tf_mutfak;", "\n\n\n"),
               parca("sql/06_roles.sql", "GRANT tf_admin, tf_garson, tf_mutfak TO tf_app;", "\n"),
               "SET LOCAL ROLE tf_garson;   -- app/db.py: her işlemin başında")
-          + resim(e["menu_garson"], "Garson menüde fiyat değiştirmeyi denedi → PostgreSQL yetkiyi reddetti")
-          + resim(e["yonetim"], "Yönetim: personel/roller, yetki matrisi, sequence'lar, trigger log'u"))
+          + resim(e["menu_garson"], "Garson menüde 'Fiyatı düzenle'ye bastı → PostgreSQL (tf_garson) yetkiyi reddetti")
+          + resim(e["yonetim"], "Yönetim › Rol yetkileri: tablo/kolon bazlı GRANT'lar ve sequence durumu"))
 
     tablo_resimleri = "".join(resim(yol, f"{ad} tablosu ({n} kayıt)") for ad, n, yol in tablolar)
     uyeler = "".join(f"<li>{html.escape(u)}</li>" for u in GRUP["uyeler"])
@@ -300,20 +301,22 @@ def rapor_html(e: dict, tablolar: list) -> None:
   <h1>TableFlow</h1>
   <div style="font-size:16pt">Restoran Masa ve Sipariş Yönetim Sistemi</div>
   <p class="alt" style="margin-top:20pt">Grup üyeleri</p><ul>{uyeler}</ul>
-  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + Bootstrap 5<br>Rapor tarihi: {date.today():%d.%m.%Y}</p>
+  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS, Lucide ikonları<br>Rapor tarihi: {date.today():%d.%m.%Y}</p>
 </div>
 
 <section style="page-break-before:auto"><h2>Proje özeti</h2>
 <p>TableFlow; masaların boş/dolu/rezerve durumunu izleyen, müşteriler için rezervasyon alan, garsonların masalara sipariş
 girdiği, siparişlerin mutfak ekranına düştüğü ve günlük ciro ile en çok satan ürünlerin raporlandığı bir restoran
 uygulamasıdır. İş kurallarının büyük bölümü veritabanında (kısıtlar, trigger'lar, fonksiyonlar, roller) uygulanır;
-arayüz bu nesneleri çağırır ve her ekranda "SQL'i göster" paneliyle çalıştırdığı SQL'i gösterir.</p>
+arayüz bu nesneleri iş akışlarının içinde çağırır (ör. "Hesabı kapat", "Gün Sonu Z-Raporu"). Trigger'ların
+gönderdiği bilgi mesajları sağ üstte bildirim olarak görünür. Sunumda her ekranın çalıştırdığı SQL, sol alttaki
+geliştirici paneliyle (ya da <code>`</code> tuşu) gösterilebilir.</p>
 <ul>
-<li><b>Masalar</b> (garson, yönetici): masa planı, sipariş açma</li>
-<li><b>Sipariş</b>: menüden kalem ekleme, adet değiştirme, silme, servis, adisyon, hesap kapatma</li>
+<li><b>Salon</b> (garson, yönetici): masa planı; masaya tıklayınca sağdan açılan adisyon çekmecesi</li>
+<li><b>Adisyon çekmecesi</b>: masa açma, menüden ürün ekleme, adet değiştirme, silme, servis, indirim, hesap kapatma</li>
 <li><b>Mutfak</b> (mutfak): bekleyen / hazırlanan / hazır kalemler</li>
-<li><b>Rezervasyon</b>: müşteri arama (index), uygun masa bulma (fonksiyon), rezervasyon (trigger)</li>
-<li><b>Menü</b> (yönetici yazar, garson okur), <b>Raporlar</b> ve <b>Yönetim</b> (yalnız yönetici)</li>
+<li><b>Rezervasyonlar</b>: müşteri arama (index), uygun masa bulma (fonksiyon), rezervasyon (trigger)</li>
+<li><b>Menü</b> (yönetici yazar, garson okur), <b>Raporlar</b> ve <b>Yönetim</b> (yalnız yönetici: personel, masalar, rol yetkileri, işlem günlüğü)</li>
 </ul>
 {resim(e['giris'], 'Giriş ekranı')}
 </section>

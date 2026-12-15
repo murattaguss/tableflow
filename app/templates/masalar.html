@@ -1,75 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Masalar{% endblock %}
-{% block head %}<meta http-equiv="refresh" content="60">{% endblock %}
+{% block title %}Salon{% endblock %}
+{% block baslik %}Salon{% endblock %}
+{% block altbaslik %}Masa planı · masaya dokunun, adisyon sağda açılır{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-3">
-  <div>
-    <h1 class="page-title">Masa planı</h1>
-    <div class="page-sub">Kaynak: <code>v_masa_durumu</code> view'ı · sayfa dakikada bir yenilenir</div>
-  </div>
-  <div class="d-flex flex-wrap gap-2">
-    <div class="summary-chip"><div class="v" style="color:var(--tf-bos)">{{ ozet.bos }}</div><div class="l">Boş</div></div>
-    <div class="summary-chip"><div class="v" style="color:var(--tf-dolu)">{{ ozet.dolu }}</div><div class="l">Dolu</div></div>
-    <div class="summary-chip"><div class="v" style="color:var(--tf-rezerve)">{{ ozet.rezerve }}</div><div class="l">Rezerve</div></div>
-    <div class="summary-chip"><div class="v">{{ acik_tutar|tl }}</div><div class="l">Açık adisyonlar</div></div>
-  </div>
-</div>
-
-{% for bolge, baslik in [('salon', 'Salon'), ('bahce', 'Bahçe'), ('teras', 'Teras')] %}
-<div class="zone-title"><i class="bi bi-geo-alt me-1"></i>{{ baslik }}</div>
-<div class="row g-3">
-  {% for m in masalar if m.bolge == bolge %}
-  <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
-    <div class="masa {{ m.durum }}">
-      <div class="d-flex justify-content-between align-items-start">
-        <div>
-          <div class="no">{{ m.masa_no }}</div>
-          <div class="cap"><i class="bi bi-people"></i> {{ m.kapasite }} kişilik</div>
-        </div>
-        <span class="st st-{{ m.durum }}">{{ m.durum|etiket }}</span>
-      </div>
-
-      {% if m.durum == 'dolu' %}
-        <div class="amount">{{ m.toplam_tutar|tl }}</div>
-        <div class="meta">
-          <i class="bi bi-person-badge"></i> {{ m.garson }} · {{ m.kisi_sayisi }} kişi<br>
-          <i class="bi bi-clock"></i> {{ m.acilis|saat }} ({{ ((simdi - m.acilis).total_seconds() // 60)|int }} dk) · #{{ m.siparis_id }}
-        </div>
-        <div class="d-flex flex-wrap gap-1">
-          {% if m.mutfakta_kalem %}<span class="st st-hazirlaniyor"><i class="bi bi-fire"></i>{{ m.mutfakta_kalem }} mutfakta</span>{% endif %}
-          {% if m.hazir_kalem %}<span class="st st-hazir"><i class="bi bi-bell-fill"></i>{{ m.hazir_kalem }} hazır</span>{% endif %}
-        </div>
-        <a href="/siparis/{{ m.siparis_id }}" class="btn btn-dark btn-sm mt-auto"><i class="bi bi-receipt"></i> Siparişe git</a>
-      {% else %}
-        {% if m.rez_id %}
-        <div class="meta">
-          <i class="bi bi-calendar-event"></i> <strong>{{ m.rez_zaman|saat }}</strong> · {{ m.rez_musteri }} ({{ m.rez_kisi }} kişi)
-        </div>
-        {% endif %}
-        <form method="post" action="/masalar/{{ m.masa_id }}/ac" class="open-form">
-          {% if m.rez_id %}
-          <input type="hidden" name="musteri_id" value="{{ m.rez_musteri_id }}">
-          {% endif %}
-          <div class="input-group input-group-sm mb-1">
-            <span class="input-group-text"><i class="bi bi-people"></i></span>
-            <input type="number" name="kisi_sayisi" class="form-control" value="{{ m.rez_kisi or 2 }}" min="1" required title="Kişi sayısı">
-            {% if not m.rez_id %}
-            <input type="tel" name="telefon" class="form-control" placeholder="Müşteri tel (ops.)" title="Kayıtlı müşteri telefonu">
-            {% endif %}
-          </div>
-          {% if user.rol == 'admin' %}
-          <select name="personel_id" class="form-select form-select-sm mb-1" title="Garson">
-            {% for g in garsonlar %}<option value="{{ g.personel_id }}">{{ g.ad_soyad }}</option>{% endfor %}
-          </select>
-          {% endif %}
-          <button class="btn btn-sm w-100 {{ 'btn-warning' if m.rez_id else 'btn-outline-dark' }}" type="submit">
-            <i class="bi bi-plus-circle"></i> {{ 'Rezervasyonlu müşteri geldi · sipariş aç' if m.rez_id else 'Sipariş aç' }}
-          </button>
-        </form>
-      {% endif %}
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endfor %}
+<div id="plan">{% include "_plan.html" %}</div>
+{% endblock %}
+{% block cekmece %}
+<div class="scrim"></div>
+<aside class="drawer" id="drawer" data-ac="{{ cekmece_url or '' }}" aria-label="Adisyon">{% if cekmece_html %}{{ cekmece_html|safe }}{% endif %}</aside>
 {% endblock %}

@@ -4,80 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}TableFlow{% endblock %} · TableFlow</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/style.css" rel="stylesheet">
+  <link rel="preconnect" href="https://rsms.me">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
 {% set yol = request.url.path %}
-<nav class="navbar navbar-expand-lg tf-nav sticky-top">
-  <div class="container-xxl">
-    <a class="navbar-brand" href="/"><i class="bi bi-grid-3x3-gap-fill me-1" style="color:var(--tf-accent)"></i>TableFlow<span class="dot">.</span></a>
-    <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="nav">
-      <ul class="navbar-nav me-auto gap-1">
-        {% if user.rol in ('admin', 'garson') %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/masalar') or yol.startswith('/siparis') }}" href="/masalar"><i class="bi bi-grid me-1"></i>Masalar</a></li>
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/rezervasyon') }}" href="/rezervasyon"><i class="bi bi-calendar-check me-1"></i>Rezervasyon</a></li>
-        {% endif %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/mutfak') }}" href="/mutfak"><i class="bi bi-fire me-1"></i>Mutfak</a></li>
-        {% if user.rol in ('admin', 'garson') %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/menu') }}" href="/menu"><i class="bi bi-journal-text me-1"></i>Menü</a></li>
-        {% endif %}
-        {% if user.rol == 'admin' %}
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/raporlar') }}" href="/raporlar"><i class="bi bi-bar-chart-line me-1"></i>Raporlar</a></li>
-        <li class="nav-item"><a class="nav-link {{ 'active' if yol.startswith('/yonetim') }}" href="/yonetim"><i class="bi bi-shield-lock me-1"></i>Yönetim</a></li>
-        {% endif %}
-      </ul>
-      <div class="d-flex align-items-center gap-2 tf-user">
-        <i class="bi bi-person-circle"></i>{{ user.ad_soyad }}
-        <span class="tf-role">{{ user.rol|etiket }}</span>
-        <a href="/cikis" class="btn btn-sm btn-outline-light ms-2"><i class="bi bi-box-arrow-right"></i> Çıkış</a>
-      </div>
+{% set bolum = 'salon' if yol.startswith('/masalar') or yol.startswith('/siparis') else yol.strip('/').split('/')[0] %}
+<div class="app">
+  <aside class="rail">
+    <a href="/" class="rail-logo" title="TableFlow"><i data-lucide="utensils-crossed"></i></a>
+    <nav>
+      {% set linkler = [
+        ('salon', '/masalar', 'layout-grid', 'Salon', ('admin', 'garson')),
+        ('rezervasyon', '/rezervasyon', 'calendar-days', 'Rezervas-yonlar', ('admin', 'garson')),
+        ('mutfak', '/mutfak', 'chef-hat', 'Mutfak', ('admin', 'garson', 'mutfak')),
+        ('menu', '/menu', 'book-open', 'Menü', ('admin', 'garson')),
+        ('raporlar', '/raporlar', 'chart-column', 'Raporlar', ('admin',)),
+        ('yonetim', '/yonetim', 'settings-2', 'Yönetim', ('admin',)),
+      ] %}
+      {% for anahtar, href, ikon, ad, roller in linkler if user.rol in roller %}
+      <a href="{{ href }}" class="rail-link {{ 'active' if bolum == anahtar }}" title="{{ ad|replace('-', '') }}">
+        <i data-lucide="{{ ikon }}"></i><span>{{ ad|replace('-', '&shy;')|safe }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <div class="rail-bottom">
+      {% if sorgular %}
+      <button class="rail-btn" type="button" data-dev title="Geliştirici görünümü (`)"><i data-lucide="square-terminal"></i></button>
+      {% endif %}
+      <div class="avatar" id="avatar" title="{{ user.ad_soyad }}">{{ user.ad_soyad.split()|map('first')|join('')|upper }}</div>
     </div>
-  </div>
-</nav>
+  </aside>
 
-<main class="container-xxl">
-  {% if mesajlar %}
-  <div class="mb-3">
-    {% for tur, mesaj in mesajlar %}
-    <div class="tf-alert {{ tur }}" role="alert">
-      <i class="bi {{ {'trigger':'bi-lightning-charge-fill','success':'bi-check-circle-fill','danger':'bi-x-octagon-fill','warning':'bi-exclamation-triangle-fill','info':'bi-info-circle-fill'}[tur] }}"></i>
-      <div>{% if tur == 'trigger' %}<span class="kind">Trigger</span>{% endif %}{{ mesaj }}</div>
-    </div>
-    {% endfor %}
+  <div class="user-menu" id="user-menu" hidden>
+    <div class="who"><b>{{ user.ad_soyad }}</b><span>{{ user.rol|etiket }} · {{ user.kullanici_adi }}</span></div>
+    <a class="menu-item" href="/cikis"><i data-lucide="log-out"></i>Çıkış yap</a>
   </div>
-  {% endif %}
 
-  {% block content %}{% endblock %}
-</main>
-
-{% if sorgular %}
-<button class="btn btn-dark sql-fab" type="button" data-bs-toggle="offcanvas" data-bs-target="#sqlPanel">
-  <i class="bi bi-code-slash me-1"></i>SQL'i göster
-</button>
-<div class="offcanvas offcanvas-end offcanvas-sql" tabindex="-1" id="sqlPanel">
-  <div class="offcanvas-header border-bottom">
-    <div>
-      <h5 class="offcanvas-title mb-0">Bu ekranın SQL'i</h5>
-      <small class="text-secondary">Uygulama bu cümleleri <code>{{ {'admin':'tf_admin','garson':'tf_garson','mutfak':'tf_mutfak'}[user.rol] }}</code> rolüyle çalıştırır.</small>
-    </div>
-    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
-  </div>
-  <div class="offcanvas-body">
-    {% for baslik, sql in sorgular %}
-    <div class="mb-3">
-      <div class="fw-semibold small mb-1">{{ baslik }}</div>
-      <pre class="sql-block">{{ sql }}</pre>
-    </div>
-    {% endfor %}
+  <div class="main">
+    <header class="topbar">
+      <h1>{% block baslik %}{% endblock %}</h1>
+      <span class="crumb">{% block altbaslik %}{% endblock %}</span>
+      <span class="spacer"></span>
+      {% block ust_aksiyon %}{% endblock %}
+      <span class="clock"><i data-lucide="clock-3"></i>{{ simdi.strftime('%d.%m.%Y') }} · <span id="saat">{{ simdi.strftime('%H:%M') }}</span></span>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
   </div>
 </div>
+
+{% block cekmece %}{% endblock %}
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+{% if sorgular %}
+<aside class="devpanel" aria-label="Geliştirici görünümü">
+  <header>
+    <div>
+      <b>Bu ekranın veritabanı sorguları</b>
+      <div class="small muted mt-8">Uygulama <code>tf_app</code> ile bağlanır, her işlemde <code>SET LOCAL ROLE {{ {'admin':'tf_admin','garson':'tf_garson','mutfak':'tf_mutfak'}[user.rol] }}</code> ile personelin rolüne geçer.</div>
+    </div>
+    <button class="btn icon sm ghost" type="button" data-dev title="Kapat"><i data-lucide="x"></i></button>
+  </header>
+  <div class="body">
+    {% block dev_ek %}{% endblock %}
+    {% for baslik, sql in sorgular %}
+    <h4>{{ baslik }}</h4>
+    <pre class="sql">{{ sql }}</pre>
+    {% endfor %}
+  </div>
+</aside>
 {% endif %}
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-{% block scripts %}{% endblock %}
+<script>window.TF_MESAJLAR = {{ mesajlar|tojson }};</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

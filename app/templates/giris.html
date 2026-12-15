@@ -4,43 +4,53 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Giriş · TableFlow</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link href="/static/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
-<div class="login-wrap">
-  <div class="login-card">
-    <div class="brand mb-1"><i class="bi bi-grid-3x3-gap-fill me-1" style="color:var(--tf-accent)"></i>TableFlow<span class="dot">.</span></div>
-    <p class="text-secondary mb-4">Restoran masa ve sipariş yönetimi</p>
+<div class="login">
+  <aside class="login-side">
+    <div class="brand"><span class="rail-logo"><i data-lucide="utensils-crossed"></i></span>TableFlow</div>
+    <div class="pitch">
+      <h2>Salon, mutfak ve kasa<br>aynı ekranda.</h2>
+      <p>Masa planı, adisyon, mutfak sırası ve rezervasyonlar canlı olarak güncellenir. Kasada ve garson tabletinde aynı arayüz.</p>
+    </div>
+    <div class="foot">{{ simdi.strftime('%d.%m.%Y') }} · Servis saatleri 11:00–23:00</div>
+  </aside>
 
-    {% if hata %}
-    <div class="tf-alert danger"><i class="bi bi-x-octagon-fill"></i><div>Kullanıcı adı veya şifre hatalı ya da hesap pasif.</div></div>
-    {% endif %}
-    {% for tur, mesaj in mesajlar %}
-    <div class="tf-alert {{ tur }}"><i class="bi bi-info-circle-fill"></i><div>{{ mesaj }}</div></div>
-    {% endfor %}
+  <main class="login-main">
+    <h1>Personel girişi</h1>
+    <p class="muted mt-8 mb-24">Kullanıcı adınız ve şifrenizle giriş yapın.</p>
 
-    <form method="post" action="/giris" autocomplete="off">
-      <div class="mb-3">
-        <label class="form-label" for="k">Kullanıcı adı</label>
-        <input class="form-control form-control-lg" id="k" name="kullanici_adi" required autofocus>
+    <form method="post" action="/giris" autocomplete="off" class="stack" style="gap:14px">
+      <div>
+        <label class="lbl" for="k">Kullanıcı adı</label>
+        <input class="input lg" id="k" name="kullanici_adi" required autofocus>
       </div>
-      <div class="mb-4">
-        <label class="form-label" for="s">Şifre</label>
-        <input class="form-control form-control-lg" id="s" name="sifre" type="password" required>
+      <div>
+        <label class="lbl" for="s">Şifre</label>
+        <input class="input lg" id="s" name="sifre" type="password" required>
       </div>
-      <button class="btn btn-accent btn-lg w-100" type="submit">Giriş yap</button>
+      <button class="btn primary lg block mt-8" type="submit"><i data-lucide="log-in"></i>Giriş yap</button>
     </form>
 
-    <hr class="my-4">
-    <div class="demo-users small text-secondary">
-      <div class="fw-semibold mb-2">Örnek hesaplar (seed verisi)</div>
-      <div class="d-flex justify-content-between"><span><span class="tf-role">Yönetici</span></span><code>admin / admin123</code></div>
-      <div class="d-flex justify-content-between mt-1"><span><span class="tf-role" style="background:#3b4459">Garson</span></span><code>ayse / garson123</code></div>
-      <div class="d-flex justify-content-between mt-1"><span><span class="tf-role" style="background:#2f9e6e">Mutfak</span></span><code>mutfak / mutfak123</code></div>
+    <div class="lbl mt-24">Örnek hesaplar</div>
+    <div class="demo">
+      <button type="button" data-hesap="admin/admin123">
+        <span class="avatar">SA</span><span class="who"><b>Selin Aydın</b><span>Yönetici · admin</span></span><i data-lucide="arrow-right" class="faint"></i>
+      </button>
+      <button type="button" data-hesap="ayse/garson123">
+        <span class="avatar">AD</span><span class="who"><b>Ayşe Demir</b><span>Garson · ayse</span></span><i data-lucide="arrow-right" class="faint"></i>
+      </button>
+      <button type="button" data-hesap="mutfak/mutfak123">
+        <span class="avatar">HU</span><span class="who"><b>Hasan Usta</b><span>Mutfak · mutfak</span></span><i data-lucide="arrow-right" class="faint"></i>
+      </button>
     </div>
-  </div>
+  </main>
 </div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>window.TF_MESAJLAR = {{ (mesajlar + ([{'tur': 'danger', 'mesaj': 'Kullanıcı adı veya şifre hatalı ya da hesap pasif.'}] if hata else []))|tojson }};</script>
+<script src="/static/app.js"></script>
 </body>
 </html>

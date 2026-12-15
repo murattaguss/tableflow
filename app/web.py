@@ -81,19 +81,25 @@ def oturum_kapat(request: Request) -> None:
     _OTURUMLAR.pop(request.cookies.get(COOKIE, ""), None)
 
 
-def flash(request: Request, tur: str, mesaj: str) -> None:
-    """tur: success | danger | warning | info | trigger"""
+def flash(request: Request, tur: str, mesaj: str, detay: str | None = None) -> None:
+    """tur: success | danger | warning | info | trigger. detay: küçük ek satır
+    (ör. kısıt adı) — arayüzde bildirimin altında silik yazılır."""
     o = oturum(request)
     if o is not None and "flash" in o:
-        o["flash"].append((tur, mesaj))
+        o["flash"].append({"tur": tur, "mesaj": mesaj, "detay": detay})
 
 
-def render(request: Request, sablon: str, **ctx: Any):
+def flash_al(request: Request) -> list[dict]:
     o = oturum(request)
     mesajlar = list(o.get("flash", []))
     if "flash" in o:
         o["flash"].clear()
-    ctx.update(request=request, user=o.get("user"), mesajlar=mesajlar, simdi=datetime.now())
+    return mesajlar
+
+
+def render(request: Request, sablon: str, **ctx: Any):
+    ctx.update(request=request, user=oturum(request).get("user"), mesajlar=flash_al(request),
+               simdi=datetime.now())
     return templates.TemplateResponse(request, sablon, ctx)
 
 
@@ -131,32 +137,34 @@ def ana_sayfa(user: dict | None) -> str:
 
 
 # ------------------------------------------------------------------ hata mesajları
+# Kısıt adı → kullanıcıya gösterilen açıklama. Kısıt adı bildirimin altında
+# küçük "detay" satırı olarak ayrıca görünür.
 KISIT_ACIKLAMA = {
-    "chk_masa_kapasite": "Sayı kısıtı: masa kapasitesi 2 ile 12 arasında olmalı.",
-    "chk_urun_fiyat": "Sayı kısıtı (chk_urun_fiyat): fiyat 0'dan büyük ve en fazla 10.000 ₺ olmalı.",
-    "chk_urun_hazirlama": "Sayı kısıtı (chk_urun_hazirlama): hazırlama süresi 0–120 dakika olmalı.",
-    "chk_kalem_adet": "Sayı kısıtı (chk_kalem_adet): bir kalemde adet 1 ile 20 arasında olmalı.",
-    "chk_siparis_kisi": "Sayı kısıtı (chk_siparis_kisi): kişi sayısı 1 ile 12 arasında olmalı.",
-    "chk_siparis_indirim": "Sayı kısıtı (chk_siparis_indirim): indirim %0 ile %50 arasında olmalı.",
-    "chk_siparis_odendi": "Boş bir sipariş ödenemez (chk_siparis_odendi); kalem ekleyin ya da siparişi iptal edin.",
-    "chk_rez_kisi": "Sayı kısıtı (chk_rez_kisi): kişi sayısı 1 ile 12 arasında olmalı.",
-    "chk_musteri_telefon": "Telefon 05XXXXXXXXX biçiminde 11 hane olmalı (chk_musteri_telefon).",
-    "chk_personel_rol": "Rol admin, garson veya mutfak olmalı.",
-    "uq_masa_acik_siparis": "Bu masada zaten açık bir sipariş var (uq_masa_acik_siparis).",
+    "chk_masa_kapasite": "Masa kapasitesi 2 ile 12 kişi arasında olmalı.",
+    "chk_urun_fiyat": "Fiyat 0 ₺'den büyük ve en fazla 10.000 ₺ olmalı.",
+    "chk_urun_hazirlama": "Hazırlama süresi 0–120 dakika arasında olmalı.",
+    "chk_kalem_adet": "Bir satırda en az 1, en fazla 20 adet girilebilir.",
+    "chk_siparis_kisi": "Kişi sayısı 1 ile 12 arasında olmalı.",
+    "chk_siparis_indirim": "İndirim %0 ile %50 arasında olmalı.",
+    "chk_siparis_odendi": "Boş adisyon kapatılamaz. Ürün ekleyin ya da adisyonu iptal edin.",
+    "chk_rez_kisi": "Kişi sayısı 1 ile 12 arasında olmalı.",
+    "chk_musteri_telefon": "Telefon 05XXXXXXXXX biçiminde 11 hane olmalı.",
+    "chk_personel_rol": "Rol yönetici, garson veya mutfak olmalı.",
+    "uq_masa_acik_siparis": "Bu masada zaten açık bir adisyon var.",
     "urun_ad_key": "Bu isimde bir ürün zaten var.",
     "kategori_ad_key": "Bu isimde bir kategori zaten var.",
     "musteri_telefon_key": "Bu telefon numarasıyla kayıtlı bir müşteri zaten var.",
     "personel_kullanici_adi_key": "Bu kullanıcı adı alınmış.",
-    "fk_urun_kategori": "Silme kısıtı (fk_urun_kategori, ON DELETE RESTRICT): bu kategoride ürün var; "
-                        "önce ürünleri taşıyın ya da silin.",
-    "fk_kalem_urun": "Silme kısıtı (fk_kalem_urun, ON DELETE RESTRICT): bu ürün geçmiş siparişlerde yer alıyor, "
-                     "silinemez. Menüden kaldırmak için pasif yapın.",
-    "fk_siparis_personel": "Silme kısıtı (fk_siparis_personel, ON DELETE RESTRICT): bu personelin siparişleri var, "
-                           "silinemez. Bunun yerine pasif yapın.",
+    "masa_masa_no_key": "Bu numarada bir masa zaten var.",
+    "fk_urun_kategori": "Bu kategoride ürün var, silinemez. Önce ürünleri başka kategoriye taşıyın.",
+    "fk_kalem_urun": "Bu ürün geçmiş adisyonlarda geçiyor, silinemez. Menüden kaldırmak için pasife alın.",
+    "fk_siparis_personel": "Bu personelin adisyonları var, silinemez. Bunun yerine pasife alın.",
+    "fk_siparis_masa": "Bu masada geçmiş adisyonlar var, silinemez.",
 }
 
 
-def hata_mesaji(hata: DBAPIError, user: dict | None) -> str:
+def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
+    """PostgreSQL hatasını (mesaj, detay) çiftine çevirir."""
     orig = hata.orig
     diag = getattr(orig, "diag", None)
     kod = getattr(orig, "sqlstate", None)
@@ -164,28 +172,29 @@ def hata_mesaji(hata: DBAPIError, user: dict | None) -> str:
     kisit = diag.constraint_name if diag else None
 
     if kod == "P0001":                       # RAISE EXCEPTION (trigger / fonksiyon)
-        return f"Veritabanı kuralı engelledi: {mesaj}"
+        return mesaj, "iş kuralı"
     if kod == "42501":                       # insufficient_privilege
         db_rol = db.DB_ROLLERI.get(user["rol"], "?") if user else "tf_app"
-        return f"Veritabanı yetkisi reddetti ({db_rol}): {mesaj}"
+        return "Bu işlem için yetkiniz yok.", f"{db_rol}: {mesaj}"
     if kisit and kisit in KISIT_ACIKLAMA:
-        return KISIT_ACIKLAMA[kisit]
+        return KISIT_ACIKLAMA[kisit], kisit
     if kod in ("22P02", "22007", "22008", "22003"):
-        return f"Geçersiz değer: {mesaj}"
-    return f"Veritabanı hatası: {mesaj}"
+        return "Girilen değer geçersiz.", mesaj
+    return "İşlem tamamlanamadı.", mesaj
 
 
 def db_islem(request: Request, user: dict | None, islem: Callable[[db.Tx], Any],
              basari: str | Callable[[Any], str] | None = None,
              notice_turu: str = "trigger") -> tuple[bool, Any]:
-    """İşlemi kullanıcının rolüyle çalıştırır; trigger bildirimlerini ve hataları
-    ekrana aktarır. (başarılı_mı, sonuç) döndürür."""
+    """İşlemi kullanıcının rolüyle çalıştırır; trigger bildirimlerini (RAISE NOTICE)
+    ve hataları ekrana bildirim olarak aktarır. (başarılı_mı, sonuç) döndürür."""
     notices: list[str] = []
     try:
         with db.tx(user, notices) as t:
             sonuc = islem(t)
     except DBAPIError as e:
-        flash(request, "danger", hata_mesaji(e, user))
+        mesaj, detay = hata_mesaji(e, user)
+        flash(request, "danger", mesaj, detay)
         return False, None
     for n in notices:
         flash(request, notice_turu, n)

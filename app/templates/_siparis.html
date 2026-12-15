@@ -1,0 +1,135 @@
+{% set acik = s.durum == 'acik' %}
+{% set dk = (((s.kapanis or simdi) - s.acilis).total_seconds() // 60)|int %}
+<div class="dw-head">
+  <div class="dw-no">{{ s.masa_no }}</div>
+  <div class="grow">
+    <div class="dw-title">Masa {{ s.masa_no }} <span class="badge b-{{ s.durum }}">{{ s.durum|etiket }}</span></div>
+    <div class="dw-sub">
+      <span><i data-lucide="receipt"></i>Adisyon #{{ s.siparis_id }}</span>
+      <span><i data-lucide="map-pin"></i>{{ s.bolge|etiket }}</span>
+      <span><i data-lucide="users"></i>{{ s.kisi_sayisi }} / {{ s.kapasite }} kişi</span>
+      <span><i data-lucide="user"></i>{{ s.garson }}</span>
+      <span><i data-lucide="clock-3"></i>{{ s.acilis|saat }} · {{ dk }} dk</span>
+      {% if s.musteri %}<span><i data-lucide="contact"></i>{{ s.musteri }}</span>{% endif %}
+    </div>
+  </div>
+  <button class="btn icon ghost" type="button" data-kapat-cekmece title="Kapat (Esc)"><i data-lucide="x"></i></button>
+</div>
+
+<div class="dw-body {{ '' if acik else 'single' }}">
+  {% if acik %}
+  <section class="dw-pane">
+    <div class="input-icon"><i data-lucide="search"></i><input class="input" id="urun-ara" placeholder="Menüde ara" autocomplete="off"></div>
+    <div class="cat-chips">
+      <button type="button" class="chip active" data-kat="">Tümü</button>
+      {% for kat in kategoriler %}<button type="button" class="chip" data-kat="{{ kat }}">{{ kat }}</button>{% endfor %}
+    </div>
+    <div class="products">
+      {% for kat, urunler in kategoriler.items() %}{% for u in urunler %}
+      <form method="post" action="/siparis/{{ s.siparis_id }}/kalem" data-ajax style="display:contents">
+        <input type="hidden" name="urun_id" value="{{ u.urun_id }}"><input type="hidden" name="adet" value="1">
+        <button class="product" type="submit" data-kat="{{ kat }}" data-ad="{{ u.ad|lower }}" title="{{ u.ad }} ekle">
+          <span class="n">{{ u.ad }}</span>
+          <span class="p"><span>{{ u.fiyat|tl }}</span><i data-lucide="plus"></i></span>
+        </button>
+      </form>
+      {% endfor %}{% endfor %}
+    </div>
+
+    <details class="note-row panel">
+      <summary class="panel-body" style="padding:12px 14px"><i data-lucide="chevron-right" class="chev"></i>Notlu ya da çoklu ekle</summary>
+      <form method="post" action="/siparis/{{ s.siparis_id }}/kalem" data-ajax class="form-grid" style="padding:0 14px 14px">
+        <div class="field c5"><label class="lbl">Ürün</label>
+          <select name="urun_id" class="select" required>
+            {% for kat, urunler in kategoriler.items() %}<optgroup label="{{ kat }}">{% for u in urunler %}<option value="{{ u.urun_id }}">{{ u.ad }} · {{ u.fiyat|tl }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select>
+        </div>
+        <div class="field c2"><label class="lbl">Adet</label><input type="number" name="adet" class="input" value="1"></div>
+        <div class="field c3"><label class="lbl">Not</label><input name="aciklama" class="input" maxlength="100" placeholder="acısız, az pişmiş"></div>
+        <div class="field c2"><button class="btn dark block" type="submit">Ekle</button></div>
+      </form>
+    </details>
+  </section>
+  {% endif %}
+
+  <section class="dw-pane" {% if not acik %}style="max-width:520px;margin:0 auto;width:100%;border:0;background:none;padding:20px"{% endif %}>
+    <div {% if not acik %}class="panel"{% endif %} style="display:flex;flex-direction:column;min-height:100%">
+    <div class="bill-head">
+      <h3><i data-lucide="receipt-text"></i>Adisyon</h3>
+      <span class="small muted">{{ kalemler|sum(attribute='adet') }} ürün</span>
+    </div>
+    <div class="bill-items">
+      {% for k in kalemler %}
+      <div class="line">
+        <div>
+          <div class="nm">{{ k.adet }} × {{ k.urun }}</div>
+          <div class="sub">{{ k.birim_fiyat|tl }}{% if k.aciklama %}<span class="note">· {{ k.aciklama }}</span>{% endif %}</div>
+        </div>
+        <div class="amt">{{ k.tutar|tl }}</div>
+        {% if acik %}
+        <div class="ctl">
+          {% if k.durum == 'bekliyor' %}
+          <form method="post" action="/siparis/{{ s.siparis_id }}/kalem/{{ k.kalem_id }}/adet" data-ajax class="stepper">
+            <button type="submit" name="adet" value="{{ k.adet - 1 }}" title="Azalt" {{ 'disabled' if k.adet <= 1 }}><i data-lucide="minus"></i></button>
+            <span class="q">{{ k.adet }}</span>
+            <button type="submit" name="adet" value="{{ k.adet + 1 }}" title="Artır"><i data-lucide="plus"></i></button>
+          </form>
+          {% else %}
+          <span class="badge b-{{ k.durum }}">{{ k.durum|etiket }}</span>
+          {% endif %}
+          <div class="row">
+            {% if k.durum == 'bekliyor' %}<span class="badge b-bekliyor">Mutfak sırasında</span>{% endif %}
+            {% if k.durum == 'hazir' %}
+            <form method="post" action="/siparis/{{ s.siparis_id }}/kalem/{{ k.kalem_id }}/servis" data-ajax>
+              <button class="btn sm" type="submit"><i data-lucide="hand-platter"></i>Servis et</button>
+            </form>
+            {% endif %}
+            <form method="post" action="/siparis/{{ s.siparis_id }}/kalem/{{ k.kalem_id }}/sil" data-ajax data-onay="{{ k.urun }} adisyondan çıkarılsın mı?">
+              <button class="btn icon sm ghost danger" type="submit" title="Adisyondan çıkar"><i data-lucide="trash-2"></i></button>
+            </form>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="empty"><i data-lucide="utensils"></i>Adisyon boş. Soldaki menüden ürün ekleyin.</div>
+      {% endfor %}
+    </div>
+
+    <div class="bill-sum">
+      {% for a in adisyon if a.satir_turu != 'kalem' %}
+      <div class="sum-row {{ {'indirim':'discount','toplam':'total'}.get(a.satir_turu, '') }}">
+        <span>{{ 'Genel toplam' if a.satir_turu == 'toplam' else a.aciklama }}</span><span>{{ a.tutar|tl }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if acik %}
+    <div class="bill-actions">
+      <form data-onizle class="discount-row">
+        <i data-lucide="percent" class="muted"></i>
+        <span class="small muted grow">İndirim</span>
+        <input name="indirim" class="input sm" value="{{ indirim|yuzde }}" inputmode="decimal" aria-label="İndirim yüzdesi">
+        <button class="btn sm" type="submit">Uygula</button>
+      </form>
+      <form method="post" action="/siparis/{{ s.siparis_id }}/ode" data-ajax class="stack" style="gap:10px">
+        <input type="hidden" name="indirim" value="{{ indirim|yuzde }}">
+        <div class="pay-toggle">
+          <input type="radio" name="odeme_turu" id="o-kart" value="kart" checked><label for="o-kart"><i data-lucide="credit-card"></i>Kart</label>
+          <input type="radio" name="odeme_turu" id="o-nakit" value="nakit"><label for="o-nakit"><i data-lucide="banknote"></i>Nakit</label>
+        </div>
+        <button class="btn primary lg block" type="submit"><i data-lucide="check"></i>Hesabı kapat{% if indirim and indirim > 0 %} · %{{ indirim|yuzde }} indirimli{% endif %}</button>
+      </form>
+      <form method="post" action="/siparis/{{ s.siparis_id }}/iptal" data-ajax data-onay="Adisyon #{{ s.siparis_id }} iptal edilsin mi?" class="row" style="justify-content:center">
+        <button class="link-btn danger small" type="submit"><i data-lucide="circle-x"></i>Adisyonu iptal et</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="closed-note">
+      {% if s.durum == 'odendi' %}{{ s.kapanis|saat }} itibarıyla {{ s.odeme_turu|etiket|lower }} ile kapatıldı · tahsil edilen {{ s.odenen_tutar|tl }}
+      {% else %}Adisyon {{ s.kapanis|saat }} itibarıyla iptal edildi.{% endif %}
+    </div>
+    {% endif %}
+    </div>
+  </section>
+</div>

@@ -1,0 +1,49 @@
+<div class="dw-narrow"></div>
+<div class="dw-head">
+  <div class="dw-no">{{ m.masa_no }}</div>
+  <div class="grow">
+    <div class="dw-title">Masa {{ m.masa_no }} <span class="badge b-{{ m.durum }}">{{ m.durum|etiket }}</span></div>
+    <div class="dw-sub"><span><i data-lucide="map-pin"></i>{{ m.bolge|etiket }}</span><span><i data-lucide="users"></i>{{ m.kapasite }} kişilik</span></div>
+  </div>
+  <button class="btn icon ghost" type="button" data-kapat-cekmece title="Kapat (Esc)"><i data-lucide="x"></i></button>
+</div>
+<div class="dw-body single">
+  <div class="dw-pane">
+    <form method="post" action="/masalar/{{ m.masa_id }}/ac" data-ajax class="stack">
+      {% if m.rez_id %}
+      <div class="res-card">
+        <i data-lucide="calendar-check"></i>
+        <div><b>{{ m.rez_musteri }} · {{ m.rez_zaman|saat }}</b><span class="small muted">{{ m.rez_kisi }} kişilik rezervasyon. Masa açılınca rezervasyon "geldi" olarak işaretlenir.</span></div>
+      </div>
+      <input type="hidden" name="musteri_id" value="{{ m.rez_musteri_id }}">
+      {% endif %}
+      <div class="panel">
+        <div class="panel-head"><h2><i data-lucide="clipboard-plus"></i>Yeni adisyon</h2></div>
+        <div class="panel-body form-grid">
+          <div class="field c4">
+            <label class="lbl" for="kisi">Kişi sayısı</label>
+            <input class="input" id="kisi" type="number" name="kisi_sayisi" value="{{ m.rez_kisi or 2 }}" min="1" required data-autofocus>
+          </div>
+          {% if not m.rez_id %}
+          <div class="field c8">
+            <label class="lbl" for="tel">Müşteri telefonu <span class="faint">(isteğe bağlı)</span></label>
+            <input class="input" id="tel" type="tel" name="telefon" placeholder="05XX XXX XX XX">
+          </div>
+          {% endif %}
+          {% if user.rol == 'admin' %}
+          <div class="field c12">
+            <label class="lbl" for="garson">Garson</label>
+            <select class="select" id="garson" name="personel_id">
+              {% for g in garsonlar %}<option value="{{ g.personel_id }}">{{ g.ad_soyad }}</option>{% endfor %}
+            </select>
+          </div>
+          {% endif %}
+        </div>
+        <div class="panel-foot row between">
+          <span class="small muted">Adisyon numarası otomatik verilir.</span>
+          <button class="btn primary" type="submit"><i data-lucide="{{ 'calendar-check' if m.rez_id else 'plus' }}"></i>{{ 'Misafir geldi, masayı aç' if m.rez_id else 'Masayı aç' }}</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

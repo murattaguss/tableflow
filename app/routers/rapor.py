@@ -63,4 +63,4 @@ def raporlar(request: Request, sekme: str = "ciro", tarih: str | None = None,
         "sadik": [("Sadık müşteriler (INTERSECT)", Q.SADIK_MUSTERILER)],
     }
     return render(request, "raporlar.html", p=p, r=sonuc, en_yuksek=en_yuksek, sorgu_gruplari=sorgular,
-                  sorgular=[s for grup in sorgular.values() for s in grup])
+                  sorgular=sorgular.get(sekme, sorgular["ciro"]))

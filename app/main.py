@@ -4,12 +4,13 @@
 """
 from fastapi import FastAPI, Form, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import queries as Q
 from .routers import menu, rapor, rezervasyon, servis, yonetim
-from .web import (BASE, COOKIE, GirisGerekli, YetkiYok, ana_sayfa, db_islem, flash, oturum,
+from .web import (BASE, COOKIE, GirisGerekli, YetkiYok, ana_sayfa, db_islem, flash, flash_al, oturum,
                   oturum_ac, oturum_kapat, render, yonlendir)
 
 app = FastAPI(title="TableFlow", description="Restoran Masa ve Sipariş Yönetim Sistemi")
@@ -22,6 +23,24 @@ app.include_router(rapor.router)
 app.include_router(yonetim.router)
 
 
+# ------------------------------------------------------------------ JSON katmanı
+# Adisyon çekmecesindeki formlar sayfayı yenilemeden fetch() ile gönderilir
+# (X-TF-Ajax başlığı). Aynı uç noktalar normalde 303 yönlendirmesi döndürür;
+# bu ara katman yönlendirmeyi JSON'a çevirir: veritabanının döndürdüğü
+# bildirimler (trigger NOTICE'ları, kısıt/yetki hataları) ve gidilecek adres.
+@app.middleware("http")
+async def ajax_yanit(request: Request, call_next):
+    yanit = await call_next(request)
+    if request.headers.get("x-tf-ajax") and yanit.status_code in (302, 303):
+        mesajlar = flash_al(request)
+        return JSONResponse({
+            "ok": not any(m["tur"] == "danger" for m in mesajlar),
+            "mesajlar": mesajlar,
+            "konum": yanit.headers.get("location"),
+        })
+    return yanit
+
+
 # ------------------------------------------------------------------ hata yönlendirmeleri
 @app.exception_handler(GirisGerekli)
 async def giris_gerekli(request: Request, exc: GirisGerekli):
@@ -31,7 +50,7 @@ async def giris_gerekli(request: Request, exc: GirisGerekli):
 @app.exception_handler(YetkiYok)
 async def yetki_yok(request: Request, exc: YetkiYok):
     user = oturum(request).get("user")
-    flash(request, "warning", f"Bu ekran {user['rol']} rolüne kapalı.")
+    flash(request, "warning", "Bu ekrana erişim yetkiniz yok.", f"rol: {user['rol']}")
     return yonlendir(ana_sayfa(user))
 
 

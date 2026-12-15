@@ -1,7 +1,7 @@
 # TableFlow — Restoran Masa ve Sipariş Yönetim Sistemi
 
 YTÜ BLM3041 Veritabanı Yönetimi Lab projesi (2026-27 Güz).
-PostgreSQL + Python (FastAPI, Jinja2, SQLAlchemy Core + psycopg 3) + Bootstrap 5.
+PostgreSQL + Python (FastAPI, Jinja2, SQLAlchemy Core `text()` + psycopg 3; ORM yok) + kendi CSS'i ve Lucide ikonları.
 
 Gereksinimlerin dosya/satır karşılıkları: [CHECKLIST.md](CHECKLIST.md). Tasarım: [PLAN.md](PLAN.md).
 
@@ -54,7 +54,7 @@ Tarayıcıda http://127.0.0.1:8000 açın. Windows: `.venv\Scripts\uvicorn app.m
 | Kullanıcı | Şifre | Rol | Ekranlar |
 |---|---|---|---|
 | admin | admin123 | admin | hepsi |
-| ayse | garson123 | garson | Masalar, Sipariş, Rezervasyon, Menü (salt okunur), Mutfak (izleme) |
+| ayse | garson123 | garson | Salon + adisyon çekmecesi, Rezervasyonlar, Menü (salt okunur), Mutfak (izleme) |
 | mutfak | mutfak123 | mutfak | Mutfak kuyruğu |
 
 Diğer garsonlar (mehmet, zeynep, emre, elif, burak) `garson123`; `deniz` pasif hesaptır (giriş reddedilir).
@@ -65,7 +65,12 @@ Diğer garsonlar (mehmet, zeynep, emre, elif, burak) `garson123`; `deniz` pasif 
   personelin rolüne `SET LOCAL ROLE tf_admin | tf_garson | tf_mutfak` ile geçer; yetkiyi PostgreSQL denetler.
 - Trigger'lar `RAISE NOTICE` ile mesaj gönderir; `app/db.py` bunları yakalayıp sayfada "Trigger" uyarısı
   olarak gösterir. `RAISE EXCEPTION` ve kısıt ihlalleri (`app/web.py` → `hata_mesaji`) anlaşılır mesaja çevrilir.
-- Her ekranda "SQL'i göster" düğmesi o sayfanın çalıştırdığı sorguları gösterir (sunum için).
+- Salon'da masaya tıklayınca adisyon sağdan açılan çekmecede görünür; çekmecedeki formlar sayfayı yenilemeden
+  `fetch()` ile gönderilir (`X-TF-Ajax` başlığı). `app/main.py`'deki ara katman aynı uç noktaların yönlendirmesini
+  JSON'a çevirir: `{"ok", "mesajlar": [{"tur", "mesaj", "detay"}], "konum"}`. Trigger NOTICE'ları `tur: "trigger"`
+  olarak gelir ve sağ üstte bildirim (toast) olarak görünür.
+- Arayüzde veritabanı terimi yoktur; sunumda her ekranın çalıştırdığı SQL sol alttaki terminal simgesiyle
+  (ya da <code>`</code> tuşu) açılan geliştirici panelinde görünür. Rezervasyon aramasında EXPLAIN planı da oradadır.
 - Oturumlar bellekte tutulur; sunucu yeniden başlarsa yeniden giriş gerekir.
 - Örnek veri bugünün tarihine göre üretilir (son 14 gün sipariş, bugün/yarın rezervasyon). Sunumdan önce
   `setup_db.sh` yeniden çalıştırılırsa veriler güncel olur. Bugünün rezervasyonları "şimdi + 1/2/3 saat"
