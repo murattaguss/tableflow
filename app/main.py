@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from . import db
 from . import queries as Q
 from .routers import menu, rapor, rezervasyon, servis, yonetim
 from .web import (BASE, COOKIE, GirisGerekli, YetkiYok, ana_sayfa, db_islem, flash, flash_al, oturum,
@@ -78,13 +79,17 @@ def kok(request: Request):
 def giris_sayfasi(request: Request):
     if oturum(request).get("user"):
         return yonlendir(ana_sayfa(oturum(request)["user"]))
-    return render(request, "giris.html", hata=request.query_params.get("hata"))
+    url = db.engine.url
+    return render(request, "giris.html", hata=request.query_params.get("hata"),
+                  db_adres=f"{url.username}@{url.host}:{url.port}/{url.database}")
 
 
 @app.post("/giris")
 def giris(request: Request, kullanici_adi: str = Form(...), sifre: str = Form(...)):
     ok, kayit = db_islem(request, None, lambda t: t.one(Q.GIRIS, kullanici=kullanici_adi.strip(), sifre=sifre))
-    if not ok or not kayit:
+    if not ok:                      # veritabanına ulaşılamadı (giriş öncesi oturum yok, adresle taşınır)
+        return yonlendir("/giris?hata=db")
+    if not kayit:
         return yonlendir("/giris?hata=1")
     user = {
         "personel_id": kayit["personel_id"],

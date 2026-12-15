@@ -10,7 +10,7 @@ from typing import Any, Callable
 from fastapi import Depends, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, OperationalError
 
 from . import db
 
@@ -165,6 +165,11 @@ KISIT_ACIKLAMA = {
 
 def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
     """PostgreSQL hatasını (mesaj, detay) çiftine çevirir."""
+    if isinstance(hata, OperationalError) and getattr(hata.orig, "sqlstate", None) is None:
+        # bağlantı kurulamadı: sunucu kapalı, port ya da şifre yanlış
+        url = db.engine.url
+        return ("Veritabanına bağlanılamadı. PostgreSQL çalışıyor mu, .env'deki adres doğru mu?",
+                f"{url.username}@{url.host}:{url.port}/{url.database}")
     orig = hata.orig
     diag = getattr(orig, "diag", None)
     kod = getattr(orig, "sqlstate", None)

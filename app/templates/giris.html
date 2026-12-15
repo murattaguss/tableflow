@@ -50,7 +50,11 @@
   </main>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script>window.TF_MESAJLAR = {{ (mesajlar + ([{'tur': 'danger', 'mesaj': 'Kullanıcı adı veya şifre hatalı ya da hesap pasif.'}] if hata else []))|tojson }};</script>
+{% set giris_hatasi = {
+  '1': [{'tur': 'danger', 'mesaj': 'Kullanıcı adı veya şifre hatalı ya da hesap pasif.'}],
+  'db': [{'tur': 'danger', 'mesaj': 'Veritabanına bağlanılamadı. PostgreSQL çalışıyor mu, .env dosyasındaki adres doğru mu?', 'detay': db_adres}],
+}.get(hata, []) %}
+<script>window.TF_MESAJLAR = {{ (mesajlar + giris_hatasi)|tojson }};</script>
 <script src="/static/app.js"></script>
 </body>
 </html>
