@@ -6,13 +6,13 @@
 <div class="grid {{ 'cols-main-side' if admin }}" style="align-items:start">
   <section class="panel">
     <div class="panel-head">
-      <h2><i data-lucide="book-open"></i>{{ urunler|length }} ürün</h2>
+      <h2>{{ urunler|length }} ürün</h2>
       <form method="get" action="/menu" class="row">
         <select name="kategori_id" class="select sm" style="width:170px" data-otomatik>
           <option value="0">Tüm kategoriler</option>
           {% for k in kategoriler %}<option value="{{ k.kategori_id }}" {{ 'selected' if k.kategori_id == kategori_id }}>{{ k.ad }}</option>{% endfor %}
         </select>
-        <div class="input-icon"><i data-lucide="search"></i><input name="q" value="{{ q }}" class="input sm" placeholder="Ürün ara" style="width:180px"></div>
+        <div class="input-icon"><input name="q" value="{{ q }}" class="input sm" placeholder="Ürün ara" style="width:180px"></div>
       </form>
     </div>
     <table class="table">
@@ -32,9 +32,9 @@
         <td><input form="f{{ u.urun_id }}" type="number" name="hazirlama_dk" value="{{ u.hazirlama_dk }}" class="input sm" style="width:64px" aria-label="Hazırlama dakikası"></td>
         <td><label class="switch" title="Menüde göster"><input form="f{{ u.urun_id }}" type="checkbox" name="aktif" value="true" {{ 'checked' if u.aktif }}><span></span></label></td>
         <td class="right nowrap">
-          <button form="f{{ u.urun_id }}" class="btn sm icon" title="Kaydet"><i data-lucide="save"></i></button>
+          <button form="f{{ u.urun_id }}" class="btn sm" title="Kaydet">Kaydet</button>
           <form method="post" action="/menu/{{ u.urun_id }}/sil" style="display:inline" data-onay="{{ u.ad }} menüden silinsin mi?">
-            <button class="btn sm icon ghost danger" title="Sil"><i data-lucide="trash-2"></i></button>
+            <button class="btn sm ghost danger" title="Sil">Sil</button>
           </form>
         </td>
         {% else %}
@@ -42,13 +42,13 @@
         <td><span class="badge {{ 'b-bos' if u.aktif else 'b-pasif' }}">{{ 'Menüde' if u.aktif else 'Kaldırıldı' }}</span></td>
         <td class="right">
           <form method="post" action="/menu/{{ u.urun_id }}/yetki-testi">
-            <button class="btn sm ghost" title="Fiyat değişikliği yalnız yöneticiye açık"><i data-lucide="pencil"></i>Fiyatı düzenle</button>
+            <button class="btn sm ghost" title="Fiyat değişikliği yalnız yöneticiye açık">Fiyatı düzenle</button>
           </form>
         </td>
         {% endif %}
       </tr>
       {% else %}
-      <tr><td colspan="7"><div class="empty"><i data-lucide="search-x"></i>Ürün bulunamadı.</div></td></tr>
+      <tr><td colspan="7"><div class="empty">Ürün bulunamadı.</div></td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -57,7 +57,7 @@
   {% if admin %}
   <div class="stack" style="gap:16px">
     <section class="panel">
-      <div class="panel-head"><h2><i data-lucide="square-plus"></i>Yeni ürün</h2>{% if seq %}<span class="hint">Sıradaki kod: {{ seq.last_value + 1 if seq.is_called else seq.last_value }}</span>{% endif %}</div>
+      <div class="panel-head"><h2>Yeni ürün</h2>{% if seq %}<span class="hint">Sıradaki kod: {{ seq.last_value + 1 if seq.is_called else seq.last_value }}</span>{% endif %}</div>
       <form method="post" action="/menu/ekle" class="panel-body form-grid">
         <div class="c12"><label class="lbl">Ürün adı</label><input name="ad" class="input" required maxlength="60"></div>
         <div class="c12"><label class="lbl">Kategori</label>
@@ -65,12 +65,12 @@
         </div>
         <div class="c6"><label class="lbl">Fiyat (₺)</label><input name="fiyat" class="input" required inputmode="decimal"></div>
         <div class="c6"><label class="lbl">Hazırlama (dk)</label><input type="number" name="hazirlama_dk" class="input" value="10"></div>
-        <div class="c12"><button class="btn primary block"><i data-lucide="plus"></i>Menüye ekle</button></div>
+        <div class="c12"><button class="btn primary block">Menüye ekle</button></div>
       </form>
     </section>
 
     <section class="panel">
-      <div class="panel-head"><h2><i data-lucide="tags"></i>Kategoriler</h2></div>
+      <div class="panel-head"><h2>Kategoriler</h2></div>
       <table class="table compact">
         <tbody>
         {% for k in kategoriler %}
@@ -78,7 +78,7 @@
           <td>{{ k.ad }}</td><td class="num muted small">{{ k.urun_sayisi }} ürün</td>
           <td class="right">
             <form method="post" action="/kategori/{{ k.kategori_id }}/sil" data-onay="{{ k.ad }} kategorisi silinsin mi?">
-              <button class="btn sm icon ghost danger" title="Kategoriyi sil"><i data-lucide="trash-2"></i></button>
+              <button class="btn sm ghost danger" title="Kategoriyi sil">Sil</button>
             </form>
           </td>
         </tr>
@@ -87,7 +87,7 @@
       </table>
       <form method="post" action="/kategori/ekle" class="panel-foot row">
         <input name="ad" class="input sm grow" placeholder="Yeni kategori" required maxlength="40">
-        <button class="btn sm"><i data-lucide="plus"></i>Ekle</button>
+        <button class="btn sm">Ekle</button>
       </form>
     </section>
   </div>

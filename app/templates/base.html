@@ -4,58 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{% endblock %} · Çınar Lokanta</title>
-  <link rel="preconnect" href="https://rsms.me">
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
   <link rel="stylesheet" href="/static/style.css">
-  <script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
   {% block head %}{% endblock %}
 </head>
 <body>
 {% set yol = request.url.path %}
 {% set bolum = 'salon' if yol.startswith('/masalar') or yol.startswith('/siparis') else yol.strip('/').split('/')[0] %}
-<div class="app">
-  <aside class="rail">
-    <a href="/" class="rail-logo" title="Çınar Lokanta"><i data-lucide="utensils-crossed"></i></a>
-    <nav>
-      {% set linkler = [
-        ('salon', '/masalar', 'layout-grid', 'Salon', ('admin', 'garson')),
-        ('rezervasyon', '/rezervasyon', 'calendar-days', 'Rezervas-yonlar', ('admin', 'garson')),
-        ('mutfak', '/mutfak', 'chef-hat', 'Mutfak', ('admin', 'garson', 'mutfak')),
-        ('menu', '/menu', 'book-open', 'Menü', ('admin', 'garson')),
-        ('raporlar', '/raporlar', 'chart-column', 'Raporlar', ('admin',)),
-        ('yonetim', '/yonetim', 'settings-2', 'Yönetim', ('admin',)),
-      ] %}
-      {% for anahtar, href, ikon, ad, roller in linkler if user.rol in roller %}
-      <a href="{{ href }}" class="rail-link {{ 'active' if bolum == anahtar }}" title="{{ ad|replace('-', '') }}">
-        <i data-lucide="{{ ikon }}"></i><span>{{ ad|replace('-', '&shy;')|safe }}</span>
-      </a>
-      {% endfor %}
-    </nav>
-    <div class="rail-bottom">
-      {% if sorgular %}
-      <button class="rail-btn" type="button" data-dev title="Geliştirici görünümü (`)"><i data-lucide="square-terminal"></i></button>
-      {% endif %}
-      <div class="avatar" id="avatar" title="{{ user.ad_soyad }}">{{ user.ad_soyad.split()|map('first')|join('')|upper }}</div>
-    </div>
-  </aside>
-
-  <div class="user-menu" id="user-menu" hidden>
-    <div class="who"><b>{{ user.ad_soyad }}</b><span>{{ user.rol|etiket }} · {{ user.kullanici_adi }}</span></div>
-    <a class="menu-item" href="/cikis"><i data-lucide="log-out"></i>Çıkış yap</a>
+<header class="site">
+  <a href="/" class="logo">Çınar Lokanta</a>
+  <nav class="mainnav">
+    {% set linkler = [
+      ('salon', '/masalar', 'Salon', ('admin', 'garson')),
+      ('rezervasyon', '/rezervasyon', 'Rezervasyonlar', ('admin', 'garson')),
+      ('mutfak', '/mutfak', 'Mutfak', ('admin', 'garson', 'mutfak')),
+      ('menu', '/menu', 'Menü', ('admin', 'garson')),
+      ('raporlar', '/raporlar', 'Raporlar', ('admin',)),
+      ('yonetim', '/yonetim', 'Yönetim', ('admin',)),
+    ] %}
+    {% for anahtar, href, ad, roller in linkler if user.rol in roller %}
+    <a href="{{ href }}" class="{{ 'active' if bolum == anahtar }}">{{ loop.index }} {{ ad }}</a>
+    {% endfor %}
+  </nav>
+  <div class="who">
+    <span>{{ user.ad_soyad }}</span>
+    {% if sorgular %}<button type="button" data-dev title="Sorgular (`)">SQL</button>{% endif %}
+    <a href="/cikis">Çıkış</a>
   </div>
+</header>
 
-  <div class="main">
-    <header class="topbar">
-      <h1>{% block baslik %}{% endblock %}</h1>
-      <span class="spacer"></span>
-      {% block ust_aksiyon %}{% endblock %}
-      <span class="clock"><i data-lucide="clock-3"></i>{{ simdi.strftime('%d.%m.%Y') }} · <span id="saat">{{ simdi.strftime('%H:%M') }}</span></span>
-    </header>
-    <main class="content">
-      {% block content %}{% endblock %}
-    </main>
-  </div>
+<div class="pagebar">
+  <h1>{% block baslik %}{% endblock %}</h1>
+  <span class="spacer"></span>
+  {% block ust_aksiyon %}{% endblock %}
+  <span class="clock">{{ simdi.strftime('%d.%m.%Y') }} · <span id="saat">{{ simdi.strftime('%H:%M') }}</span></span>
 </div>
+<main class="content">
+  {% block content %}{% endblock %}
+</main>
 
 {% block cekmece %}{% endblock %}
 
@@ -68,7 +55,7 @@
       <b>Bu ekranın veritabanı sorguları</b>
       <div class="small muted mt-8">Uygulama <code>tf_app</code> ile bağlanır, her işlemde <code>SET LOCAL ROLE {{ {'admin':'tf_admin','garson':'tf_garson','mutfak':'tf_mutfak'}[user.rol] }}</code> ile personelin rolüne geçer.</div>
     </div>
-    <button class="btn icon sm ghost" type="button" data-dev title="Kapat"><i data-lucide="x"></i></button>
+    <button class="btn sm ghost" type="button" data-dev>Kapat</button>
   </header>
   <div class="body">
     {% block dev_ek %}{% endblock %}

@@ -20,8 +20,8 @@
       <div class="panel-body">
         <form method="get" action="/rezervasyon" class="row">
           {% for k in ('kisi', 'gun', 'saat', 'bolge', 'liste_tarihi') %}{% if durum[k] %}<input type="hidden" name="{{ k }}" value="{{ durum[k] }}">{% endif %}{% endfor %}
-          <div class="input-icon grow"><i data-lucide="search"></i><input name="q" class="input" value="{{ durum.q }}" placeholder="Telefon ya da ad soyad" autofocus></div>
-          <button class="btn dark icon" title="Ara"><i data-lucide="arrow-right"></i></button>
+          <div class="input-icon grow"><input name="q" class="input" value="{{ durum.q }}" placeholder="Telefon ya da ad soyad" autofocus></div>
+          <button class="btn dark" title="Ara">Ara</button>
         </form>
         {% if durum.q %}<div class="help">{{ arama|length }} sonuç{% if arama|length == 25 %} (ilk 25){% endif %}</div>{% endif %}
       </div>
@@ -31,19 +31,18 @@
         <a class="list-link {{ 'active' if m.musteri_id == durum.musteri_id }}"
            href="/rezervasyon?musteri_id={{ m.musteri_id }}&q={{ durum.q|urlencode }}{% if durum.kisi %}&kisi={{ durum.kisi }}&gun={{ durum.gun }}&saat={{ durum.saat }}&bolge={{ durum.bolge }}{% endif %}">
           <span><b>{{ m.ad_soyad }}</b><br><span class="small muted">{{ m.telefon }}</span></span>
-          <i data-lucide="chevron-right" class="faint"></i>
         </a>
         {% else %}
-        <div class="empty small"><i data-lucide="user-search"></i>Müşteri bulunamadı.</div>
+        <div class="empty small">Müşteri bulunamadı.</div>
         {% endfor %}
       </div>
       {% endif %}
       <details class="panel-foot" {{ 'open' if durum.q and not arama }}>
-        <summary><i data-lucide="chevron-right" class="chev"></i><i data-lucide="user-plus"></i>Yeni müşteri</summary>
+        <summary>Yeni müşteri</summary>
         <form method="post" action="/rezervasyon/musteri" class="form-grid mt-12">
           <div class="c7"><input name="ad_soyad" class="input" placeholder="Ad soyad" required maxlength="60"></div>
           <div class="c5"><input name="telefon" class="input" placeholder="05XXXXXXXXX" required></div>
-          <div class="c12"><button class="btn block"><i data-lucide="check"></i>Kaydet</button></div>
+          <div class="c12"><button class="btn block">Kaydet</button></div>
         </form>
       </details>
     </section>
@@ -51,7 +50,7 @@
     {% if musteri %}
     <section class="panel selected-cust">
       <div class="panel-head">
-        <h2><i data-lucide="user-round-check"></i>{{ musteri.ad_soyad }}</h2>
+        <h2>{{ musteri.ad_soyad }}</h2>
         <span class="hint">{{ musteri.telefon }}</span>
       </div>
       <table class="table compact">
@@ -83,12 +82,12 @@
             {% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}" {{ 'selected' if durum.bolge == b }}>{{ b|etiket }}</option>{% endfor %}
           </select>
         </div>
-        <div class="c2"><button class="btn dark block"><i data-lucide="search"></i>Bul</button></div>
+        <div class="c2"><button class="btn dark block">Bul</button></div>
       </form>
     </div>
     {% if musait is not none %}
       {% if not durum.musteri_id %}
-      <div class="panel-body" style="padding-top:0"><div class="res-card" style="border-color:var(--border);background:var(--surface-2)"><i data-lucide="info" style="color:var(--text-2)"></i><span class="small">Masa ayırmak için önce soldan bir müşteri seçin.</span></div></div>
+      <div class="panel-body" style="padding-top:0"><div class="res-card" style="border-left-color:var(--rule-2)"><span class="small">Masa ayırmak için önce soldan bir müşteri seçin.</span></div></div>
       {% endif %}
       <table class="table">
         <thead><tr><th>Masa</th><th>Bölge</th><th class="num">Kapasite</th><th>Uyum</th><th></th></tr></thead>
@@ -106,18 +105,18 @@
               <input type="hidden" name="gun" value="{{ durum.gun }}">
               <input type="hidden" name="saat" value="{{ durum.saat }}">
               <input name="aciklama" class="input sm" placeholder="Not" style="max-width:150px">
-              <button class="btn sm primary"><i data-lucide="calendar-plus"></i>Ayır</button>
+              <button class="btn sm primary">Ayır</button>
             </form>
             {% endif %}
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="5"><div class="empty"><i data-lucide="calendar-x"></i>Uygun masa yok.</div></td></tr>
+        <tr><td colspan="5"><div class="empty">Uygun masa yok.</div></td></tr>
         {% endfor %}
         </tbody>
       </table>
     {% else %}
-      <div class="empty" style="border-top:1px solid var(--border)"><i data-lucide="armchair"></i>Kişi sayısı ve saati seçin.</div>
+      <div class="empty" style="border-top:1px solid var(--rule)">Kişi sayısı ve saati seçin.</div>
     {% endif %}
   </section>
 </div>
@@ -125,7 +124,7 @@
 <!-- günün listesi -->
 <section class="panel mt-16">
   <div class="panel-head">
-    <h2><i data-lucide="calendar-days"></i>{{ listele|tarih }} {{ listele|gun_adi }} · {{ gunun|length }} rezervasyon</h2>
+    <h2>{{ listele|tarih }} {{ listele|gun_adi }} · {{ gunun|length }} rezervasyon</h2>
     <form method="get" action="/rezervasyon" class="row">
       {% if durum.musteri_id %}<input type="hidden" name="musteri_id" value="{{ durum.musteri_id }}">{% endif %}
       <input type="date" name="liste_tarihi" class="input sm" value="{{ durum.liste_tarihi }}" data-otomatik>
@@ -144,13 +143,13 @@
         {% if r.durum == 'aktif' %}
         <form method="post" action="/rezervasyon/{{ r.rezervasyon_id }}/durum" data-onay="{{ r.ad_soyad }} rezervasyonu iptal edilsin mi?">
           <input type="hidden" name="durum" value="iptal"><input type="hidden" name="geri" value="{{ request.url.path }}?{{ request.url.query }}">
-          <button class="btn sm ghost danger"><i data-lucide="x"></i>İptal</button>
+          <button class="btn sm ghost danger">İptal</button>
         </form>
         {% endif %}
       </td>
     </tr>
     {% else %}
-    <tr><td colspan="8"><div class="empty"><i data-lucide="calendar"></i>Bu gün için rezervasyon yok.</div></td></tr>
+    <tr><td colspan="8"><div class="empty">Bu gün için rezervasyon yok.</div></td></tr>
     {% endfor %}
     </tbody>
   </table>

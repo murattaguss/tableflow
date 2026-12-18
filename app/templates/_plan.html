@@ -2,40 +2,40 @@
   <div class="stat"><div class="l"><span class="dot bos"></span>Boş masa</div><div class="v">{{ ozet.bos }}</div></div>
   <div class="stat"><div class="l"><span class="dot dolu"></span>Dolu masa</div><div class="v">{{ ozet.dolu }}</div></div>
   <div class="stat"><div class="l"><span class="dot rezerve"></span>Rezerve</div><div class="v">{{ ozet.rezerve }}</div></div>
-  <div class="stat"><div class="l"><i data-lucide="receipt"></i>Açık adisyonlar</div><div class="v">{{ acik_tutar|tl }}</div></div>
+  <div class="stat"><div class="l">Açık adisyonlar</div><div class="v">{{ acik_tutar|tl }}</div></div>
 </div>
 
 {% for bolge, baslik, ikon in [('salon', 'Salon', 'armchair'), ('bahce', 'Bahçe', 'trees'), ('teras', 'Teras', 'sun')] %}
 <section class="zone">
-  <div class="zone-head"><i data-lucide="{{ ikon }}"></i>{{ baslik }}<span class="rule"></span></div>
+  <div class="zone-head">{{ baslik }}<span class="rule"></span></div>
   <div class="tables">
     {% for m in masalar if m.bolge == bolge %}
     <button type="button" class="tcard {{ m.durum }}" data-cekmece="/masalar/{{ m.masa_id }}/cekmece" aria-label="Masa {{ m.masa_no }}, {{ m.durum|etiket }}">
       <div class="top">
         <div>
           <div class="no">{{ m.masa_no }}</div>
-          <div class="cap"><i data-lucide="users"></i>{{ m.kapasite }} kişilik</div>
+          <div class="cap">{{ m.kapasite }} kişilik</div>
         </div>
         <span class="badge b-{{ m.durum }}">{{ m.durum|etiket }}</span>
       </div>
       {% if m.durum == 'dolu' %}
         {% set dk = ((simdi - m.acilis).total_seconds() // 60)|int %}
-        <div class="meta"><i data-lucide="user"></i>{{ m.garson.split()[0] }} · {{ m.kisi_sayisi }} kişi</div>
+        <div class="meta">{{ m.garson.split()[0] }} · {{ m.kisi_sayisi }} kişi</div>
         <div class="row between" style="margin-top:auto">
           <span class="amt">{{ m.toplam_tutar|tl }}</span>
-          <span class="meta {{ 'late' if dk > 90 }}"><i data-lucide="timer"></i>{{ dk }} dk</span>
+          <span class="meta {{ 'late' if dk > 90 }}">{{ dk }} dk</span>
         </div>
         {% if m.mutfakta_kalem or m.hazir_kalem %}
         <div class="chips">
-          {% if m.hazir_kalem %}<span class="badge b-hazir"><i data-lucide="concierge-bell"></i>{{ m.hazir_kalem }} hazır</span>{% endif %}
-          {% if m.mutfakta_kalem %}<span class="badge b-hazirlaniyor"><i data-lucide="flame"></i>{{ m.mutfakta_kalem }} mutfakta</span>{% endif %}
+          {% if m.hazir_kalem %}<span class="badge b-hazir">{{ m.hazir_kalem }} hazır</span>{% endif %}
+          {% if m.mutfakta_kalem %}<span class="badge b-hazirlaniyor">{{ m.mutfakta_kalem }} mutfakta</span>{% endif %}
         </div>
         {% endif %}
       {% elif m.rez_id %}
-        <div class="meta"><i data-lucide="calendar-clock"></i>{{ m.rez_zaman|saat }} · {{ m.rez_kisi }} kişi</div>
-        <div class="idle" style="color:var(--rez-fg)"><i data-lucide="user-round"></i>{{ m.rez_musteri }}</div>
+        <div class="meta">{{ m.rez_zaman|saat }} · {{ m.rez_kisi }} kişi</div>
+        <div class="idle" style="color:var(--rez)">{{ m.rez_musteri }}</div>
       {% else %}
-        <div class="idle"><i data-lucide="plus"></i>Masa aç</div>
+        <div class="idle">Masa aç</div>
       {% endif %}
     </button>
     {% endfor %}

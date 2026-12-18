@@ -223,7 +223,7 @@ def rapor_html(e: dict, tablolar: list) -> None:
           "Sipariş ekranında kalem ekleme (INSERT), adet değiştirme (UPDATE), kalem silme (DELETE); ayrıca menü, "
           "rezervasyon ve personel ekranlarında ekleme/güncelleme/silme vardır (app/queries.py).",
           kod(q("KALEM_EKLE"), q("KALEM_ADET"), q("KALEM_SIL"), q("URUN_GUNCELLE"), q("REZERVASYON_EKLE"))
-          + resim(e["siparis"], "Adisyon çekmecesi: ürün eklenince trigger mesajı sağ üstte bildirim olarak görünür"))
+          + resim(e["siparis"], "Adisyon çekmecesi: ürün eklenince trigger mesajı sol altta bildirim olarak görünür"))
     bolum(5, "Girilen değere göre sonuç listeleyen sorgu",
           "Rezervasyon ekranında telefon ya da isim girilir, eşleşen müşteriler listelenir; seçilen müşterinin "
           "rezervasyonları view'dan gelir. Kişi sayısı / saat / bölge girilerek uygun masalar listelenir.",
@@ -302,7 +302,7 @@ def rapor_html(e: dict, tablolar: list) -> None:
   <h1>TableFlow</h1>
   <div style="font-size:16pt">Restoran Masa ve Sipariş Yönetim Sistemi</div>
   <p class="alt" style="margin-top:20pt">Grup üyeleri</p><ul>{uyeler}</ul>
-  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS, Lucide ikonları<br>Rapor tarihi: {date.today():%d.%m.%Y}</p>
+  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS<br>Rapor tarihi: {date.today():%d.%m.%Y}</p>
 </div>
 
 <section style="page-break-before:auto"><h2>Proje özeti</h2>
@@ -310,8 +310,8 @@ def rapor_html(e: dict, tablolar: list) -> None:
 girdiği, siparişlerin mutfak ekranına düştüğü ve günlük ciro ile en çok satan ürünlerin raporlandığı bir restoran
 uygulamasıdır. İş kurallarının büyük bölümü veritabanında (kısıtlar, trigger'lar, fonksiyonlar, roller) uygulanır;
 arayüz bu nesneleri iş akışlarının içinde çağırır (ör. "Hesabı kapat", "Gün Sonu Z-Raporu"). Trigger'ların
-gönderdiği bilgi mesajları sağ üstte bildirim olarak görünür. Sunumda her ekranın çalıştırdığı SQL, sol alttaki
-geliştirici paneliyle (ya da <code>`</code> tuşu) gösterilebilir.</p>
+gönderdiği bilgi mesajları sol altta bildirim olarak görünür. Sunumda her ekranın çalıştırdığı SQL, üst menüdeki SQL bağlantısıyla açılan
+geliştirici panelinde (ya da <code>`</code> tuşu) gösterilebilir.</p>
 <ul>
 <li><b>Salon</b> (garson, yönetici): masa planı; masaya tıklayınca sağdan açılan adisyon çekmecesi</li>
 <li><b>Adisyon çekmecesi</b>: masa açma, menüden ürün ekleme, adet değiştirme, silme, servis, indirim, hesap kapatma</li>

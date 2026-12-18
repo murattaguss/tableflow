@@ -1,40 +1,37 @@
 (function () {
   "use strict";
 
-  const ikonlar = () => window.lucide && window.lucide.createIcons();
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
   // bildirimler
   const BASLIK = {
-    success: ["circle-check", "Tamamlandı"],
-    danger: ["circle-x", "İşlem yapılamadı"],
-    warning: ["triangle-alert", "Dikkat"],
-    info: ["info", "Bilgi"],
-    trigger: ["bell-ring", "Sistem bildirimi"],
+    success: "Tamamlandı",
+    danger: "İşlem yapılamadı",
+    warning: "Dikkat",
+    info: "Bilgi",
+    trigger: "Bilgi",
   };
   const kalici = sessionStorage.getItem("tfKaliciBildirim") === "1";
 
   function bildirim(m) {
     const kutu = $("#toasts");
     if (!kutu) return;
-    const [ikon, baslik] = BASLIK[m.tur] || BASLIK.info;
+    const baslik = BASLIK[m.tur] || BASLIK.info;
     const t = document.createElement("div");
     t.className = "toast " + m.tur;
     t.setAttribute("role", m.tur === "danger" ? "alert" : "status");
     const sure = m.tur === "danger" ? 9000 : 6500;
     t.innerHTML =
-      `<div class="ic"><i data-lucide="${ikon}"></i></div>` +
-      `<div><div class="tt">${baslik}${m.tur === "trigger" ? '<span class="src">otomatik</span>' : ""}</div>` +
+      `<div><div class="tt">${baslik}</div>` +
       `<div class="tm"></div>${m.detay ? '<div class="td"></div>' : ""}</div>` +
-      `<button class="x" type="button" aria-label="Kapat"><i data-lucide="x"></i></button>` +
+      `<button class="x" type="button" aria-label="Kapat">×</button>` +
       (kalici ? "" : `<div class="bar-t" style="animation-duration:${sure}ms"></div>`);
     $(".tm", t).textContent = m.mesaj;
     if (m.detay) $(".td", t).textContent = m.detay;
     const kapat = () => { t.classList.add("out"); setTimeout(() => t.remove(), 180); };
     $(".x", t).addEventListener("click", kapat);
     kutu.appendChild(t);
-    ikonlar();
     if (!kalici) setTimeout(kapat, sure);
   }
   window.tfBildirim = bildirim;
@@ -55,7 +52,6 @@
     parcaMesajlari(r);
     cekmece.classList.toggle("narrow", !!$(".dw-narrow", cekmece));
     if (sessiz && korunan) { const p = $(".dw-pane", cekmece); if (p) p.scrollTop = korunan; }
-    ikonlar();
     cekmeceBagla();
     secimIsaretle();
     const odak = $("[data-autofocus]", cekmece);
@@ -89,7 +85,6 @@
     if (!r.ok || r.redirected) return;
     plan.innerHTML = await r.text();
     parcaMesajlari(r);
-    ikonlar();
     planBagla();
     secimIsaretle();
   }
@@ -166,7 +161,6 @@
 
   // sayfa geneli
   document.addEventListener("DOMContentLoaded", () => {
-    ikonlar();
     (window.TF_MESAJLAR || []).forEach(bildirim);
 
     planBagla();

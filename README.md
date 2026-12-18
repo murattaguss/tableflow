@@ -1,7 +1,7 @@
 # TableFlow — Restoran Masa ve Sipariş Yönetim Sistemi
 
 YTÜ BLM3041 Veritabanı Yönetimi Lab projesi (2026-27 Güz).
-PostgreSQL + Python (FastAPI, Jinja2, SQLAlchemy Core `text()` + psycopg 3; ORM yok) + kendi CSS'i ve Lucide ikonları.
+PostgreSQL + Python (FastAPI, Jinja2, SQLAlchemy Core `text()` + psycopg 3; ORM yok) + kendi CSS'i (ikon kütüphanesi yok).
 
 Gereksinimlerin dosya/satır karşılıkları: [CHECKLIST.md](CHECKLIST.md). Tasarım: [PLAN.md](PLAN.md).
 
@@ -70,8 +70,8 @@ Diğer garsonlar (mehmet, zeynep, emre, elif, burak) `garson123`; `deniz` pasif 
 - Salon'da masaya tıklayınca adisyon sağdan açılan çekmecede görünür; çekmecedeki formlar sayfayı yenilemeden
   `fetch()` ile gönderilir (`X-TF-Ajax` başlığı). `app/main.py`'deki ara katman aynı uç noktaların yönlendirmesini
   JSON'a çevirir: `{"ok", "mesajlar": [{"tur", "mesaj", "detay"}], "konum"}`. Trigger NOTICE'ları `tur: "trigger"`
-  olarak gelir ve sağ üstte bildirim (toast) olarak görünür.
-- Arayüzde veritabanı terimi yoktur; sunumda her ekranın çalıştırdığı SQL sol alttaki terminal simgesiyle
+  olarak gelir ve sol altta bildirim olarak görünür.
+- Arayüzde veritabanı terimi yoktur; sunumda her ekranın çalıştırdığı SQL üst menüdeki SQL bağlantısıyla
   (ya da <code>`</code> tuşu) açılan geliştirici panelinde görünür. Rezervasyon aramasında EXPLAIN planı da oradadır.
 - Oturumlar bellekte tutulur; sunucu yeniden başlarsa yeniden giriş gerekir.
 - Örnek veri bugünün tarihine göre üretilir (son 14 gün sipariş, bugün/yarın rezervasyon). Sunumdan önce

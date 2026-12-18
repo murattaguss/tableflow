@@ -4,13 +4,13 @@
 {% block content %}
 <nav class="tabs">
   {% for anahtar, baslik, ikon in [('personel','Personel','users'), ('masalar','Masalar','armchair'), ('yetki','Rol yetkileri','shield-check'), ('gunluk','İşlem günlüğü','scroll-text')] %}
-  <a href="/yonetim?sekme={{ anahtar }}" class="{{ 'active' if sekme == anahtar }}"><i data-lucide="{{ ikon }}"></i>{{ baslik }}</a>
+  <a href="/yonetim?sekme={{ anahtar }}" class="{{ 'active' if sekme == anahtar }}">{{ baslik }}</a>
   {% endfor %}
 </nav>
 
 {% if sekme == 'personel' %}
 <section class="panel">
-  <div class="panel-head"><h2><i data-lucide="users"></i>{{ personel|length }} personel</h2></div>
+  <div class="panel-head"><h2>{{ personel|length }} personel</h2></div>
   <table class="table">
     <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Rol</th><th class="num">Adisyon</th><th>Durum</th><th></th></tr></thead>
     <tbody>
@@ -27,7 +27,7 @@
           <button class="btn sm ghost">{{ 'Pasife al' if p.aktif else 'Aktif et' }}</button>
         </form>
         <form method="post" action="/yonetim/personel/{{ p.personel_id }}/sil" style="display:inline" data-onay="{{ p.ad_soyad }} silinsin mi?">
-          <button class="btn sm icon ghost danger" title="Sil"><i data-lucide="trash-2"></i></button>
+          <button class="btn sm ghost danger" title="Sil">Sil</button>
         </form>
         {% endif %}
       </td>
@@ -42,14 +42,14 @@
     <div class="c2"><label class="lbl">Rol</label>
       <select name="rol_adi" class="select sm"><option value="garson">Garson</option><option value="mutfak">Mutfak</option><option value="admin">Yönetici</option></select></div>
     <div class="c2"><label class="lbl">Telefon</label><input name="telefon" class="input sm"></div>
-    <div class="c1" style="grid-column: span 1"><button class="btn sm primary block" title="Ekle"><i data-lucide="user-plus"></i></button></div>
+    <div class="c1" style="grid-column: span 1"><button class="btn sm primary block" title="Ekle">Ekle</button></div>
   </form>
 </section>
 
 {% elif sekme == 'masalar' %}
 <div class="grid cols-main-side" style="align-items:start">
   <section class="panel">
-    <div class="panel-head"><h2><i data-lucide="armchair"></i>{{ masalar|length }} masa</h2><span class="hint">Kapasite 2–12 kişi</span></div>
+    <div class="panel-head"><h2>{{ masalar|length }} masa</h2><span class="hint">Kapasite 2–12 kişi</span></div>
     <table class="table">
       <thead><tr><th>Masa</th><th>Bölge</th><th>Kapasite</th><th>Şu an</th><th class="num">Geçmiş adisyon</th><th></th></tr></thead>
       <tbody>
@@ -65,9 +65,9 @@
         <td><span class="badge b-{{ m.durum }}">{{ m.durum|etiket }}</span></td>
         <td class="num">{{ m.siparis_sayisi }}</td>
         <td class="right nowrap">
-          <button form="m{{ m.masa_id }}" class="btn sm icon" title="Kaydet"><i data-lucide="save"></i></button>
+          <button form="m{{ m.masa_id }}" class="btn sm" title="Kaydet">Kaydet</button>
           <form method="post" action="/yonetim/masa/{{ m.masa_id }}/sil" style="display:inline" data-onay="Masa {{ m.masa_no }} kaldırılsın mı?">
-            <button class="btn sm icon ghost danger" title="Kaldır"><i data-lucide="trash-2"></i></button>
+            <button class="btn sm ghost danger" title="Kaldır">Sil</button>
           </form>
         </td>
       </tr>
@@ -76,13 +76,13 @@
     </table>
   </section>
   <section class="panel">
-    <div class="panel-head"><h2><i data-lucide="square-plus"></i>Yeni masa</h2></div>
+    <div class="panel-head"><h2>Yeni masa</h2></div>
     <form method="post" action="/yonetim/masa/ekle" class="panel-body form-grid">
       <div class="c6"><label class="lbl">Masa no</label><input type="number" name="masa_no" class="input" value="{{ (masalar|map(attribute='masa_no')|max or 0) + 1 }}" required></div>
       <div class="c6"><label class="lbl">Kapasite</label><input type="number" name="kapasite" class="input" value="4" required></div>
       <div class="c12"><label class="lbl">Bölge</label>
         <select name="bolge" class="select">{% for b in ('salon', 'bahce', 'teras') %}<option value="{{ b }}">{{ b|etiket }}</option>{% endfor %}</select></div>
-      <div class="c12"><button class="btn primary block"><i data-lucide="plus"></i>Masa ekle</button></div>
+      <div class="c12"><button class="btn primary block">Masa ekle</button></div>
     </form>
   </section>
 </div>
@@ -90,7 +90,7 @@
 {% elif sekme == 'yetki' %}
 <div class="grid cols-main-side" style="align-items:start">
   <section class="panel">
-    <div class="panel-head"><h2><i data-lucide="shield-check"></i>Rollerin veri erişimi</h2><span class="hint">Okuma · Ekleme · Güncelleme · Silme</span></div>
+    <div class="panel-head"><h2>Rollerin veri erişimi</h2><span class="hint">Okuma · Ekleme · Güncelleme · Silme</span></div>
     <table class="table compact">
       <thead><tr><th>Veri</th><th>Yönetici</th><th>Garson</th><th>Mutfak</th></tr></thead>
       <tbody>
@@ -113,7 +113,7 @@
     </div>
   </section>
   <section class="panel">
-    <div class="panel-head"><h2><i data-lucide="hash"></i>Numaralandırma</h2></div>
+    <div class="panel-head"><h2>Numaralandırma</h2></div>
     <table class="table compact">
       <thead><tr><th>Seri</th><th class="num">Son numara</th></tr></thead>
       <tbody>
@@ -128,7 +128,7 @@
 {% else %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="scroll-text"></i>İşlem günlüğü</h2>
+    <h2>İşlem günlüğü</h2>
     <form method="get" class="row">
       <input type="hidden" name="sekme" value="gunluk">
       <select name="tablo" class="select sm" style="width:170px" data-otomatik>
@@ -143,7 +143,7 @@
       <tbody>
       {% for l in log %}
       <tr><td class="nowrap small">{{ l.zaman|tarih }}</td><td class="mono small muted">{{ l.tablo }}</td><td><span class="badge">{{ l.olay }}</span></td><td class="small">{{ l.kullanici }}</td><td class="small">{{ l.mesaj }}</td></tr>
-      {% else %}<tr><td colspan="5"><div class="empty"><i data-lucide="scroll-text"></i>Kayıt yok.</div></td></tr>{% endfor %}
+      {% else %}<tr><td colspan="5"><div class="empty">Kayıt yok.</div></td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

@@ -9,7 +9,7 @@ Puan: ER 10 · Sorgu/Fonksiyon/Trigger 65 · Arayüz 25. "Sorguların mantıklı
 |---|---|
 | Backend | Python, **FastAPI** + Jinja2 şablonları (sunucu tarafı render, form POST → redirect) |
 | DB sürücüsü | **SQLAlchemy `text()`** + **psycopg 3** (ORM yok, SQL elle yazılıyor) |
-| UI | Kendi CSS'i ("warm minimalist", sol ikon menü, adisyon çekmecesi, toast bildirimleri) + Lucide ikonları (CDN). İlk sürüm Bootstrap 5 idi; 2026-12-15'te yeniden tasarlandı. |
+| UI | Kendi CSS'i (krem zemin, el yazısı logo, numaralı üst menü, adisyon çekmecesi, bildirimler; ikon yok). İlk sürüm Bootstrap 5 idi; 2026-12-15'te yeniden tasarlandı. |
 | DB | PostgreSQL 17, ayrı veritabanı `tableflow` |
 
 ToolShare'den farklı olarak:

@@ -19,7 +19,7 @@
   <h1>TableFlow</h1>
   <div style="font-size:16pt">Restoran Masa ve Sipariş Yönetim Sistemi</div>
   <p class="alt" style="margin-top:20pt">Grup üyeleri</p><ul><li>Ad Soyad — Öğrenci No</li><li>Ad Soyad — Öğrenci No</li><li>Ad Soyad — Öğrenci No</li></ul>
-  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS, Lucide ikonları<br>Rapor tarihi: 18.12.2026</p>
+  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS<br>Rapor tarihi: 18.12.2026</p>
 </div>
 
 <section style="page-break-before:auto"><h2>Proje özeti</h2>
@@ -27,8 +27,8 @@
 girdiği, siparişlerin mutfak ekranına düştüğü ve günlük ciro ile en çok satan ürünlerin raporlandığı bir restoran
 uygulamasıdır. İş kurallarının büyük bölümü veritabanında (kısıtlar, trigger'lar, fonksiyonlar, roller) uygulanır;
 arayüz bu nesneleri iş akışlarının içinde çağırır (ör. "Hesabı kapat", "Gün Sonu Z-Raporu"). Trigger'ların
-gönderdiği bilgi mesajları sağ üstte bildirim olarak görünür. Sunumda her ekranın çalıştırdığı SQL, sol alttaki
-geliştirici paneliyle (ya da <code>`</code> tuşu) gösterilebilir.</p>
+gönderdiği bilgi mesajları sol altta bildirim olarak görünür. Sunumda her ekranın çalıştırdığı SQL, üst menüdeki SQL bağlantısıyla açılan
+geliştirici panelinde (ya da <code>`</code> tuşu) gösterilebilir.</p>
 <ul>
 <li><b>Salon</b> (garson, yönetici): masa planı; masaya tıklayınca sağdan açılan adisyon çekmecesi</li>
 <li><b>Adisyon çekmecesi</b>: masa açma, menüden ürün ekleme, adet değiştirme, silme, servis, indirim, hesap kapatma</li>
@@ -114,7 +114,7 @@ WHERE kalem_id = :kalem_id AND siparis_id = :siparis_id</code></pre><pre><code>U
 SET fiyat = :fiyat, hazirlama_dk = :hazirlama_dk, aktif = :aktif
 WHERE urun_id = :urun_id</code></pre><pre><code>INSERT INTO rezervasyon (masa_id, musteri_id, zaman, kisi_sayisi, aciklama)
 VALUES (:masa_id, :musteri_id, :zaman, :kisi, NULLIF(:aciklama, &#x27;&#x27;))
-RETURNING rezervasyon_id</code></pre><figure><img src="ekran/03_siparis_trigger.png" alt="Adisyon çekmecesi: ürün eklenince trigger mesajı sağ üstte bildirim olarak görünür"><figcaption>Adisyon çekmecesi: ürün eklenince trigger mesajı sağ üstte bildirim olarak görünür</figcaption></figure></section><section><h2><span class="no">5</span>Girilen değere göre sonuç listeleyen sorgu</h2><p class="req">Rezervasyon ekranında telefon ya da isim girilir, eşleşen müşteriler listelenir; seçilen müşterinin rezervasyonları view'dan gelir. Kişi sayısı / saat / bölge girilerek uygun masalar listelenir.</p><pre><code>SELECT musteri_id, ad_soyad, telefon, kayit_tarihi
+RETURNING rezervasyon_id</code></pre><figure><img src="ekran/03_siparis_trigger.png" alt="Adisyon çekmecesi: ürün eklenince trigger mesajı sol altta bildirim olarak görünür"><figcaption>Adisyon çekmecesi: ürün eklenince trigger mesajı sol altta bildirim olarak görünür</figcaption></figure></section><section><h2><span class="no">5</span>Girilen değere göre sonuç listeleyen sorgu</h2><p class="req">Rezervasyon ekranında telefon ya da isim girilir, eşleşen müşteriler listelenir; seçilen müşterinin rezervasyonları view'dan gelir. Kişi sayısı / saat / bölge girilerek uygun masalar listelenir.</p><pre><code>SELECT musteri_id, ad_soyad, telefon, kayit_tarihi
 FROM musteri
 WHERE telefon LIKE :desen
 ORDER BY telefon

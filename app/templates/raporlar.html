@@ -9,7 +9,7 @@
 {% block content %}
 <nav class="tabs">
   {% for anahtar, baslik, ikon in [('ciro','Gün Sonu Z-Raporu','receipt-text'), ('satanlar','Popüler Ürün Analizi','trophy'), ('garson','Personel Performansı','user-round-check'), ('satilmayan','Satılmayan Ürünler','package-x'), ('gecmis','Masa Hareketleri','history'), ('sadik','Sadık Müşteriler','heart-handshake')] %}
-  <a href="/raporlar?sekme={{ anahtar }}" class="{{ 'active' if p.sekme == anahtar }}"><i data-lucide="{{ ikon }}"></i>{{ baslik }}</a>
+  <a href="/raporlar?sekme={{ anahtar }}" class="{{ 'active' if p.sekme == anahtar }}">{{ baslik }}</a>
   {% endfor %}
 </nav>
 
@@ -18,7 +18,7 @@
 <div class="grid cols-2" style="grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items:start">
   <section class="panel">
     <div class="panel-head">
-      <h2><i data-lucide="receipt-text"></i>Z-Raporu · {{ p.tarih|tarih }} {{ p.tarih|gun_adi }}</h2>
+      <h2>Z-Raporu · {{ p.tarih|tarih }} {{ p.tarih|gun_adi }}</h2>
       <form method="get" class="row"><input type="hidden" name="sekme" value="ciro">
         <input type="date" name="tarih" value="{{ p.tarih }}" class="input sm" data-otomatik></form>
     </div>
@@ -35,13 +35,13 @@
       <tbody>
       {% for k in r.kategori_ciro %}
       <tr class="{{ 'total' if k.kategori_adi == 'TOPLAM' }}"><td>{{ 'Toplam' if k.kategori_adi == 'TOPLAM' else k.kategori_adi }}</td><td class="num">{{ k.siparis_sayisi }}</td><td class="num">{{ k.satilan_adet }}</td><td class="num">{{ k.brut_ciro|tl }}</td></tr>
-      {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="receipt"></i>Bu gün kapanan adisyon yok.</div></td></tr>{% endfor %}
+      {% else %}<tr><td colspan="4"><div class="empty">Bu gün kapanan adisyon yok.</div></td></tr>{% endfor %}
       </tbody>
     </table>
   </section>
 
   <section class="panel">
-    <div class="panel-head"><h2><i data-lucide="chart-column"></i>Son 14 gün net ciro</h2><span class="legend"><span><span class="dot" style="background:var(--accent);border-radius:2px"></span>Cuma–Pazar</span><span><span class="dot" style="background:#D6D3D1;border-radius:2px"></span>Hafta içi</span></span></div>
+    <div class="panel-head"><h2>Son 14 gün net ciro</h2><span class="legend"><span><span class="dot" style="background:var(--ink-2)"></span>Cuma–Pazar</span><span><span class="dot" style="background:var(--rule-2)"></span>Hafta içi</span></span></div>
     <div class="panel-body">
       <div class="bars">
         {% for g in r.trend %}
@@ -60,7 +60,7 @@
 {% elif p.sekme == 'satanlar' %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="trophy"></i>En çok satan ürünler</h2>
+    <h2>En çok satan ürünler</h2>
     <form method="get" class="row end">
       {{ tarih_araligi('satanlar') }}
       <div><label class="lbl">İlk</label><input type="number" name="limit" value="{{ p.limit }}" class="input sm" style="width:64px"></div>
@@ -74,7 +74,7 @@
     <tr><td><span class="rank {{ 'top' if u.sira <= 3 }}">{{ u.sira }}</span></td><td class="strong">{{ u.urun_adi }}</td><td class="muted">{{ u.kategori_adi }}</td>
       <td class="num">{{ u.toplam_adet }}</td><td class="num">{{ u.ciro|tl }}</td><td class="num">%{{ u.pay_yuzde }}</td>
       <td><div class="row"><div class="meter grow"><span style="width:{{ u.kumulatif_yuzde }}%"></span></div><span class="small muted" style="width:44px;text-align:right">%{{ u.kumulatif_yuzde }}</span></div></td></tr>
-    {% else %}<tr><td colspan="7"><div class="empty"><i data-lucide="chart-no-axes-column"></i>Bu aralıkta satış yok.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="7"><div class="empty">Bu aralıkta satış yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
@@ -82,7 +82,7 @@
 {% elif p.sekme == 'garson' %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="user-round-check"></i>Personel performansı</h2>
+    <h2>Personel performansı</h2>
     <form method="get" class="row end">
       {{ tarih_araligi('garson') }}
       <div><label class="lbl">En az adisyon</label><input type="number" name="min_siparis" value="{{ p.min_siparis }}" class="input sm" style="width:90px"></div>
@@ -94,7 +94,7 @@
     <tbody>
     {% for g in r.garson %}
     <tr><td class="strong">{{ g.ad_soyad }}</td><td class="num">{{ g.siparis_sayisi }}</td><td class="num">{{ g.misafir }}</td><td class="num">{{ g.ciro|tl }}</td><td class="num">{{ g.ort_adisyon|tl }}</td><td class="num">{{ g.ort_masa_suresi_dk|int }} dk</td></tr>
-    {% else %}<tr><td colspan="6"><div class="empty"><i data-lucide="users"></i>Kayıt yok.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="6"><div class="empty">Kayıt yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
@@ -102,14 +102,14 @@
 {% elif p.sekme == 'satilmayan' %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="package-x"></i>Menüde olup hiç satılmayan ürünler</h2>
+    <h2>Menüde olup hiç satılmayan ürünler</h2>
     <form method="get" class="row end">{{ tarih_araligi('satilmayan') }}<button class="btn sm dark">Listele</button></form>
   </div>
   <table class="table">
     <thead><tr><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th></tr></thead>
     <tbody>
     {% for u in r.satilmayan %}<tr><td class="muted">{{ u.urun_id }}</td><td class="strong">{{ u.ad }}</td><td>{{ u.kategori }}</td><td class="num">{{ u.fiyat|tl }}</td></tr>
-    {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="check"></i>Satılmayan ürün yok.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="4"><div class="empty">Satılmayan ürün yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
@@ -117,7 +117,7 @@
 {% elif p.sekme == 'gecmis' %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="history"></i>Masa hareketleri</h2>
+    <h2>Masa hareketleri</h2>
     <form method="get" class="row end">
       <input type="hidden" name="sekme" value="gecmis">
       <div><label class="lbl">Masa</label>
@@ -131,7 +131,7 @@
     <thead><tr><th>Saat</th><th>Olay</th><th>Detay</th><th>Durum</th></tr></thead>
     <tbody>
     {% for h in r.gecmis %}<tr><td class="strong">{{ h.zaman|saat }}</td><td>{{ h.olay }}</td><td class="muted">{{ h.detay }}</td><td><span class="badge b-{{ h.durum }}">{{ h.durum|etiket }}</span></td></tr>
-    {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="history"></i>Bu masada o gün hareket yok.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="4"><div class="empty">Bu masada o gün hareket yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
 </section>
@@ -139,7 +139,7 @@
 {% elif p.sekme == 'sadik' %}
 <section class="panel">
   <div class="panel-head">
-    <h2><i data-lucide="heart-handshake"></i>Sadık müşteriler</h2>
+    <h2>Sadık müşteriler</h2>
     <form method="get" class="row end">
       <input type="hidden" name="sekme" value="sadik">
       <div><label class="lbl">Son kaç gün</label><input type="number" name="gun" value="{{ p.gun }}" class="input sm" style="width:90px"></div>
@@ -149,8 +149,8 @@
   <table class="table">
     <thead><tr><th>Müşteri</th><th>Telefon</th><th></th></tr></thead>
     <tbody>
-    {% for m in r.sadik %}<tr><td class="strong">{{ m.ad_soyad }}</td><td class="muted">{{ m.telefon }}</td><td class="right"><a class="btn sm" href="/rezervasyon?musteri_id={{ m.musteri_id }}"><i data-lucide="calendar-days"></i>Rezervasyonları</a></td></tr>
-    {% else %}<tr><td colspan="3"><div class="empty"><i data-lucide="heart"></i>Kayıt yok.</div></td></tr>{% endfor %}
+    {% for m in r.sadik %}<tr><td class="strong">{{ m.ad_soyad }}</td><td class="muted">{{ m.telefon }}</td><td class="right"><a class="btn sm" href="/rezervasyon?musteri_id={{ m.musteri_id }}">Rezervasyonları</a></td></tr>
+    {% else %}<tr><td colspan="3"><div class="empty">Kayıt yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
 </section>

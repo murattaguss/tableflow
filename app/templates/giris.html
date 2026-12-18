@@ -5,35 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Giriş · Çınar Lokanta</title>
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
   <link rel="stylesheet" href="/static/style.css">
-  <script src="https://unpkg.com/lucide@1.92.0/dist/umd/lucide.min.js"></script>
 </head>
 <body>
 <div class="login">
-  <aside class="login-side">
-    <div class="brand"><span class="rail-logo"><i data-lucide="utensils-crossed"></i></span>Çınar Lokanta</div>
-    <div class="login-clock">
-      <div class="time" id="saat">{{ simdi.strftime('%H:%M') }}</div>
-      {% set aylar = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'] %}
-      {% set gunler = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'] %}
-      <div class="date">{{ simdi.day }} {{ aylar[simdi.month - 1] }} {{ simdi.year }}, {{ gunler[simdi.weekday()] }}</div>
+  <div class="logo">Çınar Lokanta</div>
+  <div class="sub">Personel girişi</div>
+  <form method="post" action="/giris" autocomplete="off" class="stack" style="gap:14px">
+    <div>
+      <label class="lbl" for="k">Kullanıcı adı</label>
+      <input class="input lg" id="k" name="kullanici_adi" required autofocus>
     </div>
-  </aside>
-
-  <main class="login-main">
-    <h1>Personel girişi</h1>
-    <form method="post" action="/giris" autocomplete="off" class="stack mt-24" style="gap:14px">
-      <div>
-        <label class="lbl" for="k">Kullanıcı adı</label>
-        <input class="input lg" id="k" name="kullanici_adi" required autofocus>
-      </div>
-      <div>
-        <label class="lbl" for="s">Şifre</label>
-        <input class="input lg" id="s" name="sifre" type="password" required>
-      </div>
-      <button class="btn primary lg block mt-8" type="submit">Giriş yap</button>
-    </form>
-  </main>
+    <div>
+      <label class="lbl" for="s">Şifre</label>
+      <input class="input lg" id="s" name="sifre" type="password" required>
+    </div>
+    <button class="btn lg block mt-8" type="submit">Giriş yap</button>
+  </form>
+  {% set gunler = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'] %}
+  <div class="foot">{{ gunler[simdi.weekday()] }} · {{ simdi.strftime('%d.%m.%Y') }} · <span id="saat">{{ simdi.strftime('%H:%M') }}</span></div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 {% set giris_hatasi = {
