@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Menü{% endblock %}
 {% block baslik %}Menü{% endblock %}
-{% block altbaslik %}{% if user.rol == 'admin' %}Ürünler, fiyatlar ve kategoriler{% else %}Güncel menü ve fiyatlar{% endif %}{% endblock %}
 {% block content %}
 {% set admin = user.rol == 'admin' %}
 <div class="grid {{ 'cols-main-side' if admin }}" style="align-items:start">

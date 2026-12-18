@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Yönetim{% endblock %}
 {% block baslik %}Yönetim{% endblock %}
-{% block altbaslik %}Ekip, masalar, yetkiler ve işlem günlüğü{% endblock %}
 {% block content %}
 <nav class="tabs">
   {% for anahtar, baslik, ikon in [('personel','Personel','users'), ('masalar','Masalar','armchair'), ('yetki','Rol yetkileri','shield-check'), ('gunluk','İşlem günlüğü','scroll-text')] %}
@@ -11,7 +10,7 @@
 
 {% if sekme == 'personel' %}
 <section class="panel">
-  <div class="panel-head"><h2><i data-lucide="users"></i>{{ personel|length }} personel</h2><span class="hint">Şifreler tek yönlü özet olarak saklanır</span></div>
+  <div class="panel-head"><h2><i data-lucide="users"></i>{{ personel|length }} personel</h2></div>
   <table class="table">
     <thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Rol</th><th class="num">Adisyon</th><th>Durum</th><th></th></tr></thead>
     <tbody>
@@ -110,7 +109,7 @@
       </tbody>
     </table>
     <div class="panel-foot small muted">
-      <span class="perm"><i class="y">O</i></span> tam erişim · <span class="perm"><i class="k">G</i></span> yalnız bazı sütunlar (ör. mutfak yalnız hazırlık durumunu değiştirir, garson şifre özetlerini göremez).
+      <span class="perm"><i class="y">O</i></span> tam · <span class="perm"><i class="k">G</i></span> bazı sütunlar
     </div>
   </section>
   <section class="panel">

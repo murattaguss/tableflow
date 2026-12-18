@@ -2,7 +2,6 @@
 {% block title %}Mutfak{% endblock %}
 {% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
 {% block baslik %}Mutfak{% endblock %}
-{% block altbaslik %}{% if user.rol == 'garson' %}Sipariş durumu · yalnız görüntüleme{% else %}Hazırlık sırası · 30 saniyede bir yenilenir{% endif %}{% endblock %}
 {% block content %}
 {% set geciken = kuyruk|selectattr('gecikti')|selectattr('durum', 'ne', 'hazir')|list|length %}
 <div class="stats mb-24">

@@ -41,7 +41,7 @@ def yonetim(request: Request, sekme: str = "personel", tablo: str = "", user=rol
                   log=v["log"], matris=matris, seq=v["seq"], tablo=tablo, sorgular=SORGULAR[sekme])
 
 
-# ------------------------------------------------------------------ personel
+# personel
 @router.post("/yonetim/personel/ekle")
 def personel_ekle(request: Request, ad_soyad: str = Form(...), kullanici_adi: str = Form(...),
                   sifre: str = Form(...), rol_adi: str = Form(...), telefon: str = Form(""),
@@ -70,7 +70,7 @@ def personel_sil(request: Request, personel_id: int, user=rol("admin")):
     return yonlendir("/yonetim?sekme=personel")
 
 
-# ------------------------------------------------------------------ masalar
+# masalar
 @router.post("/yonetim/masa/ekle")
 def masa_ekle(request: Request, masa_no: int = Form(...), kapasite: int = Form(...), bolge: str = Form(...),
               user=rol("admin")):

@@ -1,6 +1,3 @@
-/* TableFlow — Warm Minimalist Operational UI
-   Sıcak taş grisi zemin, beyaz yüzey, 1px ince kenarlık (gölge yok), kiremit vurgu. */
-
 :root {
   --bg: #F6F6F4;
   --surface: #FFFFFF;
@@ -36,7 +33,6 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
 }
-/* Fiyat, tutar, masa no ve saatler hizalı dursun */
 body, input, select, button, table { font-variant-numeric: tabular-nums; }
 .tnum { font-variant-numeric: tabular-nums; }
 a { color: inherit; text-decoration: none; }
@@ -45,7 +41,7 @@ code, pre, .mono { font-family: var(--mono); font-size: 12px; }
 svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; }
 [hidden] { display: none !important; }
 
-/* ------------------------------------------------------------ yerleşim */
+/* yerleşim */
 .app { display: flex; min-height: 100vh; }
 .rail {
   position: fixed; inset: 0 auto 0 0; width: var(--rail); z-index: 30;
@@ -99,7 +95,7 @@ svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; }
 .topbar .clock { color: var(--text-2); font-size: 13px; display: flex; align-items: center; gap: 6px; }
 .content { padding: 24px 28px 48px; max-width: 1480px; }
 
-/* ------------------------------------------------------------ yüzeyler */
+/* yüzeyler */
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .panel-head {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -134,7 +130,7 @@ svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; }
 .nowrap { white-space: nowrap; }
 .divider { height: 1px; background: var(--border); margin: 14px 0; }
 
-/* ------------------------------------------------------------ istatistik şeridi */
+/* istatistik şeridi */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--radius); }
 .stat { padding: 14px 18px; border-left: 1px solid var(--border); }
@@ -146,7 +142,7 @@ svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; }
 .dot.bos { background: #22C55E; } .dot.dolu { background: #EF4444; } .dot.rezerve { background: #F59E0B; }
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } .stat:nth-child(3) { border-left: 0; } }
 
-/* ------------------------------------------------------------ butonlar */
+/* butonlar */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   height: 34px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
@@ -172,7 +168,7 @@ svg.lucide { width: 16px; height: 16px; stroke-width: 1.75; flex-shrink: 0; }
 .link-btn:hover { color: var(--text); }
 .link-btn.danger:hover { color: var(--dolu-fg); }
 
-/* ------------------------------------------------------------ form */
+/* form */
 label.lbl, .lbl { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); margin-bottom: 5px; }
 .input, .select {
   width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
@@ -213,7 +209,7 @@ label.lbl, .lbl { display: block; font-size: 12px; font-weight: 500; color: var(
 .tabs a:hover { color: var(--text); }
 .tabs a.active { color: var(--text); border-bottom-color: var(--accent); }
 
-/* ------------------------------------------------------------ rozet */
+/* rozet */
 .badge {
   display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px;
   font-size: 11.5px; font-weight: 500; white-space: nowrap; background: var(--mute-bg); color: var(--mute-fg);
@@ -227,7 +223,7 @@ label.lbl, .lbl { display: block; font-size: 12px; font-weight: 500; color: var(
 .b-servis, .b-pasif { background: var(--mute-bg); color: var(--mute-fg); }
 .kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-2); background: var(--surface); }
 
-/* ------------------------------------------------------------ tablo */
+/* tablo */
 .table { width: 100%; border-collapse: collapse; }
 .table th { text-align: left; font-size: 11.5px; font-weight: 500; color: var(--text-2); padding: 9px 12px;
   border-bottom: 1px solid var(--border); background: var(--surface-2); white-space: nowrap; }
@@ -244,7 +240,7 @@ label.lbl, .lbl { display: block; font-size: 12px; font-weight: 500; color: var(
 .empty svg.lucide { width: 22px; height: 22px; color: var(--text-3); display: block; margin: 0 auto 8px; }
 .scroll { overflow: auto; }
 
-/* ------------------------------------------------------------ salon / masa kartları */
+/* salon / masa kartları */
 .salon-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 14px; flex-wrap: wrap; }
 .legend { display: flex; gap: 14px; color: var(--text-2); font-size: 12px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -274,7 +270,7 @@ label.lbl, .lbl { display: block; font-size: 12px; font-weight: 500; color: var(
 .tcard .idle { margin-top: auto; color: var(--text-3); font-size: 12px; display: flex; align-items: center; gap: 5px; }
 .tcard.dolu .late { color: var(--dolu-fg); }
 
-/* ------------------------------------------------------------ çekmece (slide-over) */
+/* çekmece (slide-over) */
 .scrim { position: fixed; inset: 0; background: rgba(24, 24, 27, .28); z-index: 50; opacity: 0; pointer-events: none; transition: opacity .18s; }
 .drawer {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: min(980px, 100vw);
@@ -356,7 +352,7 @@ body.drawer-open { overflow: hidden; }
 .res-card svg.lucide { color: var(--rez-fg); margin-top: 2px; }
 .res-card b { display: block; }
 
-/* ------------------------------------------------------------ mutfak */
+/* mutfak */
 .kanban { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
 @media (max-width: 1000px) { .kanban { grid-template-columns: 1fr; } }
 .k-col { background: #EFEFEC; border-radius: var(--radius); padding: 10px; }
@@ -373,7 +369,7 @@ body.drawer-open { overflow: hidden; }
 .ticket .timer { display: inline-flex; align-items: center; gap: 4px; }
 .ticket.late .timer { color: var(--dolu-fg); font-weight: 500; }
 
-/* ------------------------------------------------------------ rapor */
+/* rapor */
 .bars { display: flex; align-items: flex-end; gap: 6px; height: 220px; padding-top: 18px; }
 .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; min-width: 0; }
 .bar .fill { width: 100%; max-width: 34px; background: #D6D3D1; border-radius: 4px 4px 0 0; min-height: 2px; transition: background .12s; }
@@ -400,7 +396,7 @@ body.drawer-open { overflow: hidden; }
 .perm .k { background: var(--rez-bg); color: var(--rez-fg); }
 .perm .n { background: transparent; color: var(--text-3); }
 
-/* ------------------------------------------------------------ bildirim (toast) */
+/* bildirim (toast) */
 .toasts { position: fixed; top: 72px; right: 16px; z-index: 100; display: flex; flex-direction: column; gap: 8px; width: 380px; max-width: calc(100vw - 32px); }
 .toast {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -427,7 +423,7 @@ body.drawer-open { overflow: hidden; }
 @keyframes toast-out { to { opacity: 0; transform: translateX(12px); } }
 @keyframes toast-timer { from { width: 100%; } to { width: 0; } }
 
-/* ------------------------------------------------------------ geliştirici paneli */
+/* geliştirici paneli */
 .devpanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); z-index: 80; background: #FCFCFB;
   border-left: 1px solid var(--border); transform: translateX(100%); transition: transform .2s; display: flex; flex-direction: column; }
 body.dev-open .devpanel { transform: none; }
@@ -438,24 +434,16 @@ body.dev-open .devpanel { transform: none; }
 .sql { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; white-space: pre; overflow-x: auto; line-height: 1.5; color: #27272A; margin: 0; }
 .sql .hl { background: #FEF3C7; }
 
-/* ------------------------------------------------------------ giriş */
+/* giriş */
 .login { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 .login-side { background: var(--surface); border-right: 1px solid var(--border); padding: 40px 56px; display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
 .brand .rail-logo { margin: 0; }
-.login-side .pitch { margin-top: auto; max-width: 440px; }
-.login-side .pitch h2 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
-.login-side .pitch p { color: var(--text-2); margin-top: 12px; font-size: 14px; }
-.login-side .foot { margin-top: auto; color: var(--text-3); font-size: 12px; }
+.login-clock { margin-top: auto; }
+.login-clock .time { font-size: 56px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.login-clock .date { color: var(--text-2); margin-top: 8px; font-size: 15px; }
 .login-main { padding: 40px 56px; display: flex; flex-direction: column; justify-content: center; max-width: 520px; }
 .login-main h1 { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.demo { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
-.demo button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-.demo button + button { border-top: 1px solid var(--border); }
-.demo button:hover { background: var(--surface-2); }
-.demo .who { flex: 1; }
-.demo .who b { font-weight: 500; display: block; }
-.demo .who span { color: var(--text-2); font-size: 12px; }
 @media (max-width: 860px) { .login { grid-template-columns: 1fr; } .login-side { display: none; } }
 
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }

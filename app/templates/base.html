@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}TableFlow{% endblock %} · TableFlow</title>
+  <title>{% block title %}{% endblock %} · Çınar Lokanta</title>
   <link rel="preconnect" href="https://rsms.me">
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
   <link rel="stylesheet" href="/static/style.css">
@@ -15,7 +15,7 @@
 {% set bolum = 'salon' if yol.startswith('/masalar') or yol.startswith('/siparis') else yol.strip('/').split('/')[0] %}
 <div class="app">
   <aside class="rail">
-    <a href="/" class="rail-logo" title="TableFlow"><i data-lucide="utensils-crossed"></i></a>
+    <a href="/" class="rail-logo" title="Çınar Lokanta"><i data-lucide="utensils-crossed"></i></a>
     <nav>
       {% set linkler = [
         ('salon', '/masalar', 'layout-grid', 'Salon', ('admin', 'garson')),
@@ -47,7 +47,6 @@
   <div class="main">
     <header class="topbar">
       <h1>{% block baslik %}{% endblock %}</h1>
-      <span class="crumb">{% block altbaslik %}{% endblock %}</span>
       <span class="spacer"></span>
       {% block ust_aksiyon %}{% endblock %}
       <span class="clock"><i data-lucide="clock-3"></i>{{ simdi.strftime('%d.%m.%Y') }} · <span id="saat">{{ simdi.strftime('%H:%M') }}</span></span>

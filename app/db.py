@@ -1,13 +1,5 @@
-"""Veritabanı bağlantısı (SQLAlchemy Core + psycopg 3, ORM yok).
-
-Her işlem tek transaction'dır:
-  1. Giriş yapan personelin rolüne geçilir: SET LOCAL ROLE tf_admin / tf_garson / tf_mutfak
-     (uygulama tf_app ile bağlanır; tf_app NOINHERIT olduğundan rol seçmeden hiçbir
-     tabloyu göremez — yetkiyi veritabanı da ayrıca denetler).
-  2. Trigger'ların log'a yazabilmesi için kullanıcı adı oturum ayarına konur.
-  3. Trigger'ların RAISE NOTICE mesajları psycopg notice handler ile toplanır
-     ve arayüzde "⚡ Trigger" bildirimi olarak gösterilir.
-"""
+# veritabanı bağlantısı. her işlemde kullanıcının rolüne geçiliyor (SET LOCAL ROLE)
+# ve trigger'ların NOTICE mesajları toplanıyor
 from __future__ import annotations
 
 import os
@@ -22,7 +14,6 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _env_yukle() -> None:
-    """Proje kökündeki .env dosyasını (varsa) ortam değişkenlerine okur."""
     env = ROOT / ".env"
     if not env.exists():
         return
@@ -40,9 +31,7 @@ DATABASE_URL = os.getenv(
     "postgresql+psycopg://tf_app:tableflow@localhost:5432/tableflow",
 )
 
-# prepare_threshold=None: psycopg sorguları sunucu tarafında "prepared statement"
-# yapmasın; her sorgu gerçek parametre değeriyle planlansın. Böylece
-# LIKE '0532%' gibi önek aramalarında planner index'i seçebilir.
+# prepared statement kapalı, yoksa LIKE aramasında index kullanılmıyor
 engine = create_engine(
     DATABASE_URL,
     connect_args={"prepare_threshold": None},
@@ -53,7 +42,6 @@ DB_ROLLERI = {"admin": "tf_admin", "garson": "tf_garson", "mutfak": "tf_mutfak"}
 
 
 class Tx:
-    """Açık bir transaction üzerinde kısa yardımcılar."""
 
     def __init__(self, conn: Connection):
         self.conn = conn
@@ -77,7 +65,6 @@ class Tx:
 
 @contextmanager
 def tx(user: dict | None, notices: list[str] | None = None) -> Iterator[Tx]:
-    """user verilirse onun veritabanı rolüyle bir transaction açar."""
     with engine.connect() as conn:
         raw = conn.connection.driver_connection
         toplanan: list[str] = notices if notices is not None else []
@@ -90,7 +77,6 @@ def tx(user: dict | None, notices: list[str] | None = None) -> Iterator[Tx]:
         try:
             with conn.begin():
                 if user:
-                    # rol adı sabit sözlükten gelir (kullanıcı girdisi değil)
                     conn.execute(text(f"SET LOCAL ROLE {DB_ROLLERI[user['rol']]}"))
                     conn.execute(
                         text("SELECT set_config('tableflow.kullanici', :k, true)"),

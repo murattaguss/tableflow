@@ -13,7 +13,7 @@
       {% if m.rez_id %}
       <div class="res-card">
         <i data-lucide="calendar-check"></i>
-        <div><b>{{ m.rez_musteri }} · {{ m.rez_zaman|saat }}</b><span class="small muted">{{ m.rez_kisi }} kişilik rezervasyon. Masa açılınca rezervasyon "geldi" olarak işaretlenir.</span></div>
+        <div><b>{{ m.rez_musteri }} · {{ m.rez_zaman|saat }}</b><span class="small muted">{{ m.rez_kisi }} kişilik rezervasyon.</span></div>
       </div>
       <input type="hidden" name="musteri_id" value="{{ m.rez_musteri_id }}">
       {% endif %}
@@ -39,8 +39,7 @@
           </div>
           {% endif %}
         </div>
-        <div class="panel-foot row between">
-          <span class="small muted">Adisyon numarası otomatik verilir.</span>
+        <div class="panel-foot row" style="justify-content:flex-end">
           <button class="btn primary" type="submit"><i data-lucide="{{ 'calendar-check' if m.rez_id else 'plus' }}"></i>{{ 'Misafir geldi, masayı aç' if m.rez_id else 'Masayı aç' }}</button>
         </div>
       </div>

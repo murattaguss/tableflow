@@ -1,22 +1,13 @@
--- =====================================================================
--- TableFlow · 01_tables.sql
--- Sequence'lar, tablolar, PRIMARY KEY / FOREIGN KEY / CHECK kısıtları
--- =====================================================================
+-- tablolar ve kısıtlar
 
 -- Şifreler crypt() + gen_salt('bf') ile saklanır
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- ---------------------------------------------------------------------
--- SEQUENCE'lar (madde 8): arayüzden yapılan INSERT'te id verilmez,
--- DEFAULT nextval(...) ile otomatik atanır.
--- ---------------------------------------------------------------------
+-- sequence'lar (madde 8)
 CREATE SEQUENCE urun_seq    START WITH 100  INCREMENT BY 1 NO CYCLE;   -- menü ürün kodu
 CREATE SEQUENCE siparis_seq START WITH 1001 INCREMENT BY 1 NO CYCLE;   -- adisyon / sipariş no
 
-
--- ---------------------------------------------------------------------
--- personel: uygulamaya giriş yapan çalışanlar ve rolleri (madde 13)
--- ---------------------------------------------------------------------
+-- personel
 CREATE TABLE personel (
     personel_id    SERIAL       PRIMARY KEY,
     ad_soyad       VARCHAR(60)  NOT NULL,
@@ -29,10 +20,7 @@ CREATE TABLE personel (
     CONSTRAINT chk_personel_rol CHECK (rol IN ('admin', 'garson', 'mutfak'))
 );
 
-
--- ---------------------------------------------------------------------
--- masa: restoran masaları ve boş/dolu/rezerve durumu
--- ---------------------------------------------------------------------
+-- masa
 CREATE TABLE masa (
     masa_id   SERIAL       PRIMARY KEY,
     masa_no   SMALLINT     NOT NULL UNIQUE,
@@ -45,10 +33,7 @@ CREATE TABLE masa (
     CONSTRAINT chk_masa_durum    CHECK (durum IN ('bos', 'dolu', 'rezerve'))
 );
 
-
--- ---------------------------------------------------------------------
--- musteri: rezervasyon yapan / siparişe bağlanan müşteriler
--- ---------------------------------------------------------------------
+-- musteri
 CREATE TABLE musteri (
     musteri_id    SERIAL       PRIMARY KEY,
     ad_soyad      VARCHAR(60)  NOT NULL,
@@ -57,21 +42,14 @@ CREATE TABLE musteri (
     CONSTRAINT chk_musteri_telefon CHECK (telefon ~ '^05[0-9]{9}$')
 );
 
-
--- ---------------------------------------------------------------------
--- kategori: menü kategorileri
--- ---------------------------------------------------------------------
+-- kategori
 CREATE TABLE kategori (
     kategori_id  SERIAL       PRIMARY KEY,
     ad           VARCHAR(40)  NOT NULL UNIQUE,
     sira         SMALLINT     NOT NULL DEFAULT 0
 );
 
-
--- ---------------------------------------------------------------------
--- urun: menüdeki ürünler. urun_id sequence'tan gelir.
--- Kategori silinmeye çalışılırsa ürünü olan kategori silinemez (silme kısıtı).
--- ---------------------------------------------------------------------
+-- urun (urun_id sequence'tan gelir)
 CREATE TABLE urun (
     urun_id       INTEGER       PRIMARY KEY DEFAULT nextval('urun_seq'),
     kategori_id   INTEGER       NOT NULL,
@@ -86,11 +64,7 @@ CREATE TABLE urun (
 );
 ALTER SEQUENCE urun_seq OWNED BY urun.urun_id;
 
-
--- ---------------------------------------------------------------------
--- siparis: bir masada açılan adisyon. siparis_id sequence'tan gelir.
--- toplam_tutar trigger ile tutulur; odenen_tutar indirimden sonra hesaplanır.
--- ---------------------------------------------------------------------
+-- siparis (toplam_tutar'ı trigger günceller)
 CREATE TABLE siparis (
     siparis_id     INTEGER        PRIMARY KEY DEFAULT nextval('siparis_seq'),
     masa_id        INTEGER        NOT NULL,
@@ -118,12 +92,7 @@ CREATE TABLE siparis (
     CONSTRAINT chk_siparis_odendi  CHECK (durum <> 'odendi' OR (odeme_turu IS NOT NULL AND toplam_tutar > 0))
 );
 
-
--- ---------------------------------------------------------------------
--- siparis_kalemi: siparişteki ürünler (mutfağa giden satırlar)
--- Sipariş silinirse kalemleri de silinir (CASCADE); siparişte geçen ürün
--- menüden silinemez (RESTRICT) — pasifleştirilir.
--- ---------------------------------------------------------------------
+-- siparis_kalemi
 CREATE TABLE siparis_kalemi (
     kalem_id     SERIAL        PRIMARY KEY,
     siparis_id   INTEGER       NOT NULL,
@@ -140,10 +109,7 @@ CREATE TABLE siparis_kalemi (
     CONSTRAINT chk_kalem_durum  CHECK (durum IN ('bekliyor', 'hazirlaniyor', 'hazir', 'servis'))
 );
 
-
--- ---------------------------------------------------------------------
--- rezervasyon: müşterinin belirli bir saat için masa ayırtması
--- ---------------------------------------------------------------------
+-- rezervasyon
 CREATE TABLE rezervasyon (
     rezervasyon_id  SERIAL        PRIMARY KEY,
     masa_id         INTEGER       NOT NULL,
@@ -159,10 +125,7 @@ CREATE TABLE rezervasyon (
     CONSTRAINT chk_rez_durum  CHECK (durum IN ('aktif', 'geldi', 'iptal'))
 );
 
-
--- ---------------------------------------------------------------------
--- islem_log: trigger'ların yazdığı olay geçmişi (Yönetim ekranında)
--- ---------------------------------------------------------------------
+-- islem_log (trigger'lar yazar)
 CREATE TABLE islem_log (
     log_id     SERIAL       PRIMARY KEY,
     zaman      TIMESTAMP    NOT NULL DEFAULT now(),

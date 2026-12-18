@@ -1,10 +1,4 @@
--- =====================================================================
--- TableFlow · 07_seed.sql  — örnek veri (madde 1: her tabloda ≥ 10 kayıt)
--- Siparişler bugünden geriye 14 güne yayılır; raporlar her gün anlamlı çıkar.
--- Toplu yükleme sırasında kullanıcı trigger'ları kapatılır (geçmiş tarihli
--- kapalı siparişlere kalem eklemeyi trigger engellerdi), sonra türetilmiş
--- alanlar (toplam_tutar, masa.durum) hesaplanıp trigger'lar açılır.
--- =====================================================================
+-- örnek veri. geçmiş siparişleri eklerken trigger'lar kapalı
 
 SET client_min_messages = warning;
 
@@ -12,10 +6,7 @@ ALTER TABLE siparis        DISABLE TRIGGER USER;
 ALTER TABLE siparis_kalemi DISABLE TRIGGER USER;
 ALTER TABLE rezervasyon    DISABLE TRIGGER USER;
 
-
--- ---------------------------------------------------------------------
--- personel (12) — şifreler: admin123 / garson123 / mutfak123
--- ---------------------------------------------------------------------
+-- personel (şifreler hesaplar.txt'de)
 INSERT INTO personel (ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_giris, aktif) VALUES
 ('Selin Aydın',    'admin',   crypt('admin123',  gen_salt('bf')), 'admin',  '05321110001', '2022-03-01', TRUE),
 ('Kerem Yıldız',   'kerem',   crypt('admin123',  gen_salt('bf')), 'admin',  '05321110002', '2023-01-15', TRUE),
@@ -30,30 +21,20 @@ INSERT INTO personel (ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_gir
 ('Ali Polat',      'ali',     crypt('mutfak123', gen_salt('bf')), 'mutfak', '05321110011', '2023-07-12', TRUE),
 ('Fatma Erdem',    'fatma',   crypt('mutfak123', gen_salt('bf')), 'mutfak', '05321110012', '2024-08-05', TRUE);
 
-
--- ---------------------------------------------------------------------
 -- masa (16)
--- ---------------------------------------------------------------------
 INSERT INTO masa (masa_no, kapasite, bolge) VALUES
 ( 1,  2, 'salon'), ( 2,  2, 'salon'), ( 3,  4, 'salon'), ( 4,  4, 'salon'),
 ( 5,  4, 'salon'), ( 6,  6, 'salon'), ( 7,  6, 'salon'), ( 8,  8, 'salon'),
 ( 9,  4, 'bahce'), (10,  4, 'bahce'), (11,  6, 'bahce'), (12, 10, 'bahce'),
 (13,  2, 'teras'), (14,  2, 'teras'), (15,  4, 'teras'), (16, 12, 'teras');
 
-
--- ---------------------------------------------------------------------
--- kategori (10) — "Mevsim Özel"in ürünü yok: silme kısıtı gösteriminde
--- bu kategori silinebilir, diğerleri RESTRICT hatası verir.
--- ---------------------------------------------------------------------
+-- kategori (Mevsim Özel boş, silinebilir)
 INSERT INTO kategori (ad, sira) VALUES
 ('Çorbalar', 1), ('Başlangıçlar', 2), ('Salatalar', 3), ('Ana Yemekler', 4),
 ('Izgaralar', 5), ('Pide & Lahmacun', 6), ('Tatlılar', 7), ('Sıcak İçecekler', 8),
 ('Soğuk İçecekler', 9), ('Mevsim Özel', 10);
 
-
--- ---------------------------------------------------------------------
--- urun (40) — urun_id urun_seq'ten gelir (100, 101, ...)
--- ---------------------------------------------------------------------
+-- urun
 INSERT INTO urun (kategori_id, ad, fiyat, hazirlama_dk, aktif)
 SELECT k.kategori_id, v.ad, v.fiyat, v.dk, v.aktif
 FROM (VALUES
@@ -100,11 +81,7 @@ FROM (VALUES
 ) AS v(kategori, ad, fiyat, dk, aktif)
 JOIN kategori k ON k.ad = v.kategori;
 
-
--- ---------------------------------------------------------------------
--- musteri: 20 adlı müşteri + 1200 üretilmiş müşteri (toplam 1220).
--- Çok satır olması index'in arama planında gerçekten seçilmesini sağlar.
--- ---------------------------------------------------------------------
+-- musteri (index'in kullanılması için 1200 tane de üretiliyor)
 INSERT INTO musteri (ad_soyad, telefon, kayit_tarihi) VALUES
 ('Ahmet Yılmaz',    '05051234567', CURRENT_DATE - 300),
 ('Canan Er',        '05059876543', CURRENT_DATE - 280),
@@ -138,12 +115,7 @@ SELECT (ARRAY['Ali','Ayşe','Mehmet','Fatma','Mustafa','Emine','Hüseyin','Hatic
        CURRENT_DATE - (i % 700)
 FROM generate_series(1, 1200) AS i;
 
-
--- ---------------------------------------------------------------------
--- siparis + siparis_kalemi: son 14 günün kapanmış siparişleri.
--- Ürün seçimi çarpık dağılımlı (bazı ürünler çok, bazıları hiç satılmaz),
--- böylece "en çok satanlar" ve "hiç satılmayanlar (EXCEPT)" anlamlı olur.
--- ---------------------------------------------------------------------
+-- son 14 günün siparişleri
 DO $$
 DECLARE
     v_urunler    INTEGER[];
@@ -221,10 +193,7 @@ BEGIN
 END
 $$;
 
-
--- ---------------------------------------------------------------------
--- Şu an açık olan siparişler (masa 1, 3, 6, 10, 14) — canlı demo için
--- ---------------------------------------------------------------------
+-- açık siparişler
 INSERT INTO siparis (masa_id, personel_id, musteri_id, kisi_sayisi, acilis, durum)
 SELECT m.masa_id, p.personel_id, v.musteri_id, v.kisi, now() - v.dk * INTERVAL '1 minute', 'acik'
 FROM (VALUES ( 1, 'ayse',   NULL::INT, 2, 55),
@@ -256,10 +225,7 @@ JOIN masa m    ON m.masa_no = v.masa_no
 JOIN siparis s ON s.masa_id = m.masa_id AND s.durum = 'acik'
 JOIN urun u    ON u.ad = v.urun;
 
-
--- ---------------------------------------------------------------------
--- rezervasyon (32): geçmiş (geldi / iptal), bugün ve önümüzdeki günler (aktif)
--- ---------------------------------------------------------------------
+-- rezervasyon
 INSERT INTO rezervasyon (masa_id, musteri_id, zaman, kisi_sayisi, durum, aciklama, olusturma)
 SELECT m.masa_id, v.musteri_id, v.zaman, v.kisi, v.durum, v.aciklama, v.zaman - INTERVAL '2 days'
 FROM (VALUES
@@ -301,10 +267,7 @@ FROM (VALUES
 ) AS v(masa_no, musteri_id, zaman, kisi, durum, aciklama)
 JOIN masa m ON m.masa_no = v.masa_no;
 
-
--- ---------------------------------------------------------------------
--- Türetilmiş alanlar ve trigger'ları geri açma
--- ---------------------------------------------------------------------
+-- toplamları hesapla, trigger'ları aç
 UPDATE siparis s
    SET toplam_tutar = COALESCE((SELECT SUM(adet * birim_fiyat) FROM siparis_kalemi k
                                  WHERE k.siparis_id = s.siparis_id), 0)
@@ -316,10 +279,7 @@ ALTER TABLE siparis        ENABLE TRIGGER USER;
 ALTER TABLE siparis_kalemi ENABLE TRIGGER USER;
 ALTER TABLE rezervasyon    ENABLE TRIGGER USER;
 
-
--- ---------------------------------------------------------------------
--- islem_log: geçmiş günlerin kapanış kayıtları (son 15 ödeme)
--- ---------------------------------------------------------------------
+-- islem_log
 INSERT INTO islem_log (zaman, tablo, olay, kullanici, mesaj)
 SELECT s.kapanis, 'siparis', 'UPDATE', p.kullanici_adi,
        format('Sipariş #%s %s ile ödendi: %s ₺. Masa %s boşaltıldı.',

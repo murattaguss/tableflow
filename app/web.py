@@ -1,4 +1,4 @@
-"""Ekranların ortak parçaları: oturum, bildirimler, rol kontrolü, hata mesajları."""
+# ortak fonksiyonlar: oturum, mesajlar, rol kontrolü
 from __future__ import annotations
 
 import secrets
@@ -17,11 +17,10 @@ from . import db
 BASE = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=BASE / "templates")
 
-# ------------------------------------------------------------------ biçimlendirme
+# biçimlendirme
 
 
 def tl(deger: Any) -> str:
-    """1240.5 → '1.240,50 ₺'"""
     if deger is None:
         return "—"
     s = f"{Decimal(deger):,.2f}"
@@ -59,9 +58,7 @@ templates.env.filters["etiket"] = lambda d: DURUM_ETIKET.get(d, d)
 templates.env.filters["yuzde"] = lambda d: "0" if d in (None, "") else format(Decimal(str(d)).normalize(), "f")
 templates.env.filters["gun_adi"] = lambda d: GUNLER[d.weekday()] if d else ""
 
-# ------------------------------------------------------------------ oturum
-# Yerel çalışan bir ders projesi için bellek içi oturum yeterli
-# (sunucu yeniden başlarsa herkes tekrar giriş yapar).
+# oturum
 _OTURUMLAR: dict[str, dict] = {}
 COOKIE = "tf_oturum"
 
@@ -82,8 +79,6 @@ def oturum_kapat(request: Request) -> None:
 
 
 def flash(request: Request, tur: str, mesaj: str, detay: str | None = None) -> None:
-    """tur: success | danger | warning | info | trigger. detay: küçük ek satır
-    (ör. kısıt adı) — arayüzde bildirimin altında silik yazılır."""
     o = oturum(request)
     if o is not None and "flash" in o:
         o["flash"].append({"tur": tur, "mesaj": mesaj, "detay": detay})
@@ -107,7 +102,7 @@ def yonlendir(url: str) -> RedirectResponse:
     return RedirectResponse(url, status_code=303)
 
 
-# ------------------------------------------------------------------ rol kontrolü
+# rol kontrolü
 class GirisGerekli(Exception):
     pass
 
@@ -117,7 +112,6 @@ class YetkiYok(Exception):
 
 
 def rol(*izinli: str) -> Any:
-    """Depends(rol('admin', 'garson')) → giriş yapan kullanıcı sözlüğü."""
 
     def kontrol(request: Request) -> dict:
         user = oturum(request).get("user")
@@ -136,9 +130,7 @@ def ana_sayfa(user: dict | None) -> str:
     return "/mutfak" if user["rol"] == "mutfak" else "/masalar"
 
 
-# ------------------------------------------------------------------ hata mesajları
-# Kısıt adı → kullanıcıya gösterilen açıklama. Kısıt adı bildirimin altında
-# küçük "detay" satırı olarak ayrıca görünür.
+# hata mesajları
 KISIT_ACIKLAMA = {
     "chk_masa_kapasite": "Masa kapasitesi 2 ile 12 kişi arasında olmalı.",
     "chk_urun_fiyat": "Fiyat 0 ₺'den büyük ve en fazla 10.000 ₺ olmalı.",
@@ -164,9 +156,7 @@ KISIT_ACIKLAMA = {
 
 
 def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
-    """PostgreSQL hatasını (mesaj, detay) çiftine çevirir."""
     if isinstance(hata, OperationalError) and getattr(hata.orig, "sqlstate", None) is None:
-        # bağlantı kurulamadı: sunucu kapalı, port ya da şifre yanlış
         url = db.engine.url
         return ("Veritabanına bağlanılamadı. PostgreSQL çalışıyor mu, .env'deki adres doğru mu?",
                 f"{url.username}@{url.host}:{url.port}/{url.database}")
@@ -176,9 +166,9 @@ def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
     mesaj = (diag.message_primary if diag else None) or str(orig)
     kisit = diag.constraint_name if diag else None
 
-    if kod == "P0001":                       # RAISE EXCEPTION (trigger / fonksiyon)
+    if kod == "P0001":  # RAISE EXCEPTION
         return mesaj, "iş kuralı"
-    if kod == "42501":                       # insufficient_privilege
+    if kod == "42501":  # yetki yok
         db_rol = db.DB_ROLLERI.get(user["rol"], "?") if user else "tf_app"
         return "Bu işlem için yetkiniz yok.", f"{db_rol}: {mesaj}"
     if kisit and kisit in KISIT_ACIKLAMA:
@@ -191,8 +181,6 @@ def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
 def db_islem(request: Request, user: dict | None, islem: Callable[[db.Tx], Any],
              basari: str | Callable[[Any], str] | None = None,
              notice_turu: str = "trigger") -> tuple[bool, Any]:
-    """İşlemi kullanıcının rolüyle çalıştırır; trigger bildirimlerini (RAISE NOTICE)
-    ve hataları ekrana bildirim olarak aktarır. (başarılı_mı, sonuç) döndürür."""
     notices: list[str] = []
     try:
         with db.tx(user, notices) as t:
@@ -209,6 +197,5 @@ def db_islem(request: Request, user: dict | None, islem: Callable[[db.Tx], Any],
 
 
 def oku(request: Request, user: dict | None, islem: Callable[[db.Tx], Any], varsayilan: Any = None) -> Any:
-    """Sayfa verisini okur; hata olursa mesaj gösterip varsayılanı döndürür."""
     ok, sonuc = db_islem(request, user, islem, notice_turu="info")
     return sonuc if ok else varsayilan

@@ -1,4 +1,3 @@
-/* TableFlow arayüz davranışları: bildirimler, adisyon çekmecesi, fetch formları. */
 (function () {
   "use strict";
 
@@ -6,7 +5,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 
-  // ------------------------------------------------------------ bildirimler
+  // bildirimler
   const BASLIK = {
     success: ["circle-check", "Tamamlandı"],
     danger: ["circle-x", "İşlem yapılamadı"],
@@ -40,7 +39,7 @@
   }
   window.tfBildirim = bildirim;
 
-  // ------------------------------------------------------------ çekmece
+  // çekmece
   const cekmece = $("#drawer");
   let cekmeceUrl = null;
 
@@ -165,7 +164,7 @@
     if (ara) ara.addEventListener("input", suz);
   }
 
-  // ------------------------------------------------------------ sayfa geneli
+  // sayfa geneli
   document.addEventListener("DOMContentLoaded", () => {
     ikonlar();
     (window.TF_MESAJLAR || []).forEach(bildirim);
@@ -214,12 +213,5 @@
     // değişince gönderilen seçimler
     $$("[data-otomatik]").forEach((el) => el.addEventListener("change", () => el.form.submit()));
 
-    // giriş ekranı: örnek hesabı forma doldur
-    $$("[data-hesap]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const [k, s] = b.dataset.hesap.split("/");
-        $("#k").value = k; $("#s").value = s; $("#s").form.requestSubmit();
-      })
-    );
   });
 })();

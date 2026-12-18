@@ -13,7 +13,7 @@ from ..web import db_islem, flash, flash_al, oku, render, rol, templates, yonlen
 router = APIRouter()
 
 
-# ------------------------------------------------------------------ salon (masa planı)
+# salon (masa planı)
 SALON_SORGULARI = [
     ("Masa planı (v_masa_durumu view'ı)", Q.MASA_DURUMU),
     ("Masa aç (INSERT, numara siparis_seq'ten)", Q.SIPARIS_AC),
@@ -65,9 +65,8 @@ def _siparis_cekmece(request: Request, user: dict, siparis_id: int, indirim: str
     if not sonuc:
         return None
     bilgi, kalemler, menu = sonuc
-    # adisyon ayrı okunur: geçersiz indirimde fonksiyonun hatası bildirilir, çekmece yine açılır
     adisyon = oku(request, user, lambda t: t.all(Q.ADISYON, siparis_id=siparis_id, indirim=ind), [])
-    if not adisyon and ind is not None:      # reddedilen indirim: kayıtlı indirimle göster
+    if not adisyon and ind is not None:  # indirim geçersizse kayıtlı indirimle göster
         ind = None
         adisyon = oku(request, user, lambda t: t.all(Q.ADISYON, siparis_id=siparis_id, indirim=None), [])
     kategoriler: dict[str, list] = {}
@@ -208,7 +207,7 @@ def siparis_iptal(request: Request, siparis_id: int, user=rol("admin", "garson")
     return yonlendir("/masalar" if ok and n else f"/siparis/{siparis_id}")
 
 
-# ------------------------------------------------------------------ mutfak
+# mutfak
 @router.get("/mutfak")
 def mutfak(request: Request, user=rol("admin", "mutfak", "garson")):
     kuyruk = oku(request, user, lambda t: t.all(Q.MUTFAK_KUYRUGU), [])

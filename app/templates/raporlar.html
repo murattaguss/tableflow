@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Raporlar{% endblock %}
 {% block baslik %}Raporlar{% endblock %}
-{% block altbaslik %}Ciro, satış ve işletme analizleri{% endblock %}
 {% macro tarih_araligi(sekme) %}
   <input type="hidden" name="sekme" value="{{ sekme }}">
   <div><label class="lbl">Başlangıç</label><input type="date" name="bas" value="{{ p.bas }}" class="input sm"></div>
@@ -95,10 +94,9 @@
     <tbody>
     {% for g in r.garson %}
     <tr><td class="strong">{{ g.ad_soyad }}</td><td class="num">{{ g.siparis_sayisi }}</td><td class="num">{{ g.misafir }}</td><td class="num">{{ g.ciro|tl }}</td><td class="num">{{ g.ort_adisyon|tl }}</td><td class="num">{{ g.ort_masa_suresi_dk|int }} dk</td></tr>
-    {% else %}<tr><td colspan="6"><div class="empty"><i data-lucide="users"></i>Bu aralıkta en az {{ p.min_siparis }} adisyon kapatan garson yok.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="6"><div class="empty"><i data-lucide="users"></i>Kayıt yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
-  <div class="panel-foot small muted">Yalnız seçilen aralıkta en az {{ p.min_siparis }} adisyon kapatan garsonlar listelenir.</div>
 </section>
 
 {% elif p.sekme == 'satilmayan' %}
@@ -111,10 +109,9 @@
     <thead><tr><th>Kod</th><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th></tr></thead>
     <tbody>
     {% for u in r.satilmayan %}<tr><td class="muted">{{ u.urun_id }}</td><td class="strong">{{ u.ad }}</td><td>{{ u.kategori }}</td><td class="num">{{ u.fiyat|tl }}</td></tr>
-    {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="party-popper"></i>Bu aralıkta menüdeki her ürün en az bir kez satılmış.</div></td></tr>{% endfor %}
+    {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="check"></i>Satılmayan ürün yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
-  <div class="panel-foot small muted">Menüden çıkarma ya da kampanya adayları.</div>
 </section>
 
 {% elif p.sekme == 'gecmis' %}
@@ -137,7 +134,6 @@
     {% else %}<tr><td colspan="4"><div class="empty"><i data-lucide="history"></i>Bu masada o gün hareket yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
-  <div class="panel-foot small muted">Rezervasyonlar, açılan adisyonlar ve kapanan hesaplar tek zaman çizelgesinde.</div>
 </section>
 
 {% elif p.sekme == 'sadik' %}
@@ -157,7 +153,6 @@
     {% else %}<tr><td colspan="3"><div class="empty"><i data-lucide="heart"></i>Kayıt yok.</div></td></tr>{% endfor %}
     </tbody>
   </table>
-  <div class="panel-foot small muted">Hem rezervasyonla gelmiş hem de son {{ p.gun }} günde adına hesap kapatılmış müşteriler.</div>
 </section>
 {% endif %}
 {% endblock %}

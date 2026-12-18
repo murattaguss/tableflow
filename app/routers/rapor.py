@@ -41,7 +41,6 @@ def raporlar(request: Request, sekme: str = "ciro", tarih: str | None = None,
 
     sonuc = oku(request, user, genel, {"ozet": None, "trend": [], "masalar": []})
 
-    # Her rapor ayrı çalışır: birinin parametre hatası diğerlerini bozmaz
     sonuc["kategori_ciro"] = oku(request, user, lambda t: t.all(Q.GUNLUK_CIRO, tarih=p["tarih"]), [])
     sonuc["en_cok"] = oku(request, user, lambda t: t.all(Q.EN_COK_SATANLAR, bas=p["bas"], bit=p["bit"],
                                                          limit=limit), [])

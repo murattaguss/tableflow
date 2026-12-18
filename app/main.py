@@ -1,7 +1,4 @@
-"""TableFlow — Restoran Masa ve Sipariş Yönetim Sistemi (FastAPI uygulaması).
-
-Çalıştırma:  .venv/bin/uvicorn app.main:app --reload   →  http://127.0.0.1:8000
-"""
+# TableFlow - çalıştırmak için ./run.sh
 from fastapi import FastAPI, Form, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -24,11 +21,7 @@ app.include_router(rapor.router)
 app.include_router(yonetim.router)
 
 
-# ------------------------------------------------------------------ JSON katmanı
-# Adisyon çekmecesindeki formlar sayfayı yenilemeden fetch() ile gönderilir
-# (X-TF-Ajax başlığı). Aynı uç noktalar normalde 303 yönlendirmesi döndürür;
-# bu ara katman yönlendirmeyi JSON'a çevirir: veritabanının döndürdüğü
-# bildirimler (trigger NOTICE'ları, kısıt/yetki hataları) ve gidilecek adres.
+# fetch ile gelen isteklerde yönlendirme yerine JSON döndür (mesajlarla birlikte)
 @app.middleware("http")
 async def ajax_yanit(request: Request, call_next):
     yanit = await call_next(request)
@@ -42,7 +35,7 @@ async def ajax_yanit(request: Request, call_next):
     return yanit
 
 
-# ------------------------------------------------------------------ hata yönlendirmeleri
+# hata yönlendirmeleri
 @app.exception_handler(GirisGerekli)
 async def giris_gerekli(request: Request, exc: GirisGerekli):
     return yonlendir("/giris")
@@ -69,7 +62,7 @@ async def http_hata(request: Request, exc: StarletteHTTPException):
     raise exc
 
 
-# ------------------------------------------------------------------ giriş / çıkış
+# giriş / çıkış
 @app.get("/")
 def kok(request: Request):
     return yonlendir(ana_sayfa(oturum(request).get("user")))
@@ -87,7 +80,7 @@ def giris_sayfasi(request: Request):
 @app.post("/giris")
 def giris(request: Request, kullanici_adi: str = Form(...), sifre: str = Form(...)):
     ok, kayit = db_islem(request, None, lambda t: t.one(Q.GIRIS, kullanici=kullanici_adi.strip(), sifre=sifre))
-    if not ok:                      # veritabanına ulaşılamadı (giriş öncesi oturum yok, adresle taşınır)
+    if not ok:
         return yonlendir("/giris?hata=db")
     if not kayit:
         return yonlendir("/giris?hata=1")

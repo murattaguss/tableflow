@@ -1,27 +1,6 @@
--- =====================================================================
--- TableFlow · 05_triggers.sql  (madde 12)
--- Her trigger fn_log_yaz ile RAISE NOTICE gönderir; uygulama bu NOTICE'ları
--- yakalayıp ekranda "⚡ Trigger" bildirimi olarak gösterir. Engelleyen
--- kurallar RAISE EXCEPTION ile işlemi geri alır, mesaj yine arayüze düşer.
--- Fonksiyonlar SECURITY DEFINER: garson/mutfak rolü masa veya log tablosuna
--- doğrudan yazamasa da trigger yazabilir (sahibi 06_roles.sql'de tf_admin).
---
---   trg_kalem_kontrol      BEFORE INSERT/UPDATE/DELETE  siparis_kalemi
---   trg_kalem_toplam       AFTER  INSERT/DELETE/UPDATE OF adet  siparis_kalemi
---   trg_kalem_durum        AFTER  UPDATE OF durum  siparis_kalemi
---   trg_siparis_masa       AFTER  INSERT/UPDATE OF durum  siparis
---   trg_rezervasyon_kontrol BEFORE INSERT/UPDATE  rezervasyon
---   trg_rezervasyon_masa   AFTER  INSERT/UPDATE OF durum, zaman, masa_id  rezervasyon
--- =====================================================================
+-- trigger'lar (madde 12)
 
-
--- ---------------------------------------------------------------------
--- 1) Sipariş kalemi kuralları (BEFORE)
---    - kapalı siparişin kalemleri değiştirilemez
---    - pasif ürün sipariş edilemez, birim fiyat menüden kopyalanır
---    - mutfak başladıktan sonra adet değişmez; hazır/servis edilen silinmez
---    - kalem durumu geri gidemez (bekliyor → hazırlanıyor → hazır → servis)
--- ---------------------------------------------------------------------
+-- 1) kalem kontrolleri
 CREATE FUNCTION trg_fn_kalem_kontrol()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -85,12 +64,7 @@ CREATE TRIGGER trg_kalem_kontrol
 BEFORE INSERT OR UPDATE OR DELETE ON siparis_kalemi
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_kalem_kontrol();
 
-
--- ---------------------------------------------------------------------
--- 2) Sipariş toplamını güncel tut (AFTER)
---    Kalem eklenince / adedi değişince / silinince siparis.toplam_tutar
---    yeniden hesaplanır ve yeni toplam arayüze bildirilir.
--- ---------------------------------------------------------------------
+-- 2) sipariş toplamı
 CREATE FUNCTION trg_fn_kalem_toplam()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -145,11 +119,7 @@ CREATE TRIGGER trg_kalem_toplam
 AFTER INSERT OR DELETE OR UPDATE OF adet ON siparis_kalemi
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_kalem_toplam();
 
-
--- ---------------------------------------------------------------------
--- 3) Mutfak durum bildirimi (AFTER UPDATE OF durum)
---    Siparişin son kalemi de hazır olunca "servise hazır" mesajı verir.
--- ---------------------------------------------------------------------
+-- 3) mutfak durumu
 CREATE FUNCTION trg_fn_kalem_durum()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -194,14 +164,7 @@ FOR EACH ROW
 WHEN (OLD.durum IS DISTINCT FROM NEW.durum)
 EXECUTE PROCEDURE trg_fn_kalem_durum();
 
-
--- ---------------------------------------------------------------------
--- 4) Sipariş ↔ masa durumu (AFTER INSERT / UPDATE OF durum)
---    - sipariş açılınca masa 'dolu'; müşterinin yakın rezervasyonu 'geldi' olur;
---      kişi sayısı kapasiteyi aşıyorsa veya başka birinin rezervasyonu yakınsa uyarır
---    - ödenince / iptal edilince masa 'bos' (ya da yakın rezervasyon varsa 'rezerve')
---    - kapanmış sipariş yeniden açılamaz
--- ---------------------------------------------------------------------
+-- 4) sipariş açılınca/kapanınca masa durumu
 CREATE FUNCTION trg_fn_siparis_masa()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -283,14 +246,7 @@ CREATE TRIGGER trg_siparis_masa
 AFTER INSERT OR UPDATE OF durum ON siparis
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_siparis_masa();
 
-
--- ---------------------------------------------------------------------
--- 5) Rezervasyon kuralları (BEFORE INSERT / UPDATE)
---    - geçmiş saate ve 11:00 – 22:00 dışına rezervasyon yok
---    - kişi sayısı masa kapasitesini aşamaz
---    - aynı masada ±2 saat içinde başka aktif rezervasyon olamaz
---    - iptal / gelmiş rezervasyon yeniden aktif yapılamaz
--- ---------------------------------------------------------------------
+-- 5) rezervasyon kontrolleri (saat, kapasite, çakışma)
 CREATE FUNCTION trg_fn_rezervasyon_kontrol()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -349,11 +305,7 @@ CREATE TRIGGER trg_rezervasyon_kontrol
 BEFORE INSERT OR UPDATE ON rezervasyon
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_rezervasyon_kontrol();
 
-
--- ---------------------------------------------------------------------
--- 6) Rezervasyon → masa durumu (AFTER)
---    Yakın saatli rezervasyon masayı 'rezerve' yapar; iptalde masa açılır.
--- ---------------------------------------------------------------------
+-- 6) rezervasyon → masa durumu
 CREATE FUNCTION trg_fn_rezervasyon_masa()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER

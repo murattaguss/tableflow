@@ -1,16 +1,6 @@
--- =====================================================================
--- TableFlow · 04_functions.sql  (madde 11)
--- Arayüzden parametre alan fonksiyonlar + yardımcı fonksiyonlar.
---   fn_musait_masalar   : kişi sayısı / saat / bölgeye göre uygun masalar
---   fn_adisyon          : CURSOR + RECORD + CREATE TYPE ile hesap fişi
---   fn_en_cok_satanlar  : parametreli CURSOR + RECORD ile satış sıralaması
---   fn_gunluk_ciro      : seçilen günün kategori bazında cirosu (ROLLUP)
--- =====================================================================
+-- fonksiyonlar (madde 11)
 
-
--- ---------------------------------------------------------------------
--- Adisyon satırı için kullanıcı tanımlı tip (CREATE TYPE)
--- ---------------------------------------------------------------------
+-- adisyon satırı tipi
 CREATE TYPE adisyon_satiri AS (
     sira         INTEGER,
     aciklama     VARCHAR(80),
@@ -20,12 +10,7 @@ CREATE TYPE adisyon_satiri AS (
     satir_turu   VARCHAR(12)      -- kalem | ara_toplam | indirim | kdv | toplam
 );
 
-
--- ---------------------------------------------------------------------
--- fn_giris: kullanıcı adı + şifre doğrulama. Şifre özeti veritabanından
--- hiç çıkmaz; SECURITY DEFINER olduğu için uygulama rolü personel
--- tablosunu doğrudan okuyamasa da girişi yapabilir.
--- ---------------------------------------------------------------------
+-- giriş kontrolü
 CREATE FUNCTION fn_giris(p_kullanici VARCHAR, p_sifre TEXT)
 RETURNS TABLE (personel_id INTEGER, ad_soyad VARCHAR, rol VARCHAR)
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -38,12 +23,7 @@ AS $$
       AND p.sifre_hash = crypt(p_sifre, p.sifre_hash);
 $$;
 
-
--- ---------------------------------------------------------------------
--- fn_log_yaz: trigger'lar için ortak bildirim. islem_log'a yazar ve
--- RAISE NOTICE ile mesajı istemciye (arayüze) gönderir.
--- Uygulama her işlemde SET LOCAL tableflow.kullanici = '<kullanıcı>' yapar.
--- ---------------------------------------------------------------------
+-- log'a yazar ve NOTICE gönderir
 CREATE FUNCTION fn_log_yaz(p_tablo VARCHAR, p_olay VARCHAR, p_mesaj TEXT)
 RETURNS VOID
 LANGUAGE plpgsql
@@ -57,11 +37,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- fn_masa_durum_hesapla: masanın olması gereken durumu.
--- açık sipariş → dolu | 30 dk önce – 2 saat sonra arası aktif rezervasyon → rezerve | boş
--- ---------------------------------------------------------------------
+-- masa durumu: açık sipariş → dolu, yakın rezervasyon → rezerve
 CREATE FUNCTION fn_masa_durum_hesapla(p_masa_id INTEGER)
 RETURNS VARCHAR
 LANGUAGE plpgsql STABLE
@@ -81,13 +57,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 1 · fn_musait_masalar(kişi, zaman, bölge)
--- Rezervasyon formu: kapasitesi yeten, o saatin ±2 saatinde aktif
--- rezervasyonu olmayan masaları en az boş koltuk bırakandan başlayarak verir.
--- Yakın bir saat (2 saat içi) sorulursa şu an dolu olan masalar da elenir.
--- ---------------------------------------------------------------------
+-- 1) uygun masalar
 CREATE FUNCTION fn_musait_masalar(p_kisi INTEGER,
                                   p_zaman TIMESTAMP,
                                   p_bolge VARCHAR DEFAULT NULL)
@@ -122,15 +92,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 2 · fn_adisyon(sipariş no, indirim %)   ← CURSOR + RECORD
--- Siparişin hesap fişini üretir. Kalemleri parametreli bir CURSOR ile
--- OPEN / FETCH / CLOSE yaparak tek tek okur (aynı ürün tek satırda toplanır),
--- her satırı RECORD'a alıp adisyon_satiri tipinde döndürür; sonra ara toplam,
--- indirim, KDV (fiyatlara dahil %10) ve genel toplam satırlarını ekler.
--- p_indirim NULL ise siparişte kayıtlı indirim kullanılır.
--- ---------------------------------------------------------------------
+-- 2) adisyon (cursor + record). p_indirim NULL ise kayıtlı indirim
 CREATE FUNCTION fn_adisyon(p_siparis_id INTEGER, p_indirim NUMERIC DEFAULT NULL)
 RETURNS SETOF adisyon_satiri
 LANGUAGE plpgsql STABLE
@@ -200,13 +162,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 3 · fn_en_cok_satanlar(başlangıç, bitiş, limit)  ← CURSOR + RECORD
--- Tarih aralığında ödenmiş siparişlerden ürün bazında satış sıralaması.
--- Parametreli CURSOR'u FOR ... IN cursor(...) LOOP ile dolaşır, her RECORD
--- için sıra no, ciro payı ve kümülatif payı (Pareto / ABC analizi) hesaplar.
--- ---------------------------------------------------------------------
+-- 3) en çok satanlar (cursor + record)
 CREATE FUNCTION fn_en_cok_satanlar(p_bas DATE, p_bit DATE, p_limit INTEGER DEFAULT 10)
 RETURNS TABLE (sira INTEGER, urun_adi VARCHAR, kategori_adi VARCHAR,
                toplam_adet BIGINT, ciro NUMERIC, pay_yuzde NUMERIC,
@@ -268,12 +224,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 4 · fn_gunluk_ciro(tarih)
--- Seçilen günün ödenmiş siparişlerini kategori bazında özetler;
--- GROUP BY ROLLUP son satıra genel TOPLAM ekler.
--- ---------------------------------------------------------------------
+-- 4) günlük ciro
 CREATE FUNCTION fn_gunluk_ciro(p_tarih DATE)
 RETURNS TABLE (kategori_adi VARCHAR, siparis_sayisi BIGINT,
                satilan_adet BIGINT, brut_ciro NUMERIC)

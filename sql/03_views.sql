@@ -1,13 +1,4 @@
--- =====================================================================
--- TableFlow · 03_views.sql  (madde 6)
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- v_masa_durumu: Masalar ekranının (ana ekran) kaynağı.
--- Her masa için açık sipariş, garson, tutar, mutfaktaki kalem sayıları ve
--- bugünkü sıradaki rezervasyon. Görünen durum: açık sipariş → dolu,
--- 2 saat içinde aktif rezervasyon → rezerve, aksi halde boş.
--- ---------------------------------------------------------------------
+-- salon ekranı (madde 6)
 CREATE VIEW v_masa_durumu AS
 SELECT m.masa_id,
        m.masa_no,
@@ -50,11 +41,7 @@ LEFT JOIN LATERAL (
      ) r ON TRUE
 LEFT JOIN musteri mu ON mu.musteri_id = r.musteri_id;
 
-
--- ---------------------------------------------------------------------
--- v_mutfak_kuyrugu: Mutfak ekranı. Açık siparişlerdeki henüz servis
--- edilmemiş kalemler, bekleme süresi ve gecikme bayrağı.
--- ---------------------------------------------------------------------
+-- mutfak ekranı
 CREATE VIEW v_mutfak_kuyrugu AS
 SELECT k.kalem_id,
        k.siparis_id,
@@ -78,10 +65,7 @@ JOIN personel p ON p.personel_id = s.personel_id
 WHERE s.durum = 'acik'
   AND k.durum IN ('bekliyor', 'hazirlaniyor', 'hazir');
 
-
--- ---------------------------------------------------------------------
--- v_rezervasyon_detay: rezervasyon + müşteri + masa bilgisi
--- ---------------------------------------------------------------------
+-- rezervasyon listesi
 CREATE VIEW v_rezervasyon_detay AS
 SELECT r.rezervasyon_id,
        r.zaman,

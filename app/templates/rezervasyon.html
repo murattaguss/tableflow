@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Rezervasyonlar{% endblock %}
 {% block baslik %}Rezervasyonlar{% endblock %}
-{% block altbaslik %}Müşteriyi bulun, uygun masayı seçin, ayırın{% endblock %}
 {% block dev_ek %}
 {% if durum.q %}
 <h4>Arama planı (EXPLAIN) · {{ 'kullanılan index: ' ~ index_adi if index_adi else 'index kullanılmadı' }}</h4>
@@ -17,7 +16,7 @@
   <!-- müşteri -->
   <div class="stack" style="gap:16px">
     <section class="panel">
-      <div class="panel-head"><h2><span class="step">1</span>Müşteri</h2><span class="hint">1.200+ kayıtlı müşteri</span></div>
+      <div class="panel-head"><h2><span class="step">1</span>Müşteri</h2></div>
       <div class="panel-body">
         <form method="get" action="/rezervasyon" class="row">
           {% for k in ('kisi', 'gun', 'saat', 'bolge', 'liste_tarihi') %}{% if durum[k] %}<input type="hidden" name="{{ k }}" value="{{ durum[k] }}">{% endif %}{% endfor %}
@@ -35,7 +34,7 @@
           <i data-lucide="chevron-right" class="faint"></i>
         </a>
         {% else %}
-        <div class="empty small"><i data-lucide="user-search"></i>Eşleşen müşteri yok. Aşağıdan yeni kayıt açabilirsiniz.</div>
+        <div class="empty small"><i data-lucide="user-search"></i>Müşteri bulunamadı.</div>
         {% endfor %}
       </div>
       {% endif %}
@@ -113,12 +112,12 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="5"><div class="empty"><i data-lucide="calendar-x"></i>Bu kriterlere uygun boş masa yok. Saati ya da bölgeyi değiştirin.</div></td></tr>
+        <tr><td colspan="5"><div class="empty"><i data-lucide="calendar-x"></i>Uygun masa yok.</div></td></tr>
         {% endfor %}
         </tbody>
       </table>
     {% else %}
-      <div class="empty" style="border-top:1px solid var(--border)"><i data-lucide="armchair"></i>Kişi sayısı ve saat seçip uygun masaları listeleyin.</div>
+      <div class="empty" style="border-top:1px solid var(--border)"><i data-lucide="armchair"></i>Kişi sayısı ve saati seçin.</div>
     {% endif %}
   </section>
 </div>

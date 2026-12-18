@@ -11,6 +11,7 @@ Grup bilgisini aşağıdaki GRUP sözlüğünden düzenleyin.
 from __future__ import annotations
 
 import html
+import os
 import http.client
 import re
 import subprocess
@@ -29,7 +30,7 @@ GRUP = {
     "uyeler": ["Ad Soyad — Öğrenci No", "Ad Soyad — Öğrenci No", "Ad Soyad — Öğrenci No"],
 }
 
-HOST, PORT = "127.0.0.1", 8000
+HOST, PORT = "127.0.0.1", int(os.environ.get("TF_PORT", "8000"))
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 DOCS = ROOT / "docs"
 EKRAN = DOCS / "ekran"
@@ -270,8 +271,8 @@ def rapor_html(e: dict, tablolar: list) -> None:
           "Uygulamada admin, garson ve mutfak profilleri vardır. Her profil bir veritabanı rolüne karşılık gelir "
           "(tf_admin, tf_garson, tf_mutfak); uygulama her işlemde <code>SET LOCAL ROLE</code> ile o role geçer, böylece "
           "yetkiyi PostgreSQL de GRANT'lerle ayrıca denetler.",
-          kod(parca("sql/06_roles.sql", "-- tf_garson\n", "-- garson menüde"),
-              parca("sql/06_roles.sql", "GRANT SELECT ON v_mutfak_kuyrugu TO tf_mutfak;", "\n\n\n"),
+          kod(parca("sql/06_roles.sql", "-- garson\n", "-- garson menüyü değiştiremez, raporları göremez"),
+              parca("sql/06_roles.sql", "GRANT SELECT ON v_mutfak_kuyrugu TO tf_mutfak;", "ON siparis_kalemi TO tf_mutfak;\nGRANT UPDATE (durum)                       ON siparis_kalemi TO tf_mutfak;"),
               parca("sql/06_roles.sql", "GRANT tf_admin, tf_garson, tf_mutfak TO tf_app;", "\n"),
               "SET LOCAL ROLE tf_garson;   -- app/db.py: her işlemin başında")
           + resim(e["menu_garson"], "Garson menüde 'Fiyatı düzenle'ye bastı → PostgreSQL (tf_garson) yetkiyi reddetti")

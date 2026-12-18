@@ -49,7 +49,9 @@ Farklı port/host için `.env.example` dosyasını `.env` olarak kopyalayıp `DA
 
 Tarayıcıda http://127.0.0.1:8000 açın. Windows: `.venv\Scripts\uvicorn app.main:app --port 8000`.
 
-## Demo hesapları
+## Test hesapları
+
+Giriş ekranında hesap listesi yok; hepsi `hesaplar.txt` dosyasında.
 
 | Kullanıcı | Şifre | Rol | Ekranlar |
 |---|---|---|---|

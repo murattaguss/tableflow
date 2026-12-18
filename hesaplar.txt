@@ -1,0 +1,7 @@
+Test hesapları (sql/07_seed.sql ile yüklenir)
+
+Rol        Ad Soyad      Kullanıcı adı   Şifre
+Yönetici   Selin Aydın   admin           admin123
+Garson     Ayşe Demir    ayse            garson123
+Garson     Mehmet Kaya   mehmet          garson123
+Mutfak     Hasan Usta    mutfak          mutfak123

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# TableFlow veritabanını sıfırdan kurar (yalnız "tableflow" veritabanına dokunur).
-# Ortam değişkenleri: PGHOST (localhost) PGPORT (5432) PGUSER (postgres) PGPASSWORD
-# PSQL_BIN klasörü PATH'te değilse:  PG_BIN=/Library/PostgreSQL/17/bin ./scripts/setup_db.sh
+# tableflow veritabanını silip yeniden kurar. port için: PGPORT=5433
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

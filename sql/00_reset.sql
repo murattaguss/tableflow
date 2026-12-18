@@ -1,9 +1,4 @@
--- =====================================================================
--- TableFlow · 00_reset.sql
--- Şema dosyası mevcut bir veritabanına tekrar yüklenirse eski nesneleri temizler.
--- (setup_db betiği zaten boş bir "tableflow" veritabanı açar; bu kısım pgAdmin
---  Query Tool ile elle çalıştırmak için.)
--- =====================================================================
+-- eski nesneleri siler (pgAdmin'den tekrar çalıştırırken lazım)
 
 SET client_min_messages = warning;   -- "does not exist, skipping" uyarılarını gizle
 

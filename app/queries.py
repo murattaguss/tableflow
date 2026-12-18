@@ -1,13 +1,9 @@
-"""Arayüzün çalıştırdığı tüm SQL cümleleri.
+# uygulamadaki bütün sorgular
 
-Hepsi tek yerde durur: ekranlardaki "SQL'i göster" panelleri ve rapordaki kod
-blokları buradan alınır. Parametreler SQLAlchemy text() biçiminde (:ad).
-"""
-
-# ---------------------------------------------------------------- giriş
+# giriş
 GIRIS = "SELECT * FROM fn_giris(:kullanici, :sifre)"
 
-# ---------------------------------------------------------------- masalar
+# masalar
 MASA_DURUMU = """SELECT *
 FROM v_masa_durumu
 ORDER BY masa_no"""
@@ -24,7 +20,7 @@ SIPARIS_AC = """INSERT INTO siparis (masa_id, personel_id, musteri_id, kisi_sayi
 VALUES (:masa_id, :personel_id, :musteri_id, :kisi_sayisi)
 RETURNING siparis_id"""
 
-# ---------------------------------------------------------------- sipariş
+# sipariş
 SIPARIS_BILGI = """SELECT s.*, m.masa_no, m.bolge, m.kapasite,
        p.ad_soyad AS garson, mu.ad_soyad AS musteri, mu.telefon
 FROM siparis s
@@ -71,7 +67,7 @@ SIPARIS_IPTAL = """UPDATE siparis
 SET durum = 'iptal', kapanis = now()
 WHERE siparis_id = :siparis_id AND durum = 'acik'"""
 
-# ---------------------------------------------------------------- mutfak
+# mutfak
 MUTFAK_KUYRUGU = """SELECT *
 FROM v_mutfak_kuyrugu
 ORDER BY eklenme"""
@@ -80,7 +76,7 @@ MUTFAK_DURUM = """UPDATE siparis_kalemi
 SET durum = :durum
 WHERE kalem_id = :kalem_id"""
 
-# ---------------------------------------------------------------- rezervasyon
+# rezervasyon
 # idx_musteri_telefon (telefon text_pattern_ops) üzerinden önek araması
 MUSTERI_ARA_TELEFON = """SELECT musteri_id, ad_soyad, telefon, kayit_tarihi
 FROM musteri
@@ -122,7 +118,7 @@ REZERVASYON_DURUM = """UPDATE rezervasyon
 SET durum = :durum
 WHERE rezervasyon_id = :rezervasyon_id"""
 
-# ---------------------------------------------------------------- menü
+# menü
 MENU_LISTE = """SELECT u.urun_id, u.ad, u.fiyat, u.hazirlama_dk, u.aktif,
        k.kategori_id, k.ad AS kategori,
        (SELECT COUNT(*) FROM siparis_kalemi sk WHERE sk.urun_id = u.urun_id) AS satis_satiri
@@ -156,7 +152,7 @@ KATEGORI_SIL = "DELETE FROM kategori WHERE kategori_id = :kategori_id"
 
 URUN_SEQ_DURUM = "SELECT last_value, is_called FROM urun_seq"
 
-# ---------------------------------------------------------------- raporlar
+# raporlar
 GUN_OZETI = """SELECT COUNT(*)                         AS siparis_sayisi,
        COALESCE(SUM(odenen_tutar), 0)   AS net_ciro,
        ROUND(AVG(odenen_tutar), 2)      AS ort_adisyon,
@@ -231,7 +227,7 @@ ORDER BY zaman"""
 
 MASALAR_KISA = "SELECT masa_id, masa_no, bolge FROM masa ORDER BY masa_no"
 
-# ---------------------------------------------------------------- masa yönetimi (yönetici)
+# masa yönetimi (yönetici)
 MASA_LISTE = """SELECT m.masa_id, m.masa_no, m.kapasite, m.bolge, m.durum,
        COUNT(s.siparis_id) AS siparis_sayisi
 FROM masa m
@@ -265,7 +261,7 @@ WHERE s.durum = 'odendi'
   AND s.acilis >= CURRENT_DATE - CAST(:gun AS int)
 ORDER BY ad_soyad"""
 
-# ---------------------------------------------------------------- yönetim
+# yönetim
 PERSONEL_LISTE = """SELECT p.personel_id, p.ad_soyad, p.kullanici_adi, p.rol, p.telefon,
        p.ise_giris, p.aktif,
        (SELECT COUNT(*) FROM siparis s WHERE s.personel_id = p.personel_id) AS siparis_sayisi

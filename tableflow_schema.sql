@@ -1,22 +1,10 @@
--- =====================================================================
--- TableFlow — Restoran Masa ve Sipariş Yönetim Sistemi
--- Veritabanı Lab 2026-27 projesi · PostgreSQL 17
--- Tek parça şema dosyası: tablolar, kısıtlar, index'ler, view'lar, tipler,
--- fonksiyonlar, trigger'lar, roller ve örnek veri.
--- Bu dosya scripts/build_schema.py ile sql/*.sql dosyalarından üretilir;
--- düzenlemeyi sql/ altındaki dosyalarda yapın.
--- Yükleme:  psql -U postgres -d tableflow -v ON_ERROR_STOP=1 -f tableflow_schema.sql
--- =====================================================================
+-- TableFlow - Restoran Masa ve Sipariş Yönetim Sistemi
+-- psql -U postgres -d tableflow -f tableflow_schema.sql
 
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 00_reset.sql
+-- 00_reset.sql
 
--- =====================================================================
--- TableFlow · 00_reset.sql
--- Şema dosyası mevcut bir veritabanına tekrar yüklenirse eski nesneleri temizler.
--- (setup_db betiği zaten boş bir "tableflow" veritabanı açar; bu kısım pgAdmin
---  Query Tool ile elle çalıştırmak için.)
--- =====================================================================
+-- eski nesneleri siler (pgAdmin'den tekrar çalıştırırken lazım)
 
 SET client_min_messages = warning;   -- "does not exist, skipping" uyarılarını gizle
 
@@ -43,27 +31,18 @@ DROP FUNCTION IF EXISTS trg_fn_rezervasyon_masa() CASCADE;
 
 DROP TYPE IF EXISTS adisyon_satiri CASCADE;
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 01_tables.sql
+-- 01_tables.sql
 
--- =====================================================================
--- TableFlow · 01_tables.sql
--- Sequence'lar, tablolar, PRIMARY KEY / FOREIGN KEY / CHECK kısıtları
--- =====================================================================
+-- tablolar ve kısıtlar
 
 -- Şifreler crypt() + gen_salt('bf') ile saklanır
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- ---------------------------------------------------------------------
--- SEQUENCE'lar (madde 8): arayüzden yapılan INSERT'te id verilmez,
--- DEFAULT nextval(...) ile otomatik atanır.
--- ---------------------------------------------------------------------
+-- sequence'lar (madde 8)
 CREATE SEQUENCE urun_seq    START WITH 100  INCREMENT BY 1 NO CYCLE;   -- menü ürün kodu
 CREATE SEQUENCE siparis_seq START WITH 1001 INCREMENT BY 1 NO CYCLE;   -- adisyon / sipariş no
 
-
--- ---------------------------------------------------------------------
--- personel: uygulamaya giriş yapan çalışanlar ve rolleri (madde 13)
--- ---------------------------------------------------------------------
+-- personel
 CREATE TABLE personel (
     personel_id    SERIAL       PRIMARY KEY,
     ad_soyad       VARCHAR(60)  NOT NULL,
@@ -76,10 +55,7 @@ CREATE TABLE personel (
     CONSTRAINT chk_personel_rol CHECK (rol IN ('admin', 'garson', 'mutfak'))
 );
 
-
--- ---------------------------------------------------------------------
--- masa: restoran masaları ve boş/dolu/rezerve durumu
--- ---------------------------------------------------------------------
+-- masa
 CREATE TABLE masa (
     masa_id   SERIAL       PRIMARY KEY,
     masa_no   SMALLINT     NOT NULL UNIQUE,
@@ -92,10 +68,7 @@ CREATE TABLE masa (
     CONSTRAINT chk_masa_durum    CHECK (durum IN ('bos', 'dolu', 'rezerve'))
 );
 
-
--- ---------------------------------------------------------------------
--- musteri: rezervasyon yapan / siparişe bağlanan müşteriler
--- ---------------------------------------------------------------------
+-- musteri
 CREATE TABLE musteri (
     musteri_id    SERIAL       PRIMARY KEY,
     ad_soyad      VARCHAR(60)  NOT NULL,
@@ -104,21 +77,14 @@ CREATE TABLE musteri (
     CONSTRAINT chk_musteri_telefon CHECK (telefon ~ '^05[0-9]{9}$')
 );
 
-
--- ---------------------------------------------------------------------
--- kategori: menü kategorileri
--- ---------------------------------------------------------------------
+-- kategori
 CREATE TABLE kategori (
     kategori_id  SERIAL       PRIMARY KEY,
     ad           VARCHAR(40)  NOT NULL UNIQUE,
     sira         SMALLINT     NOT NULL DEFAULT 0
 );
 
-
--- ---------------------------------------------------------------------
--- urun: menüdeki ürünler. urun_id sequence'tan gelir.
--- Kategori silinmeye çalışılırsa ürünü olan kategori silinemez (silme kısıtı).
--- ---------------------------------------------------------------------
+-- urun (urun_id sequence'tan gelir)
 CREATE TABLE urun (
     urun_id       INTEGER       PRIMARY KEY DEFAULT nextval('urun_seq'),
     kategori_id   INTEGER       NOT NULL,
@@ -133,11 +99,7 @@ CREATE TABLE urun (
 );
 ALTER SEQUENCE urun_seq OWNED BY urun.urun_id;
 
-
--- ---------------------------------------------------------------------
--- siparis: bir masada açılan adisyon. siparis_id sequence'tan gelir.
--- toplam_tutar trigger ile tutulur; odenen_tutar indirimden sonra hesaplanır.
--- ---------------------------------------------------------------------
+-- siparis (toplam_tutar'ı trigger günceller)
 CREATE TABLE siparis (
     siparis_id     INTEGER        PRIMARY KEY DEFAULT nextval('siparis_seq'),
     masa_id        INTEGER        NOT NULL,
@@ -165,12 +127,7 @@ CREATE TABLE siparis (
     CONSTRAINT chk_siparis_odendi  CHECK (durum <> 'odendi' OR (odeme_turu IS NOT NULL AND toplam_tutar > 0))
 );
 
-
--- ---------------------------------------------------------------------
--- siparis_kalemi: siparişteki ürünler (mutfağa giden satırlar)
--- Sipariş silinirse kalemleri de silinir (CASCADE); siparişte geçen ürün
--- menüden silinemez (RESTRICT) — pasifleştirilir.
--- ---------------------------------------------------------------------
+-- siparis_kalemi
 CREATE TABLE siparis_kalemi (
     kalem_id     SERIAL        PRIMARY KEY,
     siparis_id   INTEGER       NOT NULL,
@@ -187,10 +144,7 @@ CREATE TABLE siparis_kalemi (
     CONSTRAINT chk_kalem_durum  CHECK (durum IN ('bekliyor', 'hazirlaniyor', 'hazir', 'servis'))
 );
 
-
--- ---------------------------------------------------------------------
--- rezervasyon: müşterinin belirli bir saat için masa ayırtması
--- ---------------------------------------------------------------------
+-- rezervasyon
 CREATE TABLE rezervasyon (
     rezervasyon_id  SERIAL        PRIMARY KEY,
     masa_id         INTEGER       NOT NULL,
@@ -206,10 +160,7 @@ CREATE TABLE rezervasyon (
     CONSTRAINT chk_rez_durum  CHECK (durum IN ('aktif', 'geldi', 'iptal'))
 );
 
-
--- ---------------------------------------------------------------------
--- islem_log: trigger'ların yazdığı olay geçmişi (Yönetim ekranında)
--- ---------------------------------------------------------------------
+-- islem_log (trigger'lar yazar)
 CREATE TABLE islem_log (
     log_id     SERIAL       PRIMARY KEY,
     zaman      TIMESTAMP    NOT NULL DEFAULT now(),
@@ -219,44 +170,26 @@ CREATE TABLE islem_log (
     mesaj      TEXT         NOT NULL
 );
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 02_indexes.sql
+-- 02_indexes.sql
 
--- =====================================================================
--- TableFlow · 02_indexes.sql  (madde 7)
--- =====================================================================
-
--- Rezervasyon ekranındaki müşteri araması bu iki index üzerinden çalışır.
--- telefon UNIQUE kısıtının kendi index'i varsayılan collation ile kurulur ve
--- LIKE '0532%' gibi önek aramasında kullanılamaz; text_pattern_ops bunu sağlar.
+-- müşteri araması (madde 7). LIKE '0532%' için text_pattern_ops gerekli
 CREATE INDEX idx_musteri_telefon ON musteri (telefon text_pattern_ops);
 
--- İsimle önek araması: WHERE lower(ad_soyad) LIKE 'ayşe%'  (ifade index'i)
+-- isimle arama
 CREATE INDEX idx_musteri_ad ON musteri (lower(ad_soyad) text_pattern_ops);
 
--- Raporlar tarih aralığına göre sipariş süzer
 CREATE INDEX idx_siparis_acilis ON siparis (acilis);
 
--- Sipariş detayı / toplam hesabı kalemleri sipariş no ile okur
 CREATE INDEX idx_kalem_siparis ON siparis_kalemi (siparis_id);
 
--- Rezervasyon çakışma kontrolü masa + zaman ile arar
 CREATE INDEX idx_rezervasyon_masa_zaman ON rezervasyon (masa_id, zaman);
 
--- İş kuralı: bir masada aynı anda yalnız bir açık sipariş olabilir (partial unique index)
+-- bir masada aynı anda tek açık sipariş
 CREATE UNIQUE INDEX uq_masa_acik_siparis ON siparis (masa_id) WHERE durum = 'acik';
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 03_views.sql
+-- 03_views.sql
 
--- =====================================================================
--- TableFlow · 03_views.sql  (madde 6)
--- =====================================================================
-
--- ---------------------------------------------------------------------
--- v_masa_durumu: Masalar ekranının (ana ekran) kaynağı.
--- Her masa için açık sipariş, garson, tutar, mutfaktaki kalem sayıları ve
--- bugünkü sıradaki rezervasyon. Görünen durum: açık sipariş → dolu,
--- 2 saat içinde aktif rezervasyon → rezerve, aksi halde boş.
--- ---------------------------------------------------------------------
+-- salon ekranı (madde 6)
 CREATE VIEW v_masa_durumu AS
 SELECT m.masa_id,
        m.masa_no,
@@ -299,11 +232,7 @@ LEFT JOIN LATERAL (
      ) r ON TRUE
 LEFT JOIN musteri mu ON mu.musteri_id = r.musteri_id;
 
-
--- ---------------------------------------------------------------------
--- v_mutfak_kuyrugu: Mutfak ekranı. Açık siparişlerdeki henüz servis
--- edilmemiş kalemler, bekleme süresi ve gecikme bayrağı.
--- ---------------------------------------------------------------------
+-- mutfak ekranı
 CREATE VIEW v_mutfak_kuyrugu AS
 SELECT k.kalem_id,
        k.siparis_id,
@@ -327,10 +256,7 @@ JOIN personel p ON p.personel_id = s.personel_id
 WHERE s.durum = 'acik'
   AND k.durum IN ('bekliyor', 'hazirlaniyor', 'hazir');
 
-
--- ---------------------------------------------------------------------
--- v_rezervasyon_detay: rezervasyon + müşteri + masa bilgisi
--- ---------------------------------------------------------------------
+-- rezervasyon listesi
 CREATE VIEW v_rezervasyon_detay AS
 SELECT r.rezervasyon_id,
        r.zaman,
@@ -348,21 +274,11 @@ FROM rezervasyon r
 JOIN musteri mu ON mu.musteri_id = r.musteri_id
 JOIN masa    m  ON m.masa_id     = r.masa_id;
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 04_functions.sql
+-- 04_functions.sql
 
--- =====================================================================
--- TableFlow · 04_functions.sql  (madde 11)
--- Arayüzden parametre alan fonksiyonlar + yardımcı fonksiyonlar.
---   fn_musait_masalar   : kişi sayısı / saat / bölgeye göre uygun masalar
---   fn_adisyon          : CURSOR + RECORD + CREATE TYPE ile hesap fişi
---   fn_en_cok_satanlar  : parametreli CURSOR + RECORD ile satış sıralaması
---   fn_gunluk_ciro      : seçilen günün kategori bazında cirosu (ROLLUP)
--- =====================================================================
+-- fonksiyonlar (madde 11)
 
-
--- ---------------------------------------------------------------------
--- Adisyon satırı için kullanıcı tanımlı tip (CREATE TYPE)
--- ---------------------------------------------------------------------
+-- adisyon satırı tipi
 CREATE TYPE adisyon_satiri AS (
     sira         INTEGER,
     aciklama     VARCHAR(80),
@@ -372,12 +288,7 @@ CREATE TYPE adisyon_satiri AS (
     satir_turu   VARCHAR(12)      -- kalem | ara_toplam | indirim | kdv | toplam
 );
 
-
--- ---------------------------------------------------------------------
--- fn_giris: kullanıcı adı + şifre doğrulama. Şifre özeti veritabanından
--- hiç çıkmaz; SECURITY DEFINER olduğu için uygulama rolü personel
--- tablosunu doğrudan okuyamasa da girişi yapabilir.
--- ---------------------------------------------------------------------
+-- giriş kontrolü
 CREATE FUNCTION fn_giris(p_kullanici VARCHAR, p_sifre TEXT)
 RETURNS TABLE (personel_id INTEGER, ad_soyad VARCHAR, rol VARCHAR)
 LANGUAGE sql STABLE SECURITY DEFINER
@@ -390,12 +301,7 @@ AS $$
       AND p.sifre_hash = crypt(p_sifre, p.sifre_hash);
 $$;
 
-
--- ---------------------------------------------------------------------
--- fn_log_yaz: trigger'lar için ortak bildirim. islem_log'a yazar ve
--- RAISE NOTICE ile mesajı istemciye (arayüze) gönderir.
--- Uygulama her işlemde SET LOCAL tableflow.kullanici = '<kullanıcı>' yapar.
--- ---------------------------------------------------------------------
+-- log'a yazar ve NOTICE gönderir
 CREATE FUNCTION fn_log_yaz(p_tablo VARCHAR, p_olay VARCHAR, p_mesaj TEXT)
 RETURNS VOID
 LANGUAGE plpgsql
@@ -409,11 +315,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- fn_masa_durum_hesapla: masanın olması gereken durumu.
--- açık sipariş → dolu | 30 dk önce – 2 saat sonra arası aktif rezervasyon → rezerve | boş
--- ---------------------------------------------------------------------
+-- masa durumu: açık sipariş → dolu, yakın rezervasyon → rezerve
 CREATE FUNCTION fn_masa_durum_hesapla(p_masa_id INTEGER)
 RETURNS VARCHAR
 LANGUAGE plpgsql STABLE
@@ -433,13 +335,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 1 · fn_musait_masalar(kişi, zaman, bölge)
--- Rezervasyon formu: kapasitesi yeten, o saatin ±2 saatinde aktif
--- rezervasyonu olmayan masaları en az boş koltuk bırakandan başlayarak verir.
--- Yakın bir saat (2 saat içi) sorulursa şu an dolu olan masalar da elenir.
--- ---------------------------------------------------------------------
+-- 1) uygun masalar
 CREATE FUNCTION fn_musait_masalar(p_kisi INTEGER,
                                   p_zaman TIMESTAMP,
                                   p_bolge VARCHAR DEFAULT NULL)
@@ -474,15 +370,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 2 · fn_adisyon(sipariş no, indirim %)   ← CURSOR + RECORD
--- Siparişin hesap fişini üretir. Kalemleri parametreli bir CURSOR ile
--- OPEN / FETCH / CLOSE yaparak tek tek okur (aynı ürün tek satırda toplanır),
--- her satırı RECORD'a alıp adisyon_satiri tipinde döndürür; sonra ara toplam,
--- indirim, KDV (fiyatlara dahil %10) ve genel toplam satırlarını ekler.
--- p_indirim NULL ise siparişte kayıtlı indirim kullanılır.
--- ---------------------------------------------------------------------
+-- 2) adisyon (cursor + record). p_indirim NULL ise kayıtlı indirim
 CREATE FUNCTION fn_adisyon(p_siparis_id INTEGER, p_indirim NUMERIC DEFAULT NULL)
 RETURNS SETOF adisyon_satiri
 LANGUAGE plpgsql STABLE
@@ -552,13 +440,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 3 · fn_en_cok_satanlar(başlangıç, bitiş, limit)  ← CURSOR + RECORD
--- Tarih aralığında ödenmiş siparişlerden ürün bazında satış sıralaması.
--- Parametreli CURSOR'u FOR ... IN cursor(...) LOOP ile dolaşır, her RECORD
--- için sıra no, ciro payı ve kümülatif payı (Pareto / ABC analizi) hesaplar.
--- ---------------------------------------------------------------------
+-- 3) en çok satanlar (cursor + record)
 CREATE FUNCTION fn_en_cok_satanlar(p_bas DATE, p_bit DATE, p_limit INTEGER DEFAULT 10)
 RETURNS TABLE (sira INTEGER, urun_adi VARCHAR, kategori_adi VARCHAR,
                toplam_adet BIGINT, ciro NUMERIC, pay_yuzde NUMERIC,
@@ -620,12 +502,7 @@ BEGIN
 END;
 $$;
 
-
--- ---------------------------------------------------------------------
--- FONKSİYON 4 · fn_gunluk_ciro(tarih)
--- Seçilen günün ödenmiş siparişlerini kategori bazında özetler;
--- GROUP BY ROLLUP son satıra genel TOPLAM ekler.
--- ---------------------------------------------------------------------
+-- 4) günlük ciro
 CREATE FUNCTION fn_gunluk_ciro(p_tarih DATE)
 RETURNS TABLE (kategori_adi VARCHAR, siparis_sayisi BIGINT,
                satilan_adet BIGINT, brut_ciro NUMERIC)
@@ -646,32 +523,11 @@ AS $$
     ORDER BY GROUPING(kt.ad), SUM(k.adet * k.birim_fiyat) DESC;
 $$;
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 05_triggers.sql
+-- 05_triggers.sql
 
--- =====================================================================
--- TableFlow · 05_triggers.sql  (madde 12)
--- Her trigger fn_log_yaz ile RAISE NOTICE gönderir; uygulama bu NOTICE'ları
--- yakalayıp ekranda "⚡ Trigger" bildirimi olarak gösterir. Engelleyen
--- kurallar RAISE EXCEPTION ile işlemi geri alır, mesaj yine arayüze düşer.
--- Fonksiyonlar SECURITY DEFINER: garson/mutfak rolü masa veya log tablosuna
--- doğrudan yazamasa da trigger yazabilir (sahibi 06_roles.sql'de tf_admin).
---
---   trg_kalem_kontrol      BEFORE INSERT/UPDATE/DELETE  siparis_kalemi
---   trg_kalem_toplam       AFTER  INSERT/DELETE/UPDATE OF adet  siparis_kalemi
---   trg_kalem_durum        AFTER  UPDATE OF durum  siparis_kalemi
---   trg_siparis_masa       AFTER  INSERT/UPDATE OF durum  siparis
---   trg_rezervasyon_kontrol BEFORE INSERT/UPDATE  rezervasyon
---   trg_rezervasyon_masa   AFTER  INSERT/UPDATE OF durum, zaman, masa_id  rezervasyon
--- =====================================================================
+-- trigger'lar (madde 12)
 
-
--- ---------------------------------------------------------------------
--- 1) Sipariş kalemi kuralları (BEFORE)
---    - kapalı siparişin kalemleri değiştirilemez
---    - pasif ürün sipariş edilemez, birim fiyat menüden kopyalanır
---    - mutfak başladıktan sonra adet değişmez; hazır/servis edilen silinmez
---    - kalem durumu geri gidemez (bekliyor → hazırlanıyor → hazır → servis)
--- ---------------------------------------------------------------------
+-- 1) kalem kontrolleri
 CREATE FUNCTION trg_fn_kalem_kontrol()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -735,12 +591,7 @@ CREATE TRIGGER trg_kalem_kontrol
 BEFORE INSERT OR UPDATE OR DELETE ON siparis_kalemi
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_kalem_kontrol();
 
-
--- ---------------------------------------------------------------------
--- 2) Sipariş toplamını güncel tut (AFTER)
---    Kalem eklenince / adedi değişince / silinince siparis.toplam_tutar
---    yeniden hesaplanır ve yeni toplam arayüze bildirilir.
--- ---------------------------------------------------------------------
+-- 2) sipariş toplamı
 CREATE FUNCTION trg_fn_kalem_toplam()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -795,11 +646,7 @@ CREATE TRIGGER trg_kalem_toplam
 AFTER INSERT OR DELETE OR UPDATE OF adet ON siparis_kalemi
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_kalem_toplam();
 
-
--- ---------------------------------------------------------------------
--- 3) Mutfak durum bildirimi (AFTER UPDATE OF durum)
---    Siparişin son kalemi de hazır olunca "servise hazır" mesajı verir.
--- ---------------------------------------------------------------------
+-- 3) mutfak durumu
 CREATE FUNCTION trg_fn_kalem_durum()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -844,14 +691,7 @@ FOR EACH ROW
 WHEN (OLD.durum IS DISTINCT FROM NEW.durum)
 EXECUTE PROCEDURE trg_fn_kalem_durum();
 
-
--- ---------------------------------------------------------------------
--- 4) Sipariş ↔ masa durumu (AFTER INSERT / UPDATE OF durum)
---    - sipariş açılınca masa 'dolu'; müşterinin yakın rezervasyonu 'geldi' olur;
---      kişi sayısı kapasiteyi aşıyorsa veya başka birinin rezervasyonu yakınsa uyarır
---    - ödenince / iptal edilince masa 'bos' (ya da yakın rezervasyon varsa 'rezerve')
---    - kapanmış sipariş yeniden açılamaz
--- ---------------------------------------------------------------------
+-- 4) sipariş açılınca/kapanınca masa durumu
 CREATE FUNCTION trg_fn_siparis_masa()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -933,14 +773,7 @@ CREATE TRIGGER trg_siparis_masa
 AFTER INSERT OR UPDATE OF durum ON siparis
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_siparis_masa();
 
-
--- ---------------------------------------------------------------------
--- 5) Rezervasyon kuralları (BEFORE INSERT / UPDATE)
---    - geçmiş saate ve 11:00 – 22:00 dışına rezervasyon yok
---    - kişi sayısı masa kapasitesini aşamaz
---    - aynı masada ±2 saat içinde başka aktif rezervasyon olamaz
---    - iptal / gelmiş rezervasyon yeniden aktif yapılamaz
--- ---------------------------------------------------------------------
+-- 5) rezervasyon kontrolleri (saat, kapasite, çakışma)
 CREATE FUNCTION trg_fn_rezervasyon_kontrol()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -999,11 +832,7 @@ CREATE TRIGGER trg_rezervasyon_kontrol
 BEFORE INSERT OR UPDATE ON rezervasyon
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_rezervasyon_kontrol();
 
-
--- ---------------------------------------------------------------------
--- 6) Rezervasyon → masa durumu (AFTER)
---    Yakın saatli rezervasyon masayı 'rezerve' yapar; iptalde masa açılır.
--- ---------------------------------------------------------------------
+-- 6) rezervasyon → masa durumu
 CREATE FUNCTION trg_fn_rezervasyon_masa()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
@@ -1044,19 +873,9 @@ CREATE TRIGGER trg_rezervasyon_masa
 AFTER INSERT OR UPDATE OF durum, zaman, masa_id ON rezervasyon
 FOR EACH ROW EXECUTE PROCEDURE trg_fn_rezervasyon_masa();
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 06_roles.sql
+-- 06_roles.sql
 
--- =====================================================================
--- TableFlow · 06_roles.sql  (madde 13)
--- Üç yetki profili veritabanı rolü olarak tanımlanır:
---   tf_admin  : yönetici — her tabloda tam yetki, raporlar, personel, log
---   tf_garson : masa/sipariş/rezervasyon; menüyü yalnız okur
---   tf_mutfak : yalnız mutfak kuyruğunu görür ve kalem durumunu günceller
--- Uygulama tf_app ile bağlanır (NOINHERIT: kendi başına hiçbir tabloyu göremez)
--- ve her işlemde giriş yapan personelin rolüne SET LOCAL ROLE ile geçer.
--- Böylece arayüzdeki rol kontrolünü veritabanı da ayrıca uygular.
--- Roller cluster genelinde olduğundan IF NOT EXISTS ile oluşturulur.
--- =====================================================================
+-- roller (madde 13). uygulama tf_app ile bağlanıp SET LOCAL ROLE yapıyor
 
 DO $$
 BEGIN
@@ -1078,21 +897,15 @@ $$;
 GRANT tf_admin, tf_garson, tf_mutfak TO tf_app;
 GRANT USAGE ON SCHEMA public TO tf_admin, tf_garson, tf_mutfak;
 
--- Fonksiyonlar varsayılan olarak PUBLIC'e açıktır; önce kapatıp rol rol açıyoruz
+-- fonksiyonlar varsayılan olarak herkese açık, önce kapatıyoruz
 REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 
-
--- ---------------------------------------------------------------------
--- tf_admin: tam yetki
--- ---------------------------------------------------------------------
+-- admin
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO tf_admin;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO tf_admin;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA public TO tf_admin;
 
-
--- ---------------------------------------------------------------------
--- tf_garson
--- ---------------------------------------------------------------------
+-- garson
 GRANT SELECT ON masa, kategori, urun TO tf_garson;
 GRANT SELECT (personel_id, ad_soyad, rol, aktif) ON personel TO tf_garson;   -- sifre_hash hariç
 GRANT SELECT, INSERT          ON musteri        TO tf_garson;
@@ -1107,28 +920,17 @@ GRANT USAGE ON SEQUENCE siparis_seq,
 GRANT EXECUTE ON FUNCTION fn_musait_masalar(INTEGER, TIMESTAMP, VARCHAR),
                           fn_adisyon(INTEGER, NUMERIC),
                           fn_masa_durum_hesapla(INTEGER) TO tf_garson;
--- garson menüde değişiklik yapamaz, raporları (fn_gunluk_ciro, fn_en_cok_satanlar)
--- ve islem_log'u göremez: bunlar için GRANT verilmedi.
+-- garson menüyü değiştiremez, raporları göremez
 
-
--- ---------------------------------------------------------------------
--- tf_mutfak: yalnız kuyruk görünümü + kalem durumunu değiştirme (sütun bazlı yetki)
--- ---------------------------------------------------------------------
+-- mutfak: sadece kalem durumu
 GRANT SELECT ON v_mutfak_kuyrugu TO tf_mutfak;
 GRANT SELECT (kalem_id, siparis_id, durum) ON siparis_kalemi TO tf_mutfak;
 GRANT UPDATE (durum)                       ON siparis_kalemi TO tf_mutfak;
 
-
--- ---------------------------------------------------------------------
--- tf_app: yalnız giriş fonksiyonunu doğrudan çağırabilir
--- ---------------------------------------------------------------------
+-- tf_app sadece giriş fonksiyonunu çağırabilir
 GRANT EXECUTE ON FUNCTION fn_giris(VARCHAR, TEXT) TO tf_app;
 
-
--- ---------------------------------------------------------------------
--- SECURITY DEFINER fonksiyonların sahibi süper kullanıcı değil tf_admin olsun
--- (en az yetki: trigger'lar yalnız tf_admin'in yapabildiğini yapabilir)
--- ---------------------------------------------------------------------
+-- SECURITY DEFINER fonksiyonların sahibi tf_admin
 ALTER FUNCTION fn_giris(VARCHAR, TEXT)      OWNER TO tf_admin;
 ALTER FUNCTION trg_fn_kalem_kontrol()       OWNER TO tf_admin;
 ALTER FUNCTION trg_fn_kalem_toplam()        OWNER TO tf_admin;
@@ -1137,15 +939,9 @@ ALTER FUNCTION trg_fn_siparis_masa()        OWNER TO tf_admin;
 ALTER FUNCTION trg_fn_rezervasyon_kontrol() OWNER TO tf_admin;
 ALTER FUNCTION trg_fn_rezervasyon_masa()    OWNER TO tf_admin;
 
--- >>>>>>>>>>>>>>>>>>>>>>>>>>>> 07_seed.sql
+-- 07_seed.sql
 
--- =====================================================================
--- TableFlow · 07_seed.sql  — örnek veri (madde 1: her tabloda ≥ 10 kayıt)
--- Siparişler bugünden geriye 14 güne yayılır; raporlar her gün anlamlı çıkar.
--- Toplu yükleme sırasında kullanıcı trigger'ları kapatılır (geçmiş tarihli
--- kapalı siparişlere kalem eklemeyi trigger engellerdi), sonra türetilmiş
--- alanlar (toplam_tutar, masa.durum) hesaplanıp trigger'lar açılır.
--- =====================================================================
+-- örnek veri. geçmiş siparişleri eklerken trigger'lar kapalı
 
 SET client_min_messages = warning;
 
@@ -1153,10 +949,7 @@ ALTER TABLE siparis        DISABLE TRIGGER USER;
 ALTER TABLE siparis_kalemi DISABLE TRIGGER USER;
 ALTER TABLE rezervasyon    DISABLE TRIGGER USER;
 
-
--- ---------------------------------------------------------------------
--- personel (12) — şifreler: admin123 / garson123 / mutfak123
--- ---------------------------------------------------------------------
+-- personel (şifreler hesaplar.txt'de)
 INSERT INTO personel (ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_giris, aktif) VALUES
 ('Selin Aydın',    'admin',   crypt('admin123',  gen_salt('bf')), 'admin',  '05321110001', '2022-03-01', TRUE),
 ('Kerem Yıldız',   'kerem',   crypt('admin123',  gen_salt('bf')), 'admin',  '05321110002', '2023-01-15', TRUE),
@@ -1171,30 +964,20 @@ INSERT INTO personel (ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_gir
 ('Ali Polat',      'ali',     crypt('mutfak123', gen_salt('bf')), 'mutfak', '05321110011', '2023-07-12', TRUE),
 ('Fatma Erdem',    'fatma',   crypt('mutfak123', gen_salt('bf')), 'mutfak', '05321110012', '2024-08-05', TRUE);
 
-
--- ---------------------------------------------------------------------
 -- masa (16)
--- ---------------------------------------------------------------------
 INSERT INTO masa (masa_no, kapasite, bolge) VALUES
 ( 1,  2, 'salon'), ( 2,  2, 'salon'), ( 3,  4, 'salon'), ( 4,  4, 'salon'),
 ( 5,  4, 'salon'), ( 6,  6, 'salon'), ( 7,  6, 'salon'), ( 8,  8, 'salon'),
 ( 9,  4, 'bahce'), (10,  4, 'bahce'), (11,  6, 'bahce'), (12, 10, 'bahce'),
 (13,  2, 'teras'), (14,  2, 'teras'), (15,  4, 'teras'), (16, 12, 'teras');
 
-
--- ---------------------------------------------------------------------
--- kategori (10) — "Mevsim Özel"in ürünü yok: silme kısıtı gösteriminde
--- bu kategori silinebilir, diğerleri RESTRICT hatası verir.
--- ---------------------------------------------------------------------
+-- kategori (Mevsim Özel boş, silinebilir)
 INSERT INTO kategori (ad, sira) VALUES
 ('Çorbalar', 1), ('Başlangıçlar', 2), ('Salatalar', 3), ('Ana Yemekler', 4),
 ('Izgaralar', 5), ('Pide & Lahmacun', 6), ('Tatlılar', 7), ('Sıcak İçecekler', 8),
 ('Soğuk İçecekler', 9), ('Mevsim Özel', 10);
 
-
--- ---------------------------------------------------------------------
--- urun (40) — urun_id urun_seq'ten gelir (100, 101, ...)
--- ---------------------------------------------------------------------
+-- urun
 INSERT INTO urun (kategori_id, ad, fiyat, hazirlama_dk, aktif)
 SELECT k.kategori_id, v.ad, v.fiyat, v.dk, v.aktif
 FROM (VALUES
@@ -1241,11 +1024,7 @@ FROM (VALUES
 ) AS v(kategori, ad, fiyat, dk, aktif)
 JOIN kategori k ON k.ad = v.kategori;
 
-
--- ---------------------------------------------------------------------
--- musteri: 20 adlı müşteri + 1200 üretilmiş müşteri (toplam 1220).
--- Çok satır olması index'in arama planında gerçekten seçilmesini sağlar.
--- ---------------------------------------------------------------------
+-- musteri (index'in kullanılması için 1200 tane de üretiliyor)
 INSERT INTO musteri (ad_soyad, telefon, kayit_tarihi) VALUES
 ('Ahmet Yılmaz',    '05051234567', CURRENT_DATE - 300),
 ('Canan Er',        '05059876543', CURRENT_DATE - 280),
@@ -1279,12 +1058,7 @@ SELECT (ARRAY['Ali','Ayşe','Mehmet','Fatma','Mustafa','Emine','Hüseyin','Hatic
        CURRENT_DATE - (i % 700)
 FROM generate_series(1, 1200) AS i;
 
-
--- ---------------------------------------------------------------------
--- siparis + siparis_kalemi: son 14 günün kapanmış siparişleri.
--- Ürün seçimi çarpık dağılımlı (bazı ürünler çok, bazıları hiç satılmaz),
--- böylece "en çok satanlar" ve "hiç satılmayanlar (EXCEPT)" anlamlı olur.
--- ---------------------------------------------------------------------
+-- son 14 günün siparişleri
 DO $$
 DECLARE
     v_urunler    INTEGER[];
@@ -1362,10 +1136,7 @@ BEGIN
 END
 $$;
 
-
--- ---------------------------------------------------------------------
--- Şu an açık olan siparişler (masa 1, 3, 6, 10, 14) — canlı demo için
--- ---------------------------------------------------------------------
+-- açık siparişler
 INSERT INTO siparis (masa_id, personel_id, musteri_id, kisi_sayisi, acilis, durum)
 SELECT m.masa_id, p.personel_id, v.musteri_id, v.kisi, now() - v.dk * INTERVAL '1 minute', 'acik'
 FROM (VALUES ( 1, 'ayse',   NULL::INT, 2, 55),
@@ -1397,10 +1168,7 @@ JOIN masa m    ON m.masa_no = v.masa_no
 JOIN siparis s ON s.masa_id = m.masa_id AND s.durum = 'acik'
 JOIN urun u    ON u.ad = v.urun;
 
-
--- ---------------------------------------------------------------------
--- rezervasyon (32): geçmiş (geldi / iptal), bugün ve önümüzdeki günler (aktif)
--- ---------------------------------------------------------------------
+-- rezervasyon
 INSERT INTO rezervasyon (masa_id, musteri_id, zaman, kisi_sayisi, durum, aciklama, olusturma)
 SELECT m.masa_id, v.musteri_id, v.zaman, v.kisi, v.durum, v.aciklama, v.zaman - INTERVAL '2 days'
 FROM (VALUES
@@ -1442,10 +1210,7 @@ FROM (VALUES
 ) AS v(masa_no, musteri_id, zaman, kisi, durum, aciklama)
 JOIN masa m ON m.masa_no = v.masa_no;
 
-
--- ---------------------------------------------------------------------
--- Türetilmiş alanlar ve trigger'ları geri açma
--- ---------------------------------------------------------------------
+-- toplamları hesapla, trigger'ları aç
 UPDATE siparis s
    SET toplam_tutar = COALESCE((SELECT SUM(adet * birim_fiyat) FROM siparis_kalemi k
                                  WHERE k.siparis_id = s.siparis_id), 0)
@@ -1457,10 +1222,7 @@ ALTER TABLE siparis        ENABLE TRIGGER USER;
 ALTER TABLE siparis_kalemi ENABLE TRIGGER USER;
 ALTER TABLE rezervasyon    ENABLE TRIGGER USER;
 
-
--- ---------------------------------------------------------------------
--- islem_log: geçmiş günlerin kapanış kayıtları (son 15 ödeme)
--- ---------------------------------------------------------------------
+-- islem_log
 INSERT INTO islem_log (zaman, tablo, olay, kullanici, mesaj)
 SELECT s.kapanis, 'siparis', 'UPDATE', p.kullanici_adi,
        format('Sipariş #%s %s ile ödendi: %s ₺. Masa %s boşaltıldı.',
