@@ -6,7 +6,7 @@
   <title>Giriş · Çınar Lokanta</title>
   <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="{{ statik('style.css') }}">
 </head>
 <body>
 <div class="login">
@@ -32,6 +32,6 @@
   'db': [{'tur': 'danger', 'mesaj': 'Veritabanına bağlanılamadı.', 'detay': db_adres}],
 }.get(hata, []) %}
 <script>window.TF_MESAJLAR = {{ (mesajlar + giris_hatasi)|tojson }};</script>
-<script src="/static/app.js"></script>
+<script src="{{ statik('app.js') }}"></script>
 </body>
 </html>

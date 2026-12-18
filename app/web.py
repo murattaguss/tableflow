@@ -51,6 +51,13 @@ DURUM_ETIKET = {
     "nakit": "Nakit", "kart": "Kart",
 }
 
+# dosya değişince adres de değişsin, tarayıcı eski css'i kullanmasın
+def statik(dosya: str) -> str:
+    surum = int((BASE / "static" / dosya).stat().st_mtime)
+    return f"/static/{dosya}?v={surum}"
+
+
+templates.env.globals["statik"] = statik
 templates.env.filters["tl"] = tl
 templates.env.filters["saat"] = saat
 templates.env.filters["tarih"] = tarih
