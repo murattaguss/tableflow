@@ -48,10 +48,13 @@
     const r = await fetch(url, { headers: { "X-TF-Parca": "1" } });
     if (r.redirected && !r.url.includes("/cekmece")) { location.href = r.url; return; }
     const korunan = $(".dw-pane", cekmece)?.scrollTop;
+    const odeme = $("input[name=odeme_turu]:checked", cekmece)?.value;
     cekmece.innerHTML = await r.text();
     parcaMesajlari(r);
     cekmece.classList.toggle("narrow", !!$(".dw-narrow", cekmece));
     if (sessiz && korunan) { const p = $(".dw-pane", cekmece); if (p) p.scrollTop = korunan; }
+    // yenilenince seçilen ödeme türü karta dönmesin
+    if (sessiz && odeme) { const o = $(`input[name=odeme_turu][value=${odeme}]`, cekmece); if (o) o.checked = true; }
     cekmeceBagla();
     secimIsaretle();
     const odak = $("[data-autofocus]", cekmece);
