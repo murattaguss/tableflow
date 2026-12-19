@@ -27,7 +27,7 @@ from app import db  # noqa: E402
 
 GRUP = {
     "ders": "BLM3041 Veritabanı Sistemleri · Laboratuvar Projesi 2026-27",
-    "uyeler": ["Ad Soyad — Öğrenci No", "Ad Soyad — Öğrenci No", "Ad Soyad — Öğrenci No"],
+    "uyeler": ["21011916 — Murat AĞUŞ", "Ç21061058 — Eren CAVULDAK", "Ç22061061 — Yiğit Toros"],
 }
 
 HOST, PORT = "127.0.0.1", int(os.environ.get("TF_PORT", "8000"))

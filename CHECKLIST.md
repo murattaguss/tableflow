@@ -28,7 +28,7 @@ teslim dosyası `tableflow_schema.sql` bu dosyaların birleşimidir.
 | ER diyagramı | `docs/er_diagram.svg`, `docs/er_diagram.png` (`scripts/er_diagram.py` ile üretilir) |
 | Tabloların ekran görüntüleri | `docs/ekran/tablo_*.png` (9 tablo) |
 | Her madde için kod bloğu + ekran görüntüsü | `docs/rapor.html` → `docs/TableFlow_Rapor.pdf` (`scripts/rapor_olustur.py`) |
-| Kapak: grup üyeleri | **Yapılacak:** `scripts/rapor_olustur.py` içindeki `GRUP` sözlüğüne ad/numara yazıp raporu yeniden üret |
+| Kapak: grup üyeleri | `scripts/rapor_olustur.py` içindeki `GRUP` sözlüğünde (3 üye) |
 | .sql şema dosyası | `tableflow_schema.sql` (`python scripts/build_schema.py`) |
 | Kod | `app/`, `sql/`, `scripts/`, `requirements.txt`, `README.md` |
 | Zip | `app/ sql/ scripts/ docs/TableFlow_Rapor.pdf tableflow_schema.sql requirements.txt README.md` (`.venv` ve `.env` hariç) |
