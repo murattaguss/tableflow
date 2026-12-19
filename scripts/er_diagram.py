@@ -132,7 +132,7 @@ def main():
   .lbl {{ fill: #3b4459; font-size: 11.5px; font-style: italic; }}
 </style>
 <rect width="100%" height="100%" fill="#f7f5f1"/>
-<text x="40" y="36" font-size="20" font-weight="800" fill="#1d2433">TableFlow — ER diyagramı</text>
+<text x="40" y="36" font-size="20" font-weight="800" fill="#1d2433">TableFlow — İlişkisel şema diyagramı (crow’s foot)</text>
 <text x="1310" y="36" font-size="11.5" fill="#6b7486" text-anchor="end">PK birincil anahtar · FK yabancı anahtar · U unique · ─┤├ bir · ─&lt; çok · ○ opsiyonel</text>
 {''.join(rels)}
 {''.join(entity_svg(n) for n in ENTITIES)}

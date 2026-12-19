@@ -13,6 +13,18 @@
  .req { background:#fbf1d9; border-left: 4px solid #c58a12; padding: 6pt 9pt; }
  table.mini { border-collapse: collapse; } table.mini td, table.mini th { border:1px solid #d5d9e0; padding: 3pt 9pt; } .n { text-align:right; }
  section { page-break-before: always; }
+ @page yatay { size: A4 landscape; margin: 10mm 12mm; }
+ section.yatay { page: yatay; }
+ section.yatay p { font-size: 10pt; margin: 2pt 0 4pt; }
+ section.yatay figure { margin: 4pt 0; }
+ section.yatay img { max-height: 146mm; display:block; margin: 0 auto; }
+ h3 { font-size: 12.5pt; margin: 14pt 0 5pt; color:#0f3b63; }
+ figure.d img { border: none; border-radius: 0; }
+ table.tas { border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 6pt 0; page-break-inside: avoid; }
+ table.tas th { background:#c9cdd6; text-align:left; } table.tas td, table.tas th { border:1px solid #555; padding: 3pt 6pt; vertical-align: top; }
+ table.tas tr:nth-child(odd) td { background:#eef0f4; }
+ ul.gerek li { margin-bottom: 4pt; }
+ p.sema { font-family: 'Times New Roman', serif; font-size: 11.5pt; line-height: 1.7; }
 </style></head><body>
 <div class="kapak">
   <div class="alt">BLM3041 Veritabanı Sistemleri · Laboratuvar Projesi 2026-27</div>
@@ -39,10 +51,49 @@ geliştirici panelinde (ya da <code>`</code> tuşu) gösterilebilir.</p>
 <figure><img src="ekran/01_giris.png" alt="Giriş ekranı"><figcaption>Giriş ekranı</figcaption></figure>
 </section>
 
-<section><h2>ER diyagramı</h2><figure><img src="er_diagram.png" alt="TableFlow ER diyagramı (9 tablo)"><figcaption>TableFlow ER diyagramı (9 tablo)</figcaption></figure>
-<p>Kardinaliteler: bir kategori çok ürün içerir; bir ürün çok sipariş kaleminde geçer; bir sipariş çok kalemden oluşur;
-bir masada zaman içinde çok sipariş ve rezervasyon olur; bir garson çok sipariş alır; bir müşteri çok rezervasyon yapar ve
-siparişlere opsiyonel olarak bağlanır. <code>islem_log</code> trigger'ların yazdığı bağımsız olay tablosudur.</p></section>
+
+<section><h2>Veritabanı tasarımı</h2>
+<h3>Gereksinimler</h3>
+<ul class="gerek"><li>Restoranın masaları numara, kapasite (2–12 kişi) ve bölge (salon, bahçe, teras) ile tutulur; her masanın anlık durumu <i>boş</i>, <i>dolu</i> ya da <i>rezerve</i> olarak izlenir.</li><li>Menü kategorilere ayrılır. Her ürün tek bir kategoridedir; fiyatı ve hazırlama süresi vardır. İçinde ürün olan kategori silinemez.</li><li>Garson bir masaya adisyon (sipariş) açar. Bir masada aynı anda yalnızca bir açık adisyon olabilir. Adisyon isteğe bağlı olarak kayıtlı bir müşteriye bağlanabilir.</li><li>Adisyona menüden kalemler eklenir. Kalem, eklendiği andaki fiyatı saklar ve mutfakta <i>bekliyor → hazırlanıyor → hazır → servis</i> durumlarından geçer. Aynı ürün farklı notla iki kez eklenebilir.</li><li>Hesap kapatılırken ödeme türü (nakit / kart) ve %0–50 arası indirim girilir; adisyon toplamı kalemlerden hesaplanır.</li><li>Müşteri telefon numarasıyla tanınır (tekil). Rezervasyon belirli bir masa, gün ve saat için yapılır; aynı masaya 2 saat içinde ikinci rezervasyon alınmaz.</li><li>Personel yönetici, garson ya da mutfak rolündedir; her rol farklı ekranlara ve tablolara erişir.</li><li>Önemli işlemler bir işlem günlüğüne yazılır. Günlük ciro ve en çok satan ürünler raporlanır.</li></ul>
+<h3>Varlıklar ve bağıntılar</h3>
+<p><b>Varlıklar:</b> KATEGORI, URUN, MASA, MUSTERI, PERSONEL, SIPARIS, SIPARIS_KALEMI, REZERVASYON, ISLEM_LOG</p>
+<table class='tas'><tr><th>Bağıntı</th><th>Varlıklar</th><th>Kardinalite</th><th>Katılım</th><th>Açıklama</th></tr><tr><td>AIT</td><td>URUN – KATEGORI</td><td>N : 1</td><td>URUN tam</td><td>Her ürün tek bir kategoridedir, kategorisiz ürün olmaz.</td></tr><tr><td>SECILEN</td><td>SIPARIS_KALEMI – URUN</td><td>N : 1</td><td>KALEM tam</td><td>Her kalem menüden bir ürünü gösterir.</td></tr><tr><td>ICERIR</td><td>SIPARIS – SIPARIS_KALEMI</td><td>1 : N</td><td>KALEM tam</td><td>Kalem adisyonsuz var olamaz; adisyon silinince kalemleri de silinir.</td></tr><tr><td>MASADA</td><td>SIPARIS – MASA</td><td>N : 1</td><td>SIPARIS tam</td><td>Her adisyon bir masada açılır; bir masada zaman içinde çok adisyon olur.</td></tr><tr><td>ALIR</td><td>SIPARIS – PERSONEL</td><td>N : 1</td><td>SIPARIS tam</td><td>Adisyonu bir personel (garson) açar.</td></tr><tr><td>ADINA</td><td>SIPARIS – MUSTERI</td><td>N : 1</td><td>kısmi</td><td>Adisyon müşteriye bağlanmak zorunda değildir.</td></tr><tr><td>AYRILIR</td><td>REZERVASYON – MASA</td><td>N : 1</td><td>REZERVASYON tam</td><td>Her rezervasyon tek bir masa içindir.</td></tr><tr><td>YAPAR</td><td>REZERVASYON – MUSTERI</td><td>N : 1</td><td>REZERVASYON tam</td><td>Rezervasyonu kayıtlı bir müşteri yapar.</td></tr></table>
+</section>
+
+<section class="yatay"><h2>ER diyagramı</h2>
+<p>Ders kitabı (Silberschatz) notasyonu: varlık kümesi dikdörtgen, ilişki kümesi baklava; ok “en fazla bir”,
+çift çizgi tam katılım, altı çizili nitelik birincil anahtar, <i>( )</i> türetilmiş nitelik. Çizgilerin üzerindeki
+<i>min..maks</i> değerleri her varlığın ilişkiye kaç kez katıldığını gösterir. ER diyagramında yabancı anahtar
+yazılmaz; ilişkiler tablolara dönüştürülürken eklenir.</p>
+<figure class="d"><img src="diyagram/er_kitap.svg" alt="Şekil 1 – TableFlow ER diyagramı"><figcaption>Şekil 1 – TableFlow ER diyagramı</figcaption></figure>
+</section>
+
+<section><h2>EER: personel uzmanlaşması</h2>
+<p>Personel üç alt sınıfa ayrılır. Uzmanlaşma <b>disjoint</b> (bir personel tek bir roldedir) ve <b>total</b>
+(rolü olmayan personel yoktur); hangi alt sınıfa ait olduğunu <code>rol</code> niteliği belirler. Alt sınıfların
+kendine özgü niteliği olmadığı için ayrı tablo açılmadı; fark, uygulamadaki ekranlar ve veritabanındaki rol
+yetkileriyle (tf_admin, tf_garson, tf_mutfak) sağlanır.</p>
+<figure class="d"><img src="diyagram/eer_personel.svg" alt="Şekil 2 – PERSONEL uzmanlaşması"><figcaption>Şekil 2 – PERSONEL uzmanlaşması</figcaption></figure>
+</section>
+
+<section><h2>ER’den tablolara dönüşüm</h2>
+<table class='tas'><tr><th>ER öğesi</th><th>Kural</th><th>TableFlow karşılığı</th></tr><tr><td>Güçlü varlık</td><td>Aynı niteliklerle bir tablo</td><td>KATEGORI, URUN, MASA, PERSONEL, MUSTERI, SIPARIS, SIPARIS_KALEMI, REZERVASYON, ISLEM_LOG</td></tr><tr><td>N:1 / 1:N ilişki</td><td>“Çok” tarafına FK</td><td>AIT → urun.kategori_id · SECILEN → siparis_kalemi.urun_id · ICERIR → siparis_kalemi.siparis_id · MASADA → siparis.masa_id · ALIR → siparis.personel_id · ADINA → siparis.musteri_id · AYRILIR → rezervasyon.masa_id · YAPAR → rezervasyon.musteri_id</td></tr><tr><td>Tam katılım</td><td>FK <code>NOT NULL</code></td><td>urun.kategori_id, siparis.masa_id, siparis.personel_id, siparis_kalemi.siparis_id, rezervasyon.masa_id …</td></tr><tr><td>Kısmi katılım</td><td>FK NULL olabilir</td><td>siparis.musteri_id (<code>ON DELETE SET NULL</code>)</td></tr><tr><td>Varoluş bağımlılığı</td><td><code>ON DELETE CASCADE</code></td><td>siparis_kalemi → siparis</td></tr><tr><td>Silinmemesi gereken bağ</td><td><code>ON DELETE RESTRICT</code></td><td>urun → kategori, siparis → masa / personel, siparis_kalemi → urun</td></tr><tr><td>Türetilmiş nitelik</td><td>Normalde yazılmaz, sorguda hesaplanır</td><td>toplam_tutar ( ) trigger ile güncel tutulur (trg_kalem_toplam); odenen_tutar ( ) <code>GENERATED ALWAYS AS … STORED</code>. Ekranlarda sık okunduğu için saklandı.</td></tr><tr><td>SIPARIS – URUN (M:N)</td><td>Ayrı tablo</td><td>SIPARIS_KALEMI(adet, birim_fiyat, durum …). Aynı ürün aynı adisyonda iki kez olabildiği için PK (siparis_id, urun_id) yerine kalem_id seçildi.</td></tr><tr><td>MUSTERI – MASA (M:N)</td><td>Ayrı tablo</td><td>REZERVASYON(zaman, kisi_sayisi, durum …); aynı müşteri aynı masayı farklı günlerde ayırabilir.</td></tr><tr><td>Uzmanlaşma (disjoint, total)</td><td>Alt sınıfların kendi niteliği yoksa tek tablo + tip niteliği</td><td>personel.rol <code>CHECK (rol IN ('admin','garson','mutfak'))</code>; alt sınıf farkı veritabanı rolleriyle (GRANT)</td></tr><tr><td>Sayı / alan kısıtları</td><td><code>CHECK</code></td><td>kapasite 2–12, fiyat &gt; 0, adet 1–20, indirim 0–50, telefon <code>^05[0-9]{9}$</code></td></tr></table>
+<h3>İlişkisel şema</h3>
+<p class="sema">KATEGORI(<u>kategori_id</u>, ad, sira)<br>
+URUN(<u>urun_id</u>, kategori_id, ad, fiyat, hazirlama_dk, aktif)<br>
+MASA(<u>masa_id</u>, masa_no, kapasite, bolge, durum)<br>
+PERSONEL(<u>personel_id</u>, ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_giris, aktif)<br>
+MUSTERI(<u>musteri_id</u>, ad_soyad, telefon, kayit_tarihi)<br>
+SIPARIS(<u>siparis_id</u>, masa_id, personel_id, musteri_id, kisi_sayisi, acilis, kapanis, durum, odeme_turu, indirim_yuzde, toplam_tutar, odenen_tutar)<br>
+SIPARIS_KALEMI(<u>kalem_id</u>, siparis_id, urun_id, adet, birim_fiyat, aciklama, durum, eklenme)<br>
+REZERVASYON(<u>rezervasyon_id</u>, masa_id, musteri_id, zaman, kisi_sayisi, durum, aciklama, olusturma)<br>
+ISLEM_LOG(<u>log_id</u>, zaman, tablo, olay, kullanici, mesaj)</p>
+</section>
+
+<section class="yatay"><figure class="d"><img src="diyagram/sema.svg" alt="Şekil 3 – İlişkisel şema; oklar yabancı anahtarlardan başvurdukları birincil anahtara gider"><figcaption>Şekil 3 – İlişkisel şema; oklar yabancı anahtarlardan başvurdukları birincil anahtara gider</figcaption></figure></section>
+<section class="yatay"><figure class="d"><img src="er_diagram.svg" alt="Şekil 4 – İlişkisel şema diyagramı, crow’s foot (karga ayağı) gösterimi: sütun tipleri, PK / FK / UNIQUE"><figcaption>Şekil 4 – İlişkisel şema diyagramı, crow’s foot (karga ayağı) gösterimi: sütun tipleri, PK / FK / UNIQUE</figcaption></figure>
+</section>
+
 
 <section><h2>Tablolar</h2><figure><img src="ekran/tablo_personel.png" alt="personel tablosu (12 kayıt)"><figcaption>personel tablosu (12 kayıt)</figcaption></figure><figure><img src="ekran/tablo_masa.png" alt="masa tablosu (16 kayıt)"><figcaption>masa tablosu (16 kayıt)</figcaption></figure><figure><img src="ekran/tablo_musteri.png" alt="musteri tablosu (1220 kayıt)"><figcaption>musteri tablosu (1220 kayıt)</figcaption></figure><figure><img src="ekran/tablo_kategori.png" alt="kategori tablosu (10 kayıt)"><figcaption>kategori tablosu (10 kayıt)</figcaption></figure><figure><img src="ekran/tablo_urun.png" alt="urun tablosu (40 kayıt)"><figcaption>urun tablosu (40 kayıt)</figcaption></figure><figure><img src="ekran/tablo_siparis.png" alt="siparis tablosu (249 kayıt)"><figcaption>siparis tablosu (249 kayıt)</figcaption></figure><figure><img src="ekran/tablo_siparis_kalemi.png" alt="siparis_kalemi tablosu (1240 kayıt)"><figcaption>siparis_kalemi tablosu (1240 kayıt)</figcaption></figure><figure><img src="ekran/tablo_rezervasyon.png" alt="rezervasyon tablosu (32 kayıt)"><figcaption>rezervasyon tablosu (32 kayıt)</figcaption></figure><figure><img src="ekran/tablo_islem_log.png" alt="islem_log tablosu (16 kayıt)"><figcaption>islem_log tablosu (16 kayıt)</figcaption></figure></section>
 

@@ -85,7 +85,7 @@ Diğer garsonlar (mehmet, zeynep, emre, elif, burak) `garson123`; `deniz` pasif 
 sql/                 00_reset … 07_seed: şemanın parçaları (sırayla çalışır)
 tableflow_schema.sql teslim edilecek tek parça şema dosyası (build_schema.py üretir)
 app/                 FastAPI uygulaması (db.py, web.py, queries.py, routers/, templates/, static/)
-scripts/             setup_db.sh/.bat, build_schema.py, er_diagram.py, rapor_olustur.py
+scripts/             setup_db.sh/.bat, build_schema.py, er_diagram.py, tasarim_diyagramlari.py, rapor_olustur.py
 docs/                ER diyagramı, ekran görüntüleri, rapor.html, TableFlow_Rapor.pdf
 ```
 
@@ -97,7 +97,7 @@ docs/                ER diyagramı, ekran görüntüleri, rapor.html, TableFlow_
    (`docs/ekran/`, `docs/rapor.html`, `docs/TableFlow_Rapor.pdf`).
 4. Betik demo işlemleri yaptığı için (kalem ekleme vb.) sonra veritabanını yeniden sıfırlayın.
 
-ER diyagramı: `.venv/bin/python scripts/er_diagram.py` → `docs/er_diagram.svg`.
+Diyagramlar: `.venv/bin/python scripts/tasarim_diyagramlari.py` → `docs/diyagram/` (ER kitap notasyonu, EER, ilişkisel şema); `.venv/bin/python scripts/er_diagram.py` → `docs/er_diagram.svg` (crow's foot).
 
 ## Teslim zip'i
 

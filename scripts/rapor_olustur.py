@@ -143,6 +143,105 @@ def resim(yol: str, alt: str) -> str:
     return f'<figure><img src="{yol}" alt="{html.escape(alt)}"><figcaption>{html.escape(alt)}</figcaption></figure>'
 
 
+def tablo(basliklar: list[str], satirlar: list[list[str]]) -> str:
+    bas = "".join(f"<th>{b}</th>" for b in basliklar)
+    govde = "".join("<tr>" + "".join(f"<td>{h}</td>" for h in r) + "</tr>" for r in satirlar)
+    return f"<table class='tas'><tr>{bas}</tr>{govde}</table>"
+
+
+def diyagram(yol: str, alt: str) -> str:
+    return f'<figure class="d"><img src="{yol}" alt="{html.escape(alt)}"><figcaption>{html.escape(alt)}</figcaption></figure>'
+
+
+def tasarim_bolumu() -> str:
+    """Hafta 9-10 slaytlarındaki sırayla: gereksinim → varlık/bağıntı → ER → EER → tablolara dönüşüm → şema"""
+    gereksinim = [
+        "Restoranın masaları numara, kapasite (2–12 kişi) ve bölge (salon, bahçe, teras) ile tutulur; her masanın "
+        "anlık durumu <i>boş</i>, <i>dolu</i> ya da <i>rezerve</i> olarak izlenir.",
+        "Menü kategorilere ayrılır. Her ürün tek bir kategoridedir; fiyatı ve hazırlama süresi vardır. "
+        "İçinde ürün olan kategori silinemez.",
+        "Garson bir masaya adisyon (sipariş) açar. Bir masada aynı anda yalnızca bir açık adisyon olabilir. "
+        "Adisyon isteğe bağlı olarak kayıtlı bir müşteriye bağlanabilir.",
+        "Adisyona menüden kalemler eklenir. Kalem, eklendiği andaki fiyatı saklar ve mutfakta "
+        "<i>bekliyor → hazırlanıyor → hazır → servis</i> durumlarından geçer. Aynı ürün farklı notla iki kez eklenebilir.",
+        "Hesap kapatılırken ödeme türü (nakit / kart) ve %0–50 arası indirim girilir; adisyon toplamı kalemlerden hesaplanır.",
+        "Müşteri telefon numarasıyla tanınır (tekil). Rezervasyon belirli bir masa, gün ve saat için yapılır; "
+        "aynı masaya 2 saat içinde ikinci rezervasyon alınmaz.",
+        "Personel yönetici, garson ya da mutfak rolündedir; her rol farklı ekranlara ve tablolara erişir.",
+        "Önemli işlemler bir işlem günlüğüne yazılır. Günlük ciro ve en çok satan ürünler raporlanır.",
+    ]
+    bagintilar = [
+        ["AIT", "URUN – KATEGORI", "N : 1", "URUN tam", "Her ürün tek bir kategoridedir, kategorisiz ürün olmaz."],
+        ["SECILEN", "SIPARIS_KALEMI – URUN", "N : 1", "KALEM tam", "Her kalem menüden bir ürünü gösterir."],
+        ["ICERIR", "SIPARIS – SIPARIS_KALEMI", "1 : N", "KALEM tam", "Kalem adisyonsuz var olamaz; adisyon silinince kalemleri de silinir."],
+        ["MASADA", "SIPARIS – MASA", "N : 1", "SIPARIS tam", "Her adisyon bir masada açılır; bir masada zaman içinde çok adisyon olur."],
+        ["ALIR", "SIPARIS – PERSONEL", "N : 1", "SIPARIS tam", "Adisyonu bir personel (garson) açar."],
+        ["ADINA", "SIPARIS – MUSTERI", "N : 1", "kısmi", "Adisyon müşteriye bağlanmak zorunda değildir."],
+        ["AYRILIR", "REZERVASYON – MASA", "N : 1", "REZERVASYON tam", "Her rezervasyon tek bir masa içindir."],
+        ["YAPAR", "REZERVASYON – MUSTERI", "N : 1", "REZERVASYON tam", "Rezervasyonu kayıtlı bir müşteri yapar."],
+    ]
+    donusum = [
+        ["Güçlü varlık", "Aynı niteliklerle bir tablo", "KATEGORI, URUN, MASA, PERSONEL, MUSTERI, SIPARIS, SIPARIS_KALEMI, REZERVASYON, ISLEM_LOG"],
+        ["N:1 / 1:N ilişki", "“Çok” tarafına FK", "AIT → urun.kategori_id · SECILEN → siparis_kalemi.urun_id · ICERIR → siparis_kalemi.siparis_id · "
+         "MASADA → siparis.masa_id · ALIR → siparis.personel_id · ADINA → siparis.musteri_id · AYRILIR → rezervasyon.masa_id · YAPAR → rezervasyon.musteri_id"],
+        ["Tam katılım", "FK <code>NOT NULL</code>", "urun.kategori_id, siparis.masa_id, siparis.personel_id, siparis_kalemi.siparis_id, rezervasyon.masa_id …"],
+        ["Kısmi katılım", "FK NULL olabilir", "siparis.musteri_id (<code>ON DELETE SET NULL</code>)"],
+        ["Varoluş bağımlılığı", "<code>ON DELETE CASCADE</code>", "siparis_kalemi → siparis"],
+        ["Silinmemesi gereken bağ", "<code>ON DELETE RESTRICT</code>", "urun → kategori, siparis → masa / personel, siparis_kalemi → urun"],
+        ["Türetilmiş nitelik", "Normalde yazılmaz, sorguda hesaplanır", "toplam_tutar ( ) trigger ile güncel tutulur (trg_kalem_toplam); "
+         "odenen_tutar ( ) <code>GENERATED ALWAYS AS … STORED</code>. Ekranlarda sık okunduğu için saklandı."],
+        ["SIPARIS – URUN (M:N)", "Ayrı tablo", "SIPARIS_KALEMI(adet, birim_fiyat, durum …). Aynı ürün aynı adisyonda iki kez olabildiği için "
+         "PK (siparis_id, urun_id) yerine kalem_id seçildi."],
+        ["MUSTERI – MASA (M:N)", "Ayrı tablo", "REZERVASYON(zaman, kisi_sayisi, durum …); aynı müşteri aynı masayı farklı günlerde ayırabilir."],
+        ["Uzmanlaşma (disjoint, total)", "Alt sınıfların kendi niteliği yoksa tek tablo + tip niteliği",
+         "personel.rol <code>CHECK (rol IN ('admin','garson','mutfak'))</code>; alt sınıf farkı veritabanı rolleriyle (GRANT)"],
+        ["Sayı / alan kısıtları", "<code>CHECK</code>", "kapasite 2–12, fiyat &gt; 0, adet 1–20, indirim 0–50, telefon <code>^05[0-9]{9}$</code>"],
+    ]
+    return f"""
+<section><h2>Veritabanı tasarımı</h2>
+<h3>Gereksinimler</h3>
+<ul class="gerek">{''.join(f"<li>{g}</li>" for g in gereksinim)}</ul>
+<h3>Varlıklar ve bağıntılar</h3>
+<p><b>Varlıklar:</b> KATEGORI, URUN, MASA, MUSTERI, PERSONEL, SIPARIS, SIPARIS_KALEMI, REZERVASYON, ISLEM_LOG</p>
+{tablo(["Bağıntı", "Varlıklar", "Kardinalite", "Katılım", "Açıklama"], bagintilar)}
+</section>
+
+<section class="yatay"><h2>ER diyagramı</h2>
+<p>Ders kitabı (Silberschatz) notasyonu: varlık kümesi dikdörtgen, ilişki kümesi baklava; ok “en fazla bir”,
+çift çizgi tam katılım, altı çizili nitelik birincil anahtar, <i>( )</i> türetilmiş nitelik. Çizgilerin üzerindeki
+<i>min..maks</i> değerleri her varlığın ilişkiye kaç kez katıldığını gösterir. ER diyagramında yabancı anahtar
+yazılmaz; ilişkiler tablolara dönüştürülürken eklenir.</p>
+{diyagram("diyagram/er_kitap.svg", "Şekil 1 – TableFlow ER diyagramı")}
+</section>
+
+<section><h2>EER: personel uzmanlaşması</h2>
+<p>Personel üç alt sınıfa ayrılır. Uzmanlaşma <b>disjoint</b> (bir personel tek bir roldedir) ve <b>total</b>
+(rolü olmayan personel yoktur); hangi alt sınıfa ait olduğunu <code>rol</code> niteliği belirler. Alt sınıfların
+kendine özgü niteliği olmadığı için ayrı tablo açılmadı; fark, uygulamadaki ekranlar ve veritabanındaki rol
+yetkileriyle (tf_admin, tf_garson, tf_mutfak) sağlanır.</p>
+{diyagram("diyagram/eer_personel.svg", "Şekil 2 – PERSONEL uzmanlaşması")}
+</section>
+
+<section><h2>ER’den tablolara dönüşüm</h2>
+{tablo(["ER öğesi", "Kural", "TableFlow karşılığı"], donusum)}
+<h3>İlişkisel şema</h3>
+<p class="sema">KATEGORI(<u>kategori_id</u>, ad, sira)<br>
+URUN(<u>urun_id</u>, kategori_id, ad, fiyat, hazirlama_dk, aktif)<br>
+MASA(<u>masa_id</u>, masa_no, kapasite, bolge, durum)<br>
+PERSONEL(<u>personel_id</u>, ad_soyad, kullanici_adi, sifre_hash, rol, telefon, ise_giris, aktif)<br>
+MUSTERI(<u>musteri_id</u>, ad_soyad, telefon, kayit_tarihi)<br>
+SIPARIS(<u>siparis_id</u>, masa_id, personel_id, musteri_id, kisi_sayisi, acilis, kapanis, durum, odeme_turu, indirim_yuzde, toplam_tutar, odenen_tutar)<br>
+SIPARIS_KALEMI(<u>kalem_id</u>, siparis_id, urun_id, adet, birim_fiyat, aciklama, durum, eklenme)<br>
+REZERVASYON(<u>rezervasyon_id</u>, masa_id, musteri_id, zaman, kisi_sayisi, durum, aciklama, olusturma)<br>
+ISLEM_LOG(<u>log_id</u>, zaman, tablo, olay, kullanici, mesaj)</p>
+</section>
+
+<section class="yatay">{diyagram("diyagram/sema.svg", "Şekil 3 – İlişkisel şema; oklar yabancı anahtarlardan başvurdukları birincil anahtara gider")}</section>
+<section class="yatay">{diyagram("er_diagram.svg", "Şekil 4 – İlişkisel şema diyagramı, crow’s foot (karga ayağı) gösterimi: sütun tipleri, PK / FK / UNIQUE")}
+</section>
+"""
+
+
 # ------------------------------------------------------------------ ana akış
 def main() -> None:
     EKRAN.mkdir(parents=True, exist_ok=True)
@@ -296,6 +395,18 @@ def rapor_html(e: dict, tablolar: list) -> None:
  .req {{ background:#fbf1d9; border-left: 4px solid #c58a12; padding: 6pt 9pt; }}
  table.mini {{ border-collapse: collapse; }} table.mini td, table.mini th {{ border:1px solid #d5d9e0; padding: 3pt 9pt; }} .n {{ text-align:right; }}
  section {{ page-break-before: always; }}
+ @page yatay {{ size: A4 landscape; margin: 10mm 12mm; }}
+ section.yatay {{ page: yatay; }}
+ section.yatay p {{ font-size: 10pt; margin: 2pt 0 4pt; }}
+ section.yatay figure {{ margin: 4pt 0; }}
+ section.yatay img {{ max-height: 146mm; display:block; margin: 0 auto; }}
+ h3 {{ font-size: 12.5pt; margin: 14pt 0 5pt; color:#0f3b63; }}
+ figure.d img {{ border: none; border-radius: 0; }}
+ table.tas {{ border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 6pt 0; page-break-inside: avoid; }}
+ table.tas th {{ background:#c9cdd6; text-align:left; }} table.tas td, table.tas th {{ border:1px solid #555; padding: 3pt 6pt; vertical-align: top; }}
+ table.tas tr:nth-child(odd) td {{ background:#eef0f4; }}
+ ul.gerek li {{ margin-bottom: 4pt; }}
+ p.sema {{ font-family: 'Times New Roman', serif; font-size: 11.5pt; line-height: 1.7; }}
 </style></head><body>
 <div class="kapak">
   <div class="alt">{html.escape(GRUP['ders'])}</div>
@@ -322,10 +433,7 @@ geliştirici panelinde (ya da <code>`</code> tuşu) gösterilebilir.</p>
 {resim(e['giris'], 'Giriş ekranı')}
 </section>
 
-<section><h2>ER diyagramı</h2>{resim('er_diagram.png', 'TableFlow ER diyagramı (9 tablo)')}
-<p>Kardinaliteler: bir kategori çok ürün içerir; bir ürün çok sipariş kaleminde geçer; bir sipariş çok kalemden oluşur;
-bir masada zaman içinde çok sipariş ve rezervasyon olur; bir garson çok sipariş alır; bir müşteri çok rezervasyon yapar ve
-siparişlere opsiyonel olarak bağlanır. <code>islem_log</code> trigger'ların yazdığı bağımsız olay tablosudur.</p></section>
+{tasarim_bolumu()}
 
 <section><h2>Tablolar</h2>{tablo_resimleri}</section>
 

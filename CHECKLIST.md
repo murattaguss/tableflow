@@ -25,7 +25,7 @@ teslim dosyası `tableflow_schema.sql` bu dosyaların birleşimidir.
 
 | Madde | Durum |
 |---|---|
-| ER diyagramı | `docs/er_diagram.svg`, `docs/er_diagram.png` (`scripts/er_diagram.py` ile üretilir) |
+| ER diyagramı | Ders notasyonuyla (Hafta 9–10): gereksinimler, varlık/bağıntı tablosu, ER (`docs/diyagram/er_kitap.svg`), EER (`eer_personel.svg`), ER'den tablolara dönüşüm tablosu, ilişkisel şema (`sema.svg`) — `scripts/tasarim_diyagramlari.py`; crow's foot `docs/er_diagram.svg` (`scripts/er_diagram.py`) |
 | Tabloların ekran görüntüleri | `docs/ekran/tablo_*.png` (9 tablo) |
 | Her madde için kod bloğu + ekran görüntüsü | `docs/rapor.html` → `docs/TableFlow_Rapor.pdf` (`scripts/rapor_olustur.py`) |
 | Kapak: grup üyeleri | `scripts/rapor_olustur.py` içindeki `GRUP` sözlüğünde (3 üye) |
