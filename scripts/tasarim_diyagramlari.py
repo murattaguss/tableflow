@@ -33,19 +33,19 @@ def svg(dosya, w, h, govde):
 # ---------------------------------------------------------------- ER (kitap notasyonu)
 # nitelik: "_ad" birincil anahtar (altı çizili), "ad ( )" türetilmiş
 VARLIK = {
-    "KATEGORI": (40, 80, ["_kategori_id", "ad", "sira"]),
-    "URUN": (430, 80, ["_urun_id", "ad", "fiyat", "hazirlama_dk", "aktif"]),
-    "SIPARIS_KALEMI": (820, 80, ["_kalem_id", "adet", "birim_fiyat", "aciklama", "durum", "eklenme"]),
-    "ISLEM_LOG": (40, 360, ["_log_id", "zaman", "tablo", "olay", "kullanici", "mesaj"]),
-    "MASA": (430, 360, ["_masa_id", "masa_no", "kapasite", "bolge", "durum"]),
-    "SIPARIS": (820, 360, ["_siparis_id", "kisi_sayisi", "acilis", "kapanis", "durum", "odeme_turu",
+    "KATEGORI": (20, 70, ["_kategori_id", "ad", "sira"]),
+    "URUN": (380, 70, ["_urun_id", "ad", "fiyat", "hazirlama_dk", "aktif"]),
+    "SIPARIS_KALEMI": (740, 70, ["_kalem_id", "adet", "birim_fiyat", "aciklama", "durum", "eklenme"]),
+    "ISLEM_LOG": (20, 330, ["_log_id", "zaman", "tablo", "olay", "kullanici", "mesaj"]),
+    "MASA": (380, 330, ["_masa_id", "masa_no", "kapasite", "bolge", "durum"]),
+    "SIPARIS": (740, 330, ["_siparis_id", "kisi_sayisi", "acilis", "kapanis", "durum", "odeme_turu",
                            "indirim_yuzde", "toplam_tutar ( )", "odenen_tutar ( )"]),
-    "PERSONEL": (1210, 360, ["_personel_id", "ad_soyad", "kullanici_adi", "sifre_hash", "rol", "telefon",
-                             "ise_giris", "aktif"]),
-    "REZERVASYON": (430, 690, ["_rezervasyon_id", "zaman", "kisi_sayisi", "durum", "aciklama", "olusturma"]),
-    "MUSTERI": (820, 690, ["_musteri_id", "ad_soyad", "telefon", "kayit_tarihi"]),
+    "REZERVASYON": (20, 680, ["_rezervasyon_id", "zaman", "kisi_sayisi", "durum", "aciklama", "olusturma"]),
+    "MUSTERI": (380, 680, ["_musteri_id", "ad_soyad", "telefon", "kayit_tarihi"]),
+    "PERSONEL": (740, 680, ["_personel_id", "ad_soyad", "kullanici_adi", "sifre_hash", "rol", "telefon",
+                            "ise_giris", "aktif"]),
 }
-GEN, BAS, SATIR = 200, 27, 20
+GEN, BAS, SATIR = 180, 27, 20
 
 
 def kutu(ad, x, y, nitelikler, gen=GEN):
@@ -60,7 +60,7 @@ def kutu(ad, x, y, nitelikler, gen=GEN):
     return "".join(s), h
 
 
-def baklava(cx, cy, ad, w=112, h=44):
+def baklava(cx, cy, ad, w=104, h=42):
     return (f'<polygon points="{cx - w / 2},{cy} {cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2}" '
             f'fill="{MAVI}" stroke="#111"/><text x="{cx}" y="{cy + 4}" class="rel" text-anchor="middle">{ad}</text>')
 
@@ -74,6 +74,10 @@ def cizgi(x1, y1, x2, y2, ok=False, tam=False):
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#111" stroke-width="1.2"{m}/>'
 
 
+def yazi(x, y, metin, sinif="kar", hiza="start"):
+    return f'<text x="{x}" y="{y}" class="{sinif}" text-anchor="{hiza}">{metin}</text>'
+
+
 def er_kitap():
     parca, b = [], {}
     for ad, (x, y, nit) in VARLIK.items():
@@ -85,49 +89,57 @@ def er_kitap():
     ust = lambda a: b[a][1]
     alt = lambda a: b[a][1] + b[a][3]
     orta = lambda a: b[a][0] + GEN / 2
-    iliski = []
+    il = []
 
     def yatay(a, rel, c, y, a_tam, c_tam, ok_a, ok_c, kar_a, kar_c):
         """a (solda) — rel — c (sağda)"""
         x1, x2 = sag(a), sol(c)
         cx = (x1 + x2) / 2
-        iliski.append(cizgi(cx - 56, y, x1, y, ok=ok_a, tam=a_tam) + cizgi(cx + 56, y, x2, y, ok=ok_c, tam=c_tam))
-        iliski.append(baklava(cx, y, rel))
-        iliski.append(f'<text x="{x1 + 5}" y="{y - 7}" class="kar">{kar_a}</text>'
-                      f'<text x="{x2 - 5}" y="{y - 7}" class="kar" text-anchor="end">{kar_c}</text>')
+        il.append(cizgi(cx - 52, y, x1, y, ok=ok_a, tam=a_tam) + cizgi(cx + 52, y, x2, y, ok=ok_c, tam=c_tam))
+        il.append(baklava(cx, y, rel) + yazi(x1 + 4, y - 8, kar_a) + yazi(x2 - 4, y - 8, kar_c, hiza="end"))
 
     def dikey(a, rel, c, x, a_tam, c_tam, ok_a, ok_c, kar_a, kar_c):
         """a (üstte) — rel — c (altta)"""
         y1, y2 = alt(a), ust(c)
         cy = (y1 + y2) / 2
-        iliski.append(cizgi(x, cy - 22, x, y1, ok=ok_a, tam=a_tam) + cizgi(x, cy + 22, x, y2, ok=ok_c, tam=c_tam))
-        iliski.append(baklava(x, cy, rel))
-        iliski.append(f'<text x="{x + 7}" y="{y1 + 16}" class="kar">{kar_a}</text>'
-                      f'<text x="{x + 7}" y="{y2 - 6}" class="kar">{kar_c}</text>')
+        il.append(cizgi(x, cy - 21, x, y1, ok=ok_a, tam=a_tam) + cizgi(x, cy + 21, x, y2, ok=ok_c, tam=c_tam))
+        il.append(baklava(x, cy, rel) + yazi(x + 7, y1 + 16, kar_a) + yazi(x + 7, y2 - 6, kar_c))
 
-    # her ürün tek kategoride (ok kategoriye), her ürünün kategorisi olmak zorunda (çift çizgi)
+    # ok "en fazla bir" tarafına, çift çizgi tam katılan tarafta
     yatay("KATEGORI", "AIT", "URUN", ust("URUN") + 40, False, True, True, False, "0..*", "1..1")
     yatay("URUN", "SECILEN", "SIPARIS_KALEMI", ust("URUN") + 40, False, True, True, False, "0..*", "1..1")
     dikey("SIPARIS_KALEMI", "ICERIR", "SIPARIS", orta("SIPARIS"), True, False, False, True, "1..1", "0..*")
     yatay("MASA", "MASADA", "SIPARIS", ust("MASA") + 40, False, True, True, False, "0..*", "1..1")
-    yatay("SIPARIS", "ALIR", "PERSONEL", ust("MASA") + 40, True, False, False, True, "1..1", "0..*")
-    dikey("SIPARIS", "ADINA", "MUSTERI", orta("SIPARIS"), False, False, False, True, "0..1", "0..*")
-    dikey("MASA", "AYRILIR", "REZERVASYON", orta("MASA"), False, True, True, False, "0..*", "1..1")
-    yatay("REZERVASYON", "YAPAR", "MUSTERI", ust("REZERVASYON") + 40, True, False, False, True, "1..1", "0..*")
+    dikey("SIPARIS", "ALIR", "PERSONEL", orta("SIPARIS"), True, False, False, True, "1..1", "0..*")
+    yatay("REZERVASYON", "YAPAR", "MUSTERI", ust("MUSTERI") + 100, True, False, False, True, "1..1", "0..*")
 
-    lx, ly = 1210, 690
-    lejant = [f'<rect x="{lx}" y="{ly}" width="225" height="160" fill="#fafafa" stroke="#bbb"/>',
-              f'<text x="{lx + 10}" y="{ly + 20}" class="not" font-weight="bold">Gösterim</text>',
-              cizgi(lx + 10, ly + 40, lx + 60, ly + 40, ok=True), f'<text x="{lx + 70}" y="{ly + 44}" class="not">en fazla bir</text>',
-              cizgi(lx + 10, ly + 62, lx + 60, ly + 62), f'<text x="{lx + 70}" y="{ly + 66}" class="not">birçok</text>',
-              cizgi(lx + 10, ly + 84, lx + 60, ly + 84, tam=True), f'<text x="{lx + 70}" y="{ly + 88}" class="not">tam katılım</text>',
-              f'<text x="{lx + 10}" y="{ly + 112}" class="not"><tspan text-decoration="underline">id</tspan>  birincil anahtar</text>',
-              f'<text x="{lx + 10}" y="{ly + 134}" class="not">a ( )  türetilmiş nitelik</text>'
-              f'<text x="{lx + 10}" y="{ly + 154}" class="not">0..*  min..maks katılım</text>']
-    notlar = (f'<text x="40" y="{alt("ISLEM_LOG") + 22}" class="not">Trigger\'ların yazdığı bağımsız varlık;</text>'
-              f'<text x="40" y="{alt("ISLEM_LOG") + 40}" class="not">başka varlıkla ilişkisi yoktur.</text>')
-    baslik = '<text x="40" y="44" class="baslik">TableFlow – ER Diyagramı</text>'
-    svg("er_kitap.svg", 1450, 880, baslik + "".join(iliski) + "".join(parca) + "".join(lejant) + notlar)
+    # ADINA: SIPARIS'in solundan çıkıp MUSTERI'nin üstüne iner (kısmi, ok müşteriye)
+    y, x = alt("MASA") + 45, orta("MUSTERI")
+    cx = (sol("SIPARIS") + x) / 2 + 20
+    il.append(cizgi(sol("SIPARIS"), y, cx + 52, y) + cizgi(cx - 52, y, x, y) + cizgi(x, y, x, ust("MUSTERI"), ok=True))
+    il.append(baklava(cx, y, "ADINA") + yazi(sol("SIPARIS") - 4, y - 8, "0..1", hiza="end")
+              + yazi(x + 7, ust("MUSTERI") - 6, "0..*"))
+
+    # AYRILIR: MASA'nın solundan sütun arasına, oradan REZERVASYON'un sağına (rezervasyon tam katılır)
+    ym, xk, yr = ust("MASA") + 100, (sag("REZERVASYON") + sol("MASA")) / 2, ust("REZERVASYON") + 30
+    cy = (ym + yr) / 2
+    il.append(cizgi(xk, ym, sol("MASA"), ym, ok=True) + cizgi(xk, ym, xk, cy - 21))
+    il.append(cizgi(xk, cy + 21, xk, yr, tam=True) + cizgi(xk - 2.5, yr, sag("REZERVASYON"), yr, tam=True))
+    il.append(baklava(xk, cy, "AYRILIR") + yazi(sol("MASA") - 4, ym - 8, "0..*", hiza="end")
+              + yazi(sag("REZERVASYON") + 4, yr - 8, "1..1"))
+
+    notlar = (yazi(20, alt("ISLEM_LOG") + 22, "Trigger'ların yazdığı", "not")
+              + yazi(20, alt("ISLEM_LOG") + 40, "bağımsız varlık; ilişkisi yok.", "not"))
+    ly = max(alt("PERSONEL"), alt("REZERVASYON")) + 30
+    lejant = [f'<rect x="20" y="{ly}" width="900" height="64" fill="#fafafa" stroke="#bbb"/>',
+              cizgi(35, ly + 22, 85, ly + 22, ok=True), yazi(95, ly + 27, "en fazla bir", "not"),
+              cizgi(245, ly + 22, 295, ly + 22), yazi(305, ly + 27, "birçok", "not"),
+              cizgi(420, ly + 22, 470, ly + 22, tam=True), yazi(480, ly + 27, "tam katılım", "not"),
+              yazi(640, ly + 27, '<tspan text-decoration="underline">id</tspan>  birincil anahtar', "not"),
+              yazi(35, ly + 52, "a ( )  türetilmiş nitelik", "not"),
+              yazi(245, ly + 52, "0..*  min..maks katılım (o varlık ilişkiye en az / en çok kaç kez katılır)", "not")]
+    baslik = '<text x="20" y="40" class="baslik">TableFlow – ER Diyagramı</text>'
+    svg("er_kitap.svg", 940, ly + 74, baslik + "".join(il) + "".join(parca) + "".join(lejant) + notlar)
 
 
 # ---------------------------------------------------------------- EER: personel uzmanlaşması
@@ -190,7 +202,7 @@ FK = [("REZERVASYON", "musteri_id", "MUSTERI"), ("REZERVASYON", "masa_id", "MASA
 
 
 def sema():
-    X0, Y0, ARA, H = 140, 70, 84, 30
+    X0, Y0, ARA, H = 118, 70, 74, 28
     s = ['<text x="30" y="40" class="baslik">TableFlow – İlişkisel Şema (yabancı anahtarlar)</text>']
     hucre, satir_y = {}, {}
     for i, (ad, sut) in enumerate(SEMA):
@@ -201,17 +213,17 @@ def sema():
         x = X0
         for c in sut:
             ad_c = c.lstrip("_")
-            w = 18 + len(ad_c) * 8.4
+            w = 12 + len(ad_c) * 6.9
             s.append(f'<rect x="{x}" y="{y}" width="{w}" height="{H}" fill="#eef0e6" stroke="#555"/>')
             alti = ' text-decoration="underline"' if c.startswith("_") else ""
-            s.append(f'<text x="{x + w / 2}" y="{y + 20}" font-size="15" '
+            s.append(f'<text x="{x + w / 2}" y="{y + 19}" font-size="13.5" '
                      f'text-anchor="middle"{alti}>{ad_c}</text>')
             hucre[(ad, ad_c)] = (x, w)
             x += w
     kanal = {}
     giris = {}
     for k, (kay, sut, hed) in enumerate(FK):
-        serit = 18 + k * 14
+        serit = 14 + k * 12
         x, w = hucre[(kay, sut)]
         sx = x + w / 2
         j = kanal.get(kay, 0)

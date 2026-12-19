@@ -26,7 +26,11 @@ sys.path.insert(0, str(ROOT))
 from app import db  # noqa: E402
 
 GRUP = {
-    "ders": "BLM3041 Veritabanı Sistemleri · Laboratuvar Projesi 2026-27",
+    "universite": "Yıldız Teknik Üniversitesi",
+    "bolum": "Bilgisayar Mühendisliği Bölümü",
+    "ders_kodu": "BLM3041",
+    "ders": "Veritabanı Yönetimi",
+    "donem": "2026–2027 Güz Dönemi",
     "uyeler": ["21011916 — Murat AĞUŞ", "Ç21061058 — Eren CAVULDAK", "Ç22061061 — Yiğit Toros"],
 }
 
@@ -206,7 +210,7 @@ def tasarim_bolumu() -> str:
 {tablo(["Bağıntı", "Varlıklar", "Kardinalite", "Katılım", "Açıklama"], bagintilar)}
 </section>
 
-<section class="yatay"><h2>ER diyagramı</h2>
+<section><h2>ER diyagramı</h2>
 <p>Ders kitabı (Silberschatz) notasyonu: varlık kümesi dikdörtgen, ilişki kümesi baklava; ok “en fazla bir”,
 çift çizgi tam katılım, altı çizili nitelik birincil anahtar, <i>( )</i> türetilmiş nitelik. Çizgilerin üzerindeki
 <i>min..maks</i> değerleri her varlığın ilişkiye kaç kez katıldığını gösterir. ER diyagramında yabancı anahtar
@@ -236,8 +240,8 @@ REZERVASYON(<u>rezervasyon_id</u>, masa_id, musteri_id, zaman, kisi_sayisi, duru
 ISLEM_LOG(<u>log_id</u>, zaman, tablo, olay, kullanici, mesaj)</p>
 </section>
 
-<section class="yatay">{diyagram("diyagram/sema.svg", "Şekil 3 – İlişkisel şema; oklar yabancı anahtarlardan başvurdukları birincil anahtara gider")}</section>
-<section class="yatay">{diyagram("er_diagram.svg", "Şekil 4 – İlişkisel şema diyagramı, crow’s foot (karga ayağı) gösterimi: sütun tipleri, PK / FK / UNIQUE")}
+<section>{diyagram("diyagram/sema.svg", "Şekil 3 – İlişkisel şema; oklar yabancı anahtarlardan başvurdukları birincil anahtara gider")}</section>
+<section>{diyagram("er_diagram.svg", "Şekil 4 – İlişkisel şema diyagramı, crow’s foot (karga ayağı) gösterimi: sütun tipleri, PK / FK / UNIQUE")}
 </section>
 """
 
@@ -378,7 +382,8 @@ def rapor_html(e: dict, tablolar: list) -> None:
           + resim(e["yonetim"], "Yönetim › Rol yetkileri: tablo/kolon bazlı GRANT'lar ve sequence durumu"))
 
     tablo_resimleri = "".join(resim(yol, f"{ad} tablosu ({n} kayıt)") for ad, n, yol in tablolar)
-    uyeler = "".join(f"<li>{html.escape(u)}</li>" for u in GRUP["uyeler"])
+    uyeler = "".join("<tr><td>{}</td><td>{}</td></tr>".format(*map(html.escape, u.split(" — ")))
+                     for u in GRUP["uyeler"])
 
     sayfa = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>TableFlow Proje Raporu</title>
 <style>
@@ -386,8 +391,17 @@ def rapor_html(e: dict, tablolar: list) -> None:
  body {{ font-family: Helvetica, Arial, sans-serif; color:#1d2433; font-size: 11pt; line-height: 1.45; }}
  h1 {{ font-size: 26pt; margin: 0 0 6pt; }} h2 {{ font-size: 15pt; margin: 18pt 0 6pt; border-bottom: 2px solid #1d2433; padding-bottom: 3pt; }}
  .no {{ display:inline-block; background:#d9562b; color:#fff; border-radius: 6px; padding: 0 7px; margin-right: 8px; font-size: 12pt; }}
- .kapak {{ height: 245mm; display:flex; flex-direction:column; justify-content:center; page-break-after: always; }}
- .kapak .alt {{ color:#6b7486; font-size: 13pt; }}
+ .kapak {{ height: 262mm; display:flex; flex-direction:column; align-items:center; text-align:center; page-break-after: always; }}
+ .kapak .logo {{ width: 40mm; border: none; border-radius: 0; margin-top: 8mm; }}
+ .kapak .bolum {{ font-size: 15pt; margin-top: 6mm; color:#1b2a59; }}
+ .kapak .ders {{ font-size: 17pt; margin-top: 22mm; }}
+ .kapak .tur {{ font-size: 12pt; color:#6b7486; margin-top: 2mm; letter-spacing: .04em; }}
+ .kapak h1 {{ font-size: 34pt; margin: 18mm 0 2mm; color:#1b2a59; }}
+ .kapak .konu {{ font-size: 15pt; }}
+ .kapak .uyeler {{ margin-top: auto; }} .kapak .alt {{ color:#6b7486; font-size: 11pt; margin-bottom: 3mm; }}
+ .kapak .uyeler table {{ border-collapse: collapse; font-size: 12.5pt; margin: 0 auto; }}
+ .kapak .uyeler td {{ padding: 2pt 10pt; text-align: left; }}
+ .kapak .tarih {{ color:#6b7486; font-size: 11pt; margin: 10mm 0 4mm; }}
  pre {{ background:#141a26; color:#e3e7f1; padding: 8pt 10pt; border-radius: 6px; font-size: 8.2pt; line-height:1.35; white-space: pre-wrap; page-break-inside: avoid; }}
  code {{ font-family: Menlo, Consolas, monospace; }} p code, li code, td code {{ background:#eef0f4; padding: 0 3px; border-radius:3px; font-size: 9.5pt; }}
  figure {{ margin: 10pt 0; page-break-inside: avoid; }} img {{ max-width: 100%; border: 1px solid #d5d9e0; border-radius: 6px; }}
@@ -395,11 +409,6 @@ def rapor_html(e: dict, tablolar: list) -> None:
  .req {{ background:#fbf1d9; border-left: 4px solid #c58a12; padding: 6pt 9pt; }}
  table.mini {{ border-collapse: collapse; }} table.mini td, table.mini th {{ border:1px solid #d5d9e0; padding: 3pt 9pt; }} .n {{ text-align:right; }}
  section {{ page-break-before: always; }}
- @page yatay {{ size: A4 landscape; margin: 10mm 12mm; }}
- section.yatay {{ page: yatay; }}
- section.yatay p {{ font-size: 10pt; margin: 2pt 0 4pt; }}
- section.yatay figure {{ margin: 4pt 0; }}
- section.yatay img {{ max-height: 146mm; display:block; margin: 0 auto; }}
  h3 {{ font-size: 12.5pt; margin: 14pt 0 5pt; color:#0f3b63; }}
  figure.d img {{ border: none; border-radius: 0; }}
  table.tas {{ border-collapse: collapse; width: 100%; font-size: 9.6pt; margin: 6pt 0; page-break-inside: avoid; }}
@@ -409,11 +418,14 @@ def rapor_html(e: dict, tablolar: list) -> None:
  p.sema {{ font-family: 'Times New Roman', serif; font-size: 11.5pt; line-height: 1.7; }}
 </style></head><body>
 <div class="kapak">
-  <div class="alt">{html.escape(GRUP['ders'])}</div>
+  <img class="logo" src="ytu_logo.jpg" alt="Yıldız Teknik Üniversitesi">
+  <div class="bolum">{html.escape(GRUP['bolum'])}</div>
+  <div class="ders"><b>{html.escape(GRUP['ders_kodu'])}</b>&emsp;{html.escape(GRUP['ders'])}</div>
+  <div class="tur">Dönem Projesi Raporu</div>
   <h1>TableFlow</h1>
-  <div style="font-size:16pt">Restoran Masa ve Sipariş Yönetim Sistemi</div>
-  <p class="alt" style="margin-top:20pt">Grup üyeleri</p><ul>{uyeler}</ul>
-  <p class="alt">PostgreSQL 17 · Python (FastAPI, SQLAlchemy, psycopg 3) · Jinja2 + özel CSS<br>Rapor tarihi: {date.today():%d.%m.%Y}</p>
+  <div class="konu">Restoran Masa ve Sipariş Yönetim Sistemi</div>
+  <div class="uyeler"><div class="alt">Grup üyeleri</div><table>{uyeler}</table></div>
+  <div class="tarih">{html.escape(GRUP['donem'])} · {date.today():%d.%m.%Y}</div>
 </div>
 
 <section style="page-break-before:auto"><h2>Proje özeti</h2>
@@ -430,6 +442,7 @@ geliştirici panelinde (ya da <code>`</code> tuşu) gösterilebilir.</p>
 <li><b>Rezervasyonlar</b>: müşteri arama (index), uygun masa bulma (fonksiyon), rezervasyon (trigger)</li>
 <li><b>Menü</b> (yönetici yazar, garson okur), <b>Raporlar</b> ve <b>Yönetim</b> (yalnız yönetici: personel, masalar, rol yetkileri, işlem günlüğü)</li>
 </ul>
+<p>Kullanılan teknolojiler: PostgreSQL 17 · Python (FastAPI, SQLAlchemy Core, psycopg 3) · Jinja2 şablonları ve özel CSS.</p>
 {resim(e['giris'], 'Giriş ekranı')}
 </section>
 

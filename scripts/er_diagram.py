@@ -8,29 +8,29 @@ W, HEAD, ROW = 250, 34, 19
 
 # (ad, x, y, [(sütun, tip, anahtar)])  anahtar: PK | FK | PK,FK | U | ""
 ENTITIES = {
-    "kategori": (40, 60, [("kategori_id", "serial", "PK"), ("ad", "varchar(40)", "U"), ("sira", "smallint", "")]),
-    "urun": (380, 60, [("urun_id", "int ← urun_seq", "PK"), ("kategori_id", "int", "FK"), ("ad", "varchar(60)", "U"),
+    "kategori": (30, 70, [("kategori_id", "serial", "PK"), ("ad", "varchar(40)", "U"), ("sira", "smallint", "")]),
+    "urun": (360, 70, [("urun_id", "int ← urun_seq", "PK"), ("kategori_id", "int", "FK"), ("ad", "varchar(60)", "U"),
                        ("fiyat", "numeric  CHECK > 0", ""), ("hazirlama_dk", "smallint", ""), ("aktif", "boolean", "")]),
-    "siparis_kalemi": (720, 60, [("kalem_id", "serial", "PK"), ("siparis_id", "int", "FK"), ("urun_id", "int", "FK"),
+    "siparis_kalemi": (690, 70, [("kalem_id", "serial", "PK"), ("siparis_id", "int", "FK"), ("urun_id", "int", "FK"),
                                  ("adet", "smallint  CHECK 1–20", ""), ("birim_fiyat", "numeric", ""),
                                  ("aciklama", "varchar(100)", ""), ("durum", "varchar(15)", ""), ("eklenme", "timestamp", "")]),
-    "islem_log": (1060, 60, [("log_id", "serial", "PK"), ("zaman", "timestamp", ""), ("tablo", "varchar(30)", ""),
+    "islem_log": (30, 330, [("log_id", "serial", "PK"), ("zaman", "timestamp", ""), ("tablo", "varchar(30)", ""),
                              ("olay", "varchar(10)", ""), ("kullanici", "varchar(30)", ""), ("mesaj", "text", "")]),
-    "rezervasyon": (40, 400, [("rezervasyon_id", "serial", "PK"), ("masa_id", "int", "FK"), ("musteri_id", "int", "FK"),
+    "rezervasyon": (30, 680, [("rezervasyon_id", "serial", "PK"), ("masa_id", "int", "FK"), ("musteri_id", "int", "FK"),
                               ("zaman", "timestamp", ""), ("kisi_sayisi", "smallint  CHECK 1–12", ""),
                               ("durum", "varchar(10)", ""), ("aciklama", "varchar(120)", ""), ("olusturma", "timestamp", "")]),
-    "masa": (380, 400, [("masa_id", "serial", "PK"), ("masa_no", "smallint", "U"), ("kapasite", "smallint  CHECK 2–12", ""),
+    "masa": (360, 330, [("masa_id", "serial", "PK"), ("masa_no", "smallint", "U"), ("kapasite", "smallint  CHECK 2–12", ""),
                         ("bolge", "varchar(10)", ""), ("durum", "varchar(10)", "")]),
-    "siparis": (720, 400, [("siparis_id", "int ← siparis_seq", "PK"), ("masa_id", "int", "FK"), ("personel_id", "int", "FK"),
+    "siparis": (690, 330, [("siparis_id", "int ← siparis_seq", "PK"), ("masa_id", "int", "FK"), ("personel_id", "int", "FK"),
                            ("musteri_id", "int (null)", "FK"), ("kisi_sayisi", "smallint", ""), ("acilis", "timestamp", ""),
                            ("kapanis", "timestamp", ""), ("durum", "varchar(10)", ""), ("odeme_turu", "varchar(10)", ""),
                            ("indirim_yuzde", "numeric  CHECK 0–50", ""), ("toplam_tutar", "numeric", ""),
                            ("odenen_tutar", "numeric (generated)", "")]),
-    "personel": (1060, 400, [("personel_id", "serial", "PK"), ("ad_soyad", "varchar(60)", ""),
+    "personel": (690, 680, [("personel_id", "serial", "PK"), ("ad_soyad", "varchar(60)", ""),
                              ("kullanici_adi", "varchar(30)", "U"), ("sifre_hash", "text (bcrypt)", ""),
                              ("rol", "admin|garson|mutfak", ""), ("telefon", "varchar(11)", ""),
                              ("ise_giris", "date", ""), ("aktif", "boolean", "")]),
-    "musteri": (380, 720, [("musteri_id", "serial", "PK"), ("ad_soyad", "varchar(60)", ""),
+    "musteri": (360, 680, [("musteri_id", "serial", "PK"), ("ad_soyad", "varchar(60)", ""),
                            ("telefon", "varchar(11)", "U"), ("kayit_tarihi", "date", "")]),
 }
 
@@ -100,43 +100,45 @@ def main():
     alt = lambda n: b[n][1] + b[n][3]
     y_satir = lambda n: b[n][1] + 17          # başlık hizası
 
+    cx = b["siparis"][0] + 125
     rels = [
         iliski([(sag("kategori"), y_satir("kategori")), (sol("urun"), y_satir("urun"))], (1, 0), (-1, 0),
-               "içerir", ((sag("kategori") + sol("urun")) / 2, y_satir("kategori") - 8)),
+               "içerir", ((sag("kategori") + sol("urun")) / 2, y_satir("kategori") - 15)),
         iliski([(sag("urun"), y_satir("urun")), (sol("siparis_kalemi"), y_satir("siparis_kalemi"))], (1, 0), (-1, 0),
-               "sipariş edilir", ((sag("urun") + sol("siparis_kalemi")) / 2, y_satir("urun") - 8)),
-        iliski([(b["siparis"][0] + 125, ust("siparis")), (b["siparis"][0] + 125, alt("siparis_kalemi"))], (0, -1), (0, 1),
-               "kalemleri", (b["siparis"][0] + 160, (ust("siparis") + alt("siparis_kalemi")) / 2)),
+               "seçilir", ((sag("urun") + sol("siparis_kalemi")) / 2, y_satir("urun") - 15)),
+        iliski([(cx, ust("siparis")), (cx, alt("siparis_kalemi"))], (0, -1), (0, 1),
+               "kalemleri", (cx + 40, (ust("siparis") + alt("siparis_kalemi")) / 2 + 4)),
         iliski([(sag("masa"), y_satir("masa")), (sol("siparis"), y_satir("siparis"))], (1, 0), (-1, 0),
-               "açılır", ((sag("masa") + sol("siparis")) / 2, y_satir("masa") - 8)),
-        iliski([(sol("personel"), y_satir("personel")), (sag("siparis"), y_satir("siparis"))], (-1, 0), (1, 0),
-               "alır (garson)", ((sol("personel") + sag("siparis")) / 2, y_satir("personel") - 8)),
-        iliski([(sol("masa"), y_satir("masa")), (sag("rezervasyon"), y_satir("rezervasyon"))], (-1, 0), (1, 0),
-               "ayrılır", ((sol("masa") + sag("rezervasyon")) / 2, y_satir("masa") - 8)),
-        iliski([(sol("musteri"), ust("musteri") + 40), (b["rezervasyon"][0] + 125, ust("musteri") + 40),
-                (b["rezervasyon"][0] + 125, alt("rezervasyon"))], (-1, 0), (0, 1),
-               "yaptırır", (b["rezervasyon"][0] + 165, ust("musteri") + 30)),
-        iliski([(sag("musteri"), ust("musteri") + 40), (b["siparis"][0] + 125, ust("musteri") + 40),
-                (b["siparis"][0] + 125, alt("siparis"))], (1, 0), (0, 1),
-               "adına (ops.)", (b["siparis"][0] + 70, ust("musteri") + 30), opsiyonel=True),
+               "açılır", ((sag("masa") + sol("siparis")) / 2, y_satir("masa") - 15)),
+        iliski([(cx, ust("personel")), (cx, alt("siparis"))], (0, -1), (0, 1),
+               "alır (garson)", (cx + 55, (ust("personel") + alt("siparis")) / 2 + 4)),
+        iliski([(sol("masa"), ust("masa") + 100), (320, ust("masa") + 100), (320, ust("rezervasyon") + 30),
+                (sag("rezervasyon"), ust("rezervasyon") + 30)], (-1, 0), (1, 0),
+               "ayrılır", (352, (ust("masa") + ust("rezervasyon")) / 2 + 60)),
+        iliski([(sol("musteri"), ust("musteri") + 80), (sag("rezervasyon"), ust("musteri") + 80)], (-1, 0), (1, 0),
+               "yaptırır", (320, ust("musteri") + 62)),
+        iliski([(b["musteri"][0] + 125, ust("musteri")), (b["musteri"][0] + 125, 540), (sol("siparis"), 540)],
+               (0, -1), (-1, 0), "adına (ops.)", (590, 532), opsiyonel=True),
     ]
 
-    genislik, yukseklik = 1350, alt("musteri") + 60
+    genislik = 970
+    lejant_y = max(alt("rezervasyon"), alt("personel")) + 32
+    yukseklik = lejant_y + 24
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {genislik} {yukseklik}" width="{genislik}" height="{yukseklik}" font-family="Helvetica, Arial, sans-serif">
 <style>
   .t {{ fill: #fff; font-size: 15px; font-weight: 700; }}
-  .c {{ fill: #1d2433; font-size: 12.5px; }}
-  .ty {{ fill: #6b7486; font-size: 11px; }}
-  .k {{ font-size: 10px; font-weight: 700; }}
+  .c {{ fill: #1d2433; font-size: 13px; }}
+  .ty {{ fill: #6b7486; font-size: 11.5px; }}
+  .k {{ font-size: 10.5px; font-weight: 700; }}
   .r {{ stroke: #3b4459; stroke-width: 1.6; }}
-  .lbl {{ fill: #3b4459; font-size: 11.5px; font-style: italic; }}
+  .lbl {{ fill: #3b4459; font-size: 12px; font-style: italic; }}
 </style>
 <rect width="100%" height="100%" fill="#f7f5f1"/>
-<text x="40" y="36" font-size="20" font-weight="800" fill="#1d2433">TableFlow — İlişkisel şema diyagramı (crow’s foot)</text>
-<text x="1310" y="36" font-size="11.5" fill="#6b7486" text-anchor="end">PK birincil anahtar · FK yabancı anahtar · U unique · ─┤├ bir · ─&lt; çok · ○ opsiyonel</text>
+<text x="30" y="40" font-size="20" font-weight="800" fill="#1d2433">TableFlow — İlişkisel şema diyagramı (crow’s foot)</text>
 {''.join(rels)}
 {''.join(entity_svg(n) for n in ENTITIES)}
-<text x="1060" y="{alt("islem_log") + 22}" class="ty">trigger'ların yazdığı olay kaydı (ilişkisiz)</text>
+<text x="30" y="{alt("islem_log") + 22}" class="ty">trigger'ların yazdığı olay kaydı (ilişkisiz)</text>
+<text x="30" y="{lejant_y}" font-size="12" fill="#6b7486">PK birincil anahtar · FK yabancı anahtar · U unique · ─┤├ tam olarak bir · ─○┤ sıfır veya bir · ─&lt; çok</text>
 </svg>
 '''
     OUT.parent.mkdir(exist_ok=True)

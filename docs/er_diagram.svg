@@ -1,185 +1,185 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 898" width="1350" height="898" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 970 930" width="970" height="930" font-family="Helvetica, Arial, sans-serif">
 <style>
   .t { fill: #fff; font-size: 15px; font-weight: 700; }
-  .c { fill: #1d2433; font-size: 12.5px; }
-  .ty { fill: #6b7486; font-size: 11px; }
-  .k { font-size: 10px; font-weight: 700; }
+  .c { fill: #1d2433; font-size: 13px; }
+  .ty { fill: #6b7486; font-size: 11.5px; }
+  .k { font-size: 10.5px; font-weight: 700; }
   .r { stroke: #3b4459; stroke-width: 1.6; }
-  .lbl { fill: #3b4459; font-size: 11.5px; font-style: italic; }
+  .lbl { fill: #3b4459; font-size: 12px; font-style: italic; }
 </style>
 <rect width="100%" height="100%" fill="#f7f5f1"/>
-<text x="40" y="36" font-size="20" font-weight="800" fill="#1d2433">TableFlow — İlişkisel şema diyagramı (crow’s foot)</text>
-<text x="1310" y="36" font-size="11.5" fill="#6b7486" text-anchor="end">PK birincil anahtar · FK yabancı anahtar · U unique · ─┤├ bir · ─&lt; çok · ○ opsiyonel</text>
-<polyline points="290,77 380,77" fill="none" class="r"/><line x1="300" y1="84" x2="300" y2="70" class="r"/><line x1="306" y1="84" x2="306" y2="70" class="r"/><line x1="364" y1="77" x2="380" y2="68" class="r"/><line x1="364" y1="77" x2="380" y2="77" class="r"/><line x1="364" y1="77" x2="380" y2="86" class="r"/><line x1="358" y1="70" x2="358" y2="84" class="r"/><text x="335.0" y="69" class="lbl" text-anchor="middle">içerir</text><polyline points="630,77 720,77" fill="none" class="r"/><line x1="640" y1="84" x2="640" y2="70" class="r"/><line x1="646" y1="84" x2="646" y2="70" class="r"/><line x1="704" y1="77" x2="720" y2="68" class="r"/><line x1="704" y1="77" x2="720" y2="77" class="r"/><line x1="704" y1="77" x2="720" y2="86" class="r"/><line x1="698" y1="70" x2="698" y2="84" class="r"/><text x="675.0" y="69" class="lbl" text-anchor="middle">sipariş edilir</text><polyline points="845,400 845,254" fill="none" class="r"/><line x1="852" y1="390" x2="838" y2="390" class="r"/><line x1="852" y1="384" x2="838" y2="384" class="r"/><line x1="845" y1="270" x2="836" y2="254" class="r"/><line x1="845" y1="270" x2="845" y2="254" class="r"/><line x1="845" y1="270" x2="854" y2="254" class="r"/><line x1="838" y1="276" x2="852" y2="276" class="r"/><text x="880" y="327.0" class="lbl" text-anchor="middle">kalemleri</text><polyline points="630,417 720,417" fill="none" class="r"/><line x1="640" y1="424" x2="640" y2="410" class="r"/><line x1="646" y1="424" x2="646" y2="410" class="r"/><line x1="704" y1="417" x2="720" y2="408" class="r"/><line x1="704" y1="417" x2="720" y2="417" class="r"/><line x1="704" y1="417" x2="720" y2="426" class="r"/><line x1="698" y1="410" x2="698" y2="424" class="r"/><text x="675.0" y="409" class="lbl" text-anchor="middle">açılır</text><polyline points="1060,417 970,417" fill="none" class="r"/><line x1="1050" y1="410" x2="1050" y2="424" class="r"/><line x1="1044" y1="410" x2="1044" y2="424" class="r"/><line x1="986" y1="417" x2="970" y2="426" class="r"/><line x1="986" y1="417" x2="970" y2="417" class="r"/><line x1="986" y1="417" x2="970" y2="408" class="r"/><line x1="992" y1="424" x2="992" y2="410" class="r"/><text x="1015.0" y="409" class="lbl" text-anchor="middle">alır (garson)</text><polyline points="380,417 290,417" fill="none" class="r"/><line x1="370" y1="410" x2="370" y2="424" class="r"/><line x1="364" y1="410" x2="364" y2="424" class="r"/><line x1="306" y1="417" x2="290" y2="426" class="r"/><line x1="306" y1="417" x2="290" y2="417" class="r"/><line x1="306" y1="417" x2="290" y2="408" class="r"/><line x1="312" y1="424" x2="312" y2="410" class="r"/><text x="335.0" y="409" class="lbl" text-anchor="middle">ayrılır</text><polyline points="380,760 165,760 165,594" fill="none" class="r"/><line x1="370" y1="753" x2="370" y2="767" class="r"/><line x1="364" y1="753" x2="364" y2="767" class="r"/><line x1="165" y1="610" x2="156" y2="594" class="r"/><line x1="165" y1="610" x2="165" y2="594" class="r"/><line x1="165" y1="610" x2="174" y2="594" class="r"/><line x1="158" y1="616" x2="172" y2="616" class="r"/><text x="205" y="750" class="lbl" text-anchor="middle">yaptırır</text><polyline points="630,760 845,760 845,670" fill="none" class="r"/><line x1="640" y1="767" x2="640" y2="753" class="r"/><circle cx="650" cy="760" r="5" fill="#fff" class="r"/><line x1="845" y1="686" x2="836" y2="670" class="r"/><line x1="845" y1="686" x2="845" y2="670" class="r"/><line x1="845" y1="686" x2="854" y2="670" class="r"/><line x1="838" y1="692" x2="852" y2="692" class="r"/><text x="790" y="750" class="lbl" text-anchor="middle">adına (ops.)</text>
-<g><rect x="40" y="60" width="250" height="99" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M40 70 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="52" y="82" class="t">kategori</text>
-<text x="50" y="109" class="k" fill="#d9562b">PK</text>
-<text x="80" y="109" class="c" font-weight="700">kategori_id</text>
-<text x="280" y="109" class="ty" text-anchor="end">serial</text>
-<text x="50" y="128" class="k" fill="#2f9e6e">U</text>
-<text x="80" y="128" class="c">ad</text>
-<text x="280" y="128" class="ty" text-anchor="end">varchar(40)</text>
-<text x="80" y="147" class="c">sira</text>
-<text x="280" y="147" class="ty" text-anchor="end">smallint</text>
-</g><g><rect x="380" y="60" width="250" height="156" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M380 70 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="392" y="82" class="t">urun</text>
-<text x="390" y="109" class="k" fill="#d9562b">PK</text>
-<text x="420" y="109" class="c" font-weight="700">urun_id</text>
-<text x="620" y="109" class="ty" text-anchor="end">int ← urun_seq</text>
-<text x="390" y="128" class="k" fill="#5b4fcf">FK</text>
-<text x="420" y="128" class="c">kategori_id</text>
-<text x="620" y="128" class="ty" text-anchor="end">int</text>
-<text x="390" y="147" class="k" fill="#2f9e6e">U</text>
-<text x="420" y="147" class="c">ad</text>
-<text x="620" y="147" class="ty" text-anchor="end">varchar(60)</text>
-<text x="420" y="166" class="c">fiyat</text>
-<text x="620" y="166" class="ty" text-anchor="end">numeric  CHECK > 0</text>
-<text x="420" y="185" class="c">hazirlama_dk</text>
-<text x="620" y="185" class="ty" text-anchor="end">smallint</text>
-<text x="420" y="204" class="c">aktif</text>
-<text x="620" y="204" class="ty" text-anchor="end">boolean</text>
-</g><g><rect x="720" y="60" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M720 70 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="732" y="82" class="t">siparis_kalemi</text>
-<text x="730" y="109" class="k" fill="#d9562b">PK</text>
-<text x="760" y="109" class="c" font-weight="700">kalem_id</text>
-<text x="960" y="109" class="ty" text-anchor="end">serial</text>
-<text x="730" y="128" class="k" fill="#5b4fcf">FK</text>
-<text x="760" y="128" class="c">siparis_id</text>
-<text x="960" y="128" class="ty" text-anchor="end">int</text>
-<text x="730" y="147" class="k" fill="#5b4fcf">FK</text>
-<text x="760" y="147" class="c">urun_id</text>
-<text x="960" y="147" class="ty" text-anchor="end">int</text>
-<text x="760" y="166" class="c">adet</text>
-<text x="960" y="166" class="ty" text-anchor="end">smallint  CHECK 1–20</text>
-<text x="760" y="185" class="c">birim_fiyat</text>
-<text x="960" y="185" class="ty" text-anchor="end">numeric</text>
-<text x="760" y="204" class="c">aciklama</text>
-<text x="960" y="204" class="ty" text-anchor="end">varchar(100)</text>
-<text x="760" y="223" class="c">durum</text>
-<text x="960" y="223" class="ty" text-anchor="end">varchar(15)</text>
-<text x="760" y="242" class="c">eklenme</text>
-<text x="960" y="242" class="ty" text-anchor="end">timestamp</text>
-</g><g><rect x="1060" y="60" width="250" height="156" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M1060 70 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="1072" y="82" class="t">islem_log</text>
-<text x="1070" y="109" class="k" fill="#d9562b">PK</text>
-<text x="1100" y="109" class="c" font-weight="700">log_id</text>
-<text x="1300" y="109" class="ty" text-anchor="end">serial</text>
-<text x="1100" y="128" class="c">zaman</text>
-<text x="1300" y="128" class="ty" text-anchor="end">timestamp</text>
-<text x="1100" y="147" class="c">tablo</text>
-<text x="1300" y="147" class="ty" text-anchor="end">varchar(30)</text>
-<text x="1100" y="166" class="c">olay</text>
-<text x="1300" y="166" class="ty" text-anchor="end">varchar(10)</text>
-<text x="1100" y="185" class="c">kullanici</text>
-<text x="1300" y="185" class="ty" text-anchor="end">varchar(30)</text>
-<text x="1100" y="204" class="c">mesaj</text>
-<text x="1300" y="204" class="ty" text-anchor="end">text</text>
-</g><g><rect x="40" y="400" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M40 410 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="52" y="422" class="t">rezervasyon</text>
-<text x="50" y="449" class="k" fill="#d9562b">PK</text>
-<text x="80" y="449" class="c" font-weight="700">rezervasyon_id</text>
-<text x="280" y="449" class="ty" text-anchor="end">serial</text>
-<text x="50" y="468" class="k" fill="#5b4fcf">FK</text>
-<text x="80" y="468" class="c">masa_id</text>
-<text x="280" y="468" class="ty" text-anchor="end">int</text>
-<text x="50" y="487" class="k" fill="#5b4fcf">FK</text>
-<text x="80" y="487" class="c">musteri_id</text>
-<text x="280" y="487" class="ty" text-anchor="end">int</text>
-<text x="80" y="506" class="c">zaman</text>
-<text x="280" y="506" class="ty" text-anchor="end">timestamp</text>
-<text x="80" y="525" class="c">kisi_sayisi</text>
-<text x="280" y="525" class="ty" text-anchor="end">smallint  CHECK 1–12</text>
-<text x="80" y="544" class="c">durum</text>
-<text x="280" y="544" class="ty" text-anchor="end">varchar(10)</text>
-<text x="80" y="563" class="c">aciklama</text>
-<text x="280" y="563" class="ty" text-anchor="end">varchar(120)</text>
-<text x="80" y="582" class="c">olusturma</text>
-<text x="280" y="582" class="ty" text-anchor="end">timestamp</text>
-</g><g><rect x="380" y="400" width="250" height="137" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M380 410 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="392" y="422" class="t">masa</text>
-<text x="390" y="449" class="k" fill="#d9562b">PK</text>
-<text x="420" y="449" class="c" font-weight="700">masa_id</text>
-<text x="620" y="449" class="ty" text-anchor="end">serial</text>
-<text x="390" y="468" class="k" fill="#2f9e6e">U</text>
-<text x="420" y="468" class="c">masa_no</text>
-<text x="620" y="468" class="ty" text-anchor="end">smallint</text>
-<text x="420" y="487" class="c">kapasite</text>
-<text x="620" y="487" class="ty" text-anchor="end">smallint  CHECK 2–12</text>
-<text x="420" y="506" class="c">bolge</text>
-<text x="620" y="506" class="ty" text-anchor="end">varchar(10)</text>
-<text x="420" y="525" class="c">durum</text>
-<text x="620" y="525" class="ty" text-anchor="end">varchar(10)</text>
-</g><g><rect x="720" y="400" width="250" height="270" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M720 410 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="732" y="422" class="t">siparis</text>
-<text x="730" y="449" class="k" fill="#d9562b">PK</text>
-<text x="760" y="449" class="c" font-weight="700">siparis_id</text>
-<text x="960" y="449" class="ty" text-anchor="end">int ← siparis_seq</text>
-<text x="730" y="468" class="k" fill="#5b4fcf">FK</text>
-<text x="760" y="468" class="c">masa_id</text>
-<text x="960" y="468" class="ty" text-anchor="end">int</text>
-<text x="730" y="487" class="k" fill="#5b4fcf">FK</text>
-<text x="760" y="487" class="c">personel_id</text>
-<text x="960" y="487" class="ty" text-anchor="end">int</text>
-<text x="730" y="506" class="k" fill="#5b4fcf">FK</text>
-<text x="760" y="506" class="c">musteri_id</text>
-<text x="960" y="506" class="ty" text-anchor="end">int (null)</text>
-<text x="760" y="525" class="c">kisi_sayisi</text>
-<text x="960" y="525" class="ty" text-anchor="end">smallint</text>
-<text x="760" y="544" class="c">acilis</text>
-<text x="960" y="544" class="ty" text-anchor="end">timestamp</text>
-<text x="760" y="563" class="c">kapanis</text>
-<text x="960" y="563" class="ty" text-anchor="end">timestamp</text>
-<text x="760" y="582" class="c">durum</text>
-<text x="960" y="582" class="ty" text-anchor="end">varchar(10)</text>
-<text x="760" y="601" class="c">odeme_turu</text>
-<text x="960" y="601" class="ty" text-anchor="end">varchar(10)</text>
-<text x="760" y="620" class="c">indirim_yuzde</text>
-<text x="960" y="620" class="ty" text-anchor="end">numeric  CHECK 0–50</text>
-<text x="760" y="639" class="c">toplam_tutar</text>
-<text x="960" y="639" class="ty" text-anchor="end">numeric</text>
-<text x="760" y="658" class="c">odenen_tutar</text>
-<text x="960" y="658" class="ty" text-anchor="end">numeric (generated)</text>
-</g><g><rect x="1060" y="400" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M1060 410 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="1072" y="422" class="t">personel</text>
-<text x="1070" y="449" class="k" fill="#d9562b">PK</text>
-<text x="1100" y="449" class="c" font-weight="700">personel_id</text>
-<text x="1300" y="449" class="ty" text-anchor="end">serial</text>
-<text x="1100" y="468" class="c">ad_soyad</text>
-<text x="1300" y="468" class="ty" text-anchor="end">varchar(60)</text>
-<text x="1070" y="487" class="k" fill="#2f9e6e">U</text>
-<text x="1100" y="487" class="c">kullanici_adi</text>
-<text x="1300" y="487" class="ty" text-anchor="end">varchar(30)</text>
-<text x="1100" y="506" class="c">sifre_hash</text>
-<text x="1300" y="506" class="ty" text-anchor="end">text (bcrypt)</text>
-<text x="1100" y="525" class="c">rol</text>
-<text x="1300" y="525" class="ty" text-anchor="end">admin|garson|mutfak</text>
-<text x="1100" y="544" class="c">telefon</text>
-<text x="1300" y="544" class="ty" text-anchor="end">varchar(11)</text>
-<text x="1100" y="563" class="c">ise_giris</text>
-<text x="1300" y="563" class="ty" text-anchor="end">date</text>
-<text x="1100" y="582" class="c">aktif</text>
-<text x="1300" y="582" class="ty" text-anchor="end">boolean</text>
-</g><g><rect x="380" y="720" width="250" height="118" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
-<path d="M380 730 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
-<text x="392" y="742" class="t">musteri</text>
-<text x="390" y="769" class="k" fill="#d9562b">PK</text>
-<text x="420" y="769" class="c" font-weight="700">musteri_id</text>
-<text x="620" y="769" class="ty" text-anchor="end">serial</text>
-<text x="420" y="788" class="c">ad_soyad</text>
-<text x="620" y="788" class="ty" text-anchor="end">varchar(60)</text>
-<text x="390" y="807" class="k" fill="#2f9e6e">U</text>
-<text x="420" y="807" class="c">telefon</text>
-<text x="620" y="807" class="ty" text-anchor="end">varchar(11)</text>
-<text x="420" y="826" class="c">kayit_tarihi</text>
-<text x="620" y="826" class="ty" text-anchor="end">date</text>
+<text x="30" y="40" font-size="20" font-weight="800" fill="#1d2433">TableFlow — İlişkisel şema diyagramı (crow’s foot)</text>
+<polyline points="280,87 360,87" fill="none" class="r"/><line x1="290" y1="94" x2="290" y2="80" class="r"/><line x1="296" y1="94" x2="296" y2="80" class="r"/><line x1="344" y1="87" x2="360" y2="78" class="r"/><line x1="344" y1="87" x2="360" y2="87" class="r"/><line x1="344" y1="87" x2="360" y2="96" class="r"/><line x1="338" y1="80" x2="338" y2="94" class="r"/><text x="320.0" y="72" class="lbl" text-anchor="middle">içerir</text><polyline points="610,87 690,87" fill="none" class="r"/><line x1="620" y1="94" x2="620" y2="80" class="r"/><line x1="626" y1="94" x2="626" y2="80" class="r"/><line x1="674" y1="87" x2="690" y2="78" class="r"/><line x1="674" y1="87" x2="690" y2="87" class="r"/><line x1="674" y1="87" x2="690" y2="96" class="r"/><line x1="668" y1="80" x2="668" y2="94" class="r"/><text x="650.0" y="72" class="lbl" text-anchor="middle">seçilir</text><polyline points="815,330 815,264" fill="none" class="r"/><line x1="822" y1="320" x2="808" y2="320" class="r"/><line x1="822" y1="314" x2="808" y2="314" class="r"/><line x1="815" y1="280" x2="806" y2="264" class="r"/><line x1="815" y1="280" x2="815" y2="264" class="r"/><line x1="815" y1="280" x2="824" y2="264" class="r"/><line x1="808" y1="286" x2="822" y2="286" class="r"/><text x="855" y="301.0" class="lbl" text-anchor="middle">kalemleri</text><polyline points="610,347 690,347" fill="none" class="r"/><line x1="620" y1="354" x2="620" y2="340" class="r"/><line x1="626" y1="354" x2="626" y2="340" class="r"/><line x1="674" y1="347" x2="690" y2="338" class="r"/><line x1="674" y1="347" x2="690" y2="347" class="r"/><line x1="674" y1="347" x2="690" y2="356" class="r"/><line x1="668" y1="340" x2="668" y2="354" class="r"/><text x="650.0" y="332" class="lbl" text-anchor="middle">açılır</text><polyline points="815,680 815,600" fill="none" class="r"/><line x1="822" y1="670" x2="808" y2="670" class="r"/><line x1="822" y1="664" x2="808" y2="664" class="r"/><line x1="815" y1="616" x2="806" y2="600" class="r"/><line x1="815" y1="616" x2="815" y2="600" class="r"/><line x1="815" y1="616" x2="824" y2="600" class="r"/><line x1="808" y1="622" x2="822" y2="622" class="r"/><text x="870" y="644.0" class="lbl" text-anchor="middle">alır (garson)</text><polyline points="360,430 320,430 320,710 280,710" fill="none" class="r"/><line x1="350" y1="423" x2="350" y2="437" class="r"/><line x1="344" y1="423" x2="344" y2="437" class="r"/><line x1="296" y1="710" x2="280" y2="719" class="r"/><line x1="296" y1="710" x2="280" y2="710" class="r"/><line x1="296" y1="710" x2="280" y2="701" class="r"/><line x1="302" y1="717" x2="302" y2="703" class="r"/><text x="352" y="565.0" class="lbl" text-anchor="middle">ayrılır</text><polyline points="360,760 280,760" fill="none" class="r"/><line x1="350" y1="753" x2="350" y2="767" class="r"/><line x1="344" y1="753" x2="344" y2="767" class="r"/><line x1="296" y1="760" x2="280" y2="769" class="r"/><line x1="296" y1="760" x2="280" y2="760" class="r"/><line x1="296" y1="760" x2="280" y2="751" class="r"/><line x1="302" y1="767" x2="302" y2="753" class="r"/><text x="320" y="742" class="lbl" text-anchor="middle">yaptırır</text><polyline points="485,680 485,540 690,540" fill="none" class="r"/><line x1="492" y1="670" x2="478" y2="670" class="r"/><circle cx="485" cy="660" r="5" fill="#fff" class="r"/><line x1="674" y1="540" x2="690" y2="531" class="r"/><line x1="674" y1="540" x2="690" y2="540" class="r"/><line x1="674" y1="540" x2="690" y2="549" class="r"/><line x1="668" y1="533" x2="668" y2="547" class="r"/><text x="590" y="532" class="lbl" text-anchor="middle">adına (ops.)</text>
+<g><rect x="30" y="70" width="250" height="99" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M30 80 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="42" y="92" class="t">kategori</text>
+<text x="40" y="119" class="k" fill="#d9562b">PK</text>
+<text x="70" y="119" class="c" font-weight="700">kategori_id</text>
+<text x="270" y="119" class="ty" text-anchor="end">serial</text>
+<text x="40" y="138" class="k" fill="#2f9e6e">U</text>
+<text x="70" y="138" class="c">ad</text>
+<text x="270" y="138" class="ty" text-anchor="end">varchar(40)</text>
+<text x="70" y="157" class="c">sira</text>
+<text x="270" y="157" class="ty" text-anchor="end">smallint</text>
+</g><g><rect x="360" y="70" width="250" height="156" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M360 80 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="372" y="92" class="t">urun</text>
+<text x="370" y="119" class="k" fill="#d9562b">PK</text>
+<text x="400" y="119" class="c" font-weight="700">urun_id</text>
+<text x="600" y="119" class="ty" text-anchor="end">int ← urun_seq</text>
+<text x="370" y="138" class="k" fill="#5b4fcf">FK</text>
+<text x="400" y="138" class="c">kategori_id</text>
+<text x="600" y="138" class="ty" text-anchor="end">int</text>
+<text x="370" y="157" class="k" fill="#2f9e6e">U</text>
+<text x="400" y="157" class="c">ad</text>
+<text x="600" y="157" class="ty" text-anchor="end">varchar(60)</text>
+<text x="400" y="176" class="c">fiyat</text>
+<text x="600" y="176" class="ty" text-anchor="end">numeric  CHECK > 0</text>
+<text x="400" y="195" class="c">hazirlama_dk</text>
+<text x="600" y="195" class="ty" text-anchor="end">smallint</text>
+<text x="400" y="214" class="c">aktif</text>
+<text x="600" y="214" class="ty" text-anchor="end">boolean</text>
+</g><g><rect x="690" y="70" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M690 80 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="702" y="92" class="t">siparis_kalemi</text>
+<text x="700" y="119" class="k" fill="#d9562b">PK</text>
+<text x="730" y="119" class="c" font-weight="700">kalem_id</text>
+<text x="930" y="119" class="ty" text-anchor="end">serial</text>
+<text x="700" y="138" class="k" fill="#5b4fcf">FK</text>
+<text x="730" y="138" class="c">siparis_id</text>
+<text x="930" y="138" class="ty" text-anchor="end">int</text>
+<text x="700" y="157" class="k" fill="#5b4fcf">FK</text>
+<text x="730" y="157" class="c">urun_id</text>
+<text x="930" y="157" class="ty" text-anchor="end">int</text>
+<text x="730" y="176" class="c">adet</text>
+<text x="930" y="176" class="ty" text-anchor="end">smallint  CHECK 1–20</text>
+<text x="730" y="195" class="c">birim_fiyat</text>
+<text x="930" y="195" class="ty" text-anchor="end">numeric</text>
+<text x="730" y="214" class="c">aciklama</text>
+<text x="930" y="214" class="ty" text-anchor="end">varchar(100)</text>
+<text x="730" y="233" class="c">durum</text>
+<text x="930" y="233" class="ty" text-anchor="end">varchar(15)</text>
+<text x="730" y="252" class="c">eklenme</text>
+<text x="930" y="252" class="ty" text-anchor="end">timestamp</text>
+</g><g><rect x="30" y="330" width="250" height="156" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M30 340 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="42" y="352" class="t">islem_log</text>
+<text x="40" y="379" class="k" fill="#d9562b">PK</text>
+<text x="70" y="379" class="c" font-weight="700">log_id</text>
+<text x="270" y="379" class="ty" text-anchor="end">serial</text>
+<text x="70" y="398" class="c">zaman</text>
+<text x="270" y="398" class="ty" text-anchor="end">timestamp</text>
+<text x="70" y="417" class="c">tablo</text>
+<text x="270" y="417" class="ty" text-anchor="end">varchar(30)</text>
+<text x="70" y="436" class="c">olay</text>
+<text x="270" y="436" class="ty" text-anchor="end">varchar(10)</text>
+<text x="70" y="455" class="c">kullanici</text>
+<text x="270" y="455" class="ty" text-anchor="end">varchar(30)</text>
+<text x="70" y="474" class="c">mesaj</text>
+<text x="270" y="474" class="ty" text-anchor="end">text</text>
+</g><g><rect x="30" y="680" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M30 690 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="42" y="702" class="t">rezervasyon</text>
+<text x="40" y="729" class="k" fill="#d9562b">PK</text>
+<text x="70" y="729" class="c" font-weight="700">rezervasyon_id</text>
+<text x="270" y="729" class="ty" text-anchor="end">serial</text>
+<text x="40" y="748" class="k" fill="#5b4fcf">FK</text>
+<text x="70" y="748" class="c">masa_id</text>
+<text x="270" y="748" class="ty" text-anchor="end">int</text>
+<text x="40" y="767" class="k" fill="#5b4fcf">FK</text>
+<text x="70" y="767" class="c">musteri_id</text>
+<text x="270" y="767" class="ty" text-anchor="end">int</text>
+<text x="70" y="786" class="c">zaman</text>
+<text x="270" y="786" class="ty" text-anchor="end">timestamp</text>
+<text x="70" y="805" class="c">kisi_sayisi</text>
+<text x="270" y="805" class="ty" text-anchor="end">smallint  CHECK 1–12</text>
+<text x="70" y="824" class="c">durum</text>
+<text x="270" y="824" class="ty" text-anchor="end">varchar(10)</text>
+<text x="70" y="843" class="c">aciklama</text>
+<text x="270" y="843" class="ty" text-anchor="end">varchar(120)</text>
+<text x="70" y="862" class="c">olusturma</text>
+<text x="270" y="862" class="ty" text-anchor="end">timestamp</text>
+</g><g><rect x="360" y="330" width="250" height="137" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M360 340 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="372" y="352" class="t">masa</text>
+<text x="370" y="379" class="k" fill="#d9562b">PK</text>
+<text x="400" y="379" class="c" font-weight="700">masa_id</text>
+<text x="600" y="379" class="ty" text-anchor="end">serial</text>
+<text x="370" y="398" class="k" fill="#2f9e6e">U</text>
+<text x="400" y="398" class="c">masa_no</text>
+<text x="600" y="398" class="ty" text-anchor="end">smallint</text>
+<text x="400" y="417" class="c">kapasite</text>
+<text x="600" y="417" class="ty" text-anchor="end">smallint  CHECK 2–12</text>
+<text x="400" y="436" class="c">bolge</text>
+<text x="600" y="436" class="ty" text-anchor="end">varchar(10)</text>
+<text x="400" y="455" class="c">durum</text>
+<text x="600" y="455" class="ty" text-anchor="end">varchar(10)</text>
+</g><g><rect x="690" y="330" width="250" height="270" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M690 340 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="702" y="352" class="t">siparis</text>
+<text x="700" y="379" class="k" fill="#d9562b">PK</text>
+<text x="730" y="379" class="c" font-weight="700">siparis_id</text>
+<text x="930" y="379" class="ty" text-anchor="end">int ← siparis_seq</text>
+<text x="700" y="398" class="k" fill="#5b4fcf">FK</text>
+<text x="730" y="398" class="c">masa_id</text>
+<text x="930" y="398" class="ty" text-anchor="end">int</text>
+<text x="700" y="417" class="k" fill="#5b4fcf">FK</text>
+<text x="730" y="417" class="c">personel_id</text>
+<text x="930" y="417" class="ty" text-anchor="end">int</text>
+<text x="700" y="436" class="k" fill="#5b4fcf">FK</text>
+<text x="730" y="436" class="c">musteri_id</text>
+<text x="930" y="436" class="ty" text-anchor="end">int (null)</text>
+<text x="730" y="455" class="c">kisi_sayisi</text>
+<text x="930" y="455" class="ty" text-anchor="end">smallint</text>
+<text x="730" y="474" class="c">acilis</text>
+<text x="930" y="474" class="ty" text-anchor="end">timestamp</text>
+<text x="730" y="493" class="c">kapanis</text>
+<text x="930" y="493" class="ty" text-anchor="end">timestamp</text>
+<text x="730" y="512" class="c">durum</text>
+<text x="930" y="512" class="ty" text-anchor="end">varchar(10)</text>
+<text x="730" y="531" class="c">odeme_turu</text>
+<text x="930" y="531" class="ty" text-anchor="end">varchar(10)</text>
+<text x="730" y="550" class="c">indirim_yuzde</text>
+<text x="930" y="550" class="ty" text-anchor="end">numeric  CHECK 0–50</text>
+<text x="730" y="569" class="c">toplam_tutar</text>
+<text x="930" y="569" class="ty" text-anchor="end">numeric</text>
+<text x="730" y="588" class="c">odenen_tutar</text>
+<text x="930" y="588" class="ty" text-anchor="end">numeric (generated)</text>
+</g><g><rect x="690" y="680" width="250" height="194" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M690 690 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="702" y="702" class="t">personel</text>
+<text x="700" y="729" class="k" fill="#d9562b">PK</text>
+<text x="730" y="729" class="c" font-weight="700">personel_id</text>
+<text x="930" y="729" class="ty" text-anchor="end">serial</text>
+<text x="730" y="748" class="c">ad_soyad</text>
+<text x="930" y="748" class="ty" text-anchor="end">varchar(60)</text>
+<text x="700" y="767" class="k" fill="#2f9e6e">U</text>
+<text x="730" y="767" class="c">kullanici_adi</text>
+<text x="930" y="767" class="ty" text-anchor="end">varchar(30)</text>
+<text x="730" y="786" class="c">sifre_hash</text>
+<text x="930" y="786" class="ty" text-anchor="end">text (bcrypt)</text>
+<text x="730" y="805" class="c">rol</text>
+<text x="930" y="805" class="ty" text-anchor="end">admin|garson|mutfak</text>
+<text x="730" y="824" class="c">telefon</text>
+<text x="930" y="824" class="ty" text-anchor="end">varchar(11)</text>
+<text x="730" y="843" class="c">ise_giris</text>
+<text x="930" y="843" class="ty" text-anchor="end">date</text>
+<text x="730" y="862" class="c">aktif</text>
+<text x="930" y="862" class="ty" text-anchor="end">boolean</text>
+</g><g><rect x="360" y="680" width="250" height="118" rx="10" fill="#fff" stroke="#1d2433" stroke-width="1.5"/>
+<path d="M360 690 a10 10 0 0 1 10 -10 h230 a10 10 0 0 1 10 10 v24 h-250 z" fill="#1d2433"/>
+<text x="372" y="702" class="t">musteri</text>
+<text x="370" y="729" class="k" fill="#d9562b">PK</text>
+<text x="400" y="729" class="c" font-weight="700">musteri_id</text>
+<text x="600" y="729" class="ty" text-anchor="end">serial</text>
+<text x="400" y="748" class="c">ad_soyad</text>
+<text x="600" y="748" class="ty" text-anchor="end">varchar(60)</text>
+<text x="370" y="767" class="k" fill="#2f9e6e">U</text>
+<text x="400" y="767" class="c">telefon</text>
+<text x="600" y="767" class="ty" text-anchor="end">varchar(11)</text>
+<text x="400" y="786" class="c">kayit_tarihi</text>
+<text x="600" y="786" class="ty" text-anchor="end">date</text>
 </g>
-<text x="1060" y="238" class="ty">trigger'ların yazdığı olay kaydı (ilişkisiz)</text>
+<text x="30" y="508" class="ty">trigger'ların yazdığı olay kaydı (ilişkisiz)</text>
+<text x="30" y="906" font-size="12" fill="#6b7486">PK birincil anahtar · FK yabancı anahtar · U unique · ─┤├ tam olarak bir · ─○┤ sıfır veya bir · ─&lt; çok</text>
 </svg>
