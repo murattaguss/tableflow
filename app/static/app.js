@@ -10,7 +10,7 @@
     danger: "İşlem yapılamadı",
     warning: "Dikkat",
     info: "Bilgi",
-    trigger: "Bilgi",
+    trigger: "Trigger çalıştı",
   };
   const kalici = sessionStorage.getItem("tfKaliciBildirim") === "1";
 
@@ -144,10 +144,12 @@
     const urunler = $$(".product", cekmece);
     const ara = $("#urun-ara", cekmece);
     let kategori = "";
+    // I/ı ve İ/i ayrımı aramayı etkilemesin ("ızgara", "Izgara", "izgara" aynı sonucu verir)
+    const sade = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i");
     const suz = () => {
-      const q = (ara?.value || "").toLocaleLowerCase("tr");
+      const q = sade(ara?.value || "");
       urunler.forEach((u) => {
-        const uyar = (!kategori || u.dataset.kat === kategori) && (!q || u.dataset.ad.includes(q));
+        const uyar = (!kategori || u.dataset.kat === kategori) && (!q || sade(u.dataset.ad).includes(q));
         u.hidden = !uyar;
       });
     };

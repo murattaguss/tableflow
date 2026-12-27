@@ -12,6 +12,6 @@ PY="python3"; [ -x .venv/bin/python ] && PY=.venv/bin/python
 "$PY" scripts/build_schema.py
 
 echo ">> $DB veritabanı yeniden oluşturuluyor ($PGUSER@$PGHOST:$PGPORT)"
-"$PSQL" -d postgres -v ON_ERROR_STOP=1 -q -c "DROP DATABASE IF EXISTS $DB WITH (FORCE);" -c "CREATE DATABASE $DB;"
+"$PSQL" -d postgres -v ON_ERROR_STOP=1 -q -c "DROP DATABASE IF EXISTS $DB WITH (FORCE);" -c "CREATE DATABASE $DB TEMPLATE template0 ENCODING 'UTF8';"
 "$PSQL" -d "$DB" -v ON_ERROR_STOP=1 -q -f tableflow_schema.sql
 echo ">> Hazır. Uygulama bağlantısı: postgresql+psycopg://tf_app:tableflow@$PGHOST:$PGPORT/$DB"

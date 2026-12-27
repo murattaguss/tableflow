@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from fastapi import APIRouter, Form, Request
 
 from .. import queries as Q
-from ..web import db_islem, flash, oku, render, rol, yonlendir
+from ..web import db_islem, flash, oku, render, rol, tr_baslik, yonlendir
 
 router = APIRouter()
 
@@ -58,6 +58,9 @@ def rezervasyon(request: Request, q: str = "", musteri_id: int | None = None,
             else:
                 arama_sql, desen = Q.MUSTERI_ARA_AD, _like_desen(q)
             arama = t.all(arama_sql, desen=desen)
+            if not arama and arama_sql == Q.MUSTERI_ARA_AD:
+                desen = _like_desen(tr_baslik(q))
+                arama = t.all(arama_sql, desen=desen)
             plan = t.explain(arama_sql, desen=desen)
         if musteri_id:
             musteri = t.one(Q.MUSTERI_BILGI, musteri_id=musteri_id)

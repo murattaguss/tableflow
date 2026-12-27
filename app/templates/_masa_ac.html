@@ -1,3 +1,5 @@
+{# rezervasyon 2 saatten uzaksa masa boş sayılır, başka müşteriye açılabilir #}
+{% set rezerve = m.durum == 'rezerve' %}
 <div class="dw-narrow"></div>
 <div class="dw-head">
   <div class="dw-no">{{ m.masa_no }}</div>
@@ -14,16 +16,16 @@
       <div class="res-card">
         <div><b>{{ m.rez_musteri }} · {{ m.rez_zaman|saat }}</b><span class="small muted">{{ m.rez_kisi }} kişilik rezervasyon.</span></div>
       </div>
-      <input type="hidden" name="musteri_id" value="{{ m.rez_musteri_id }}">
       {% endif %}
+      {% if rezerve %}<input type="hidden" name="musteri_id" value="{{ m.rez_musteri_id }}">{% endif %}
       <div class="panel">
         <div class="panel-head"><h2>Yeni adisyon</h2></div>
         <div class="panel-body form-grid">
           <div class="field c4">
             <label class="lbl" for="kisi">Kişi sayısı</label>
-            <input class="input" id="kisi" type="number" name="kisi_sayisi" value="{{ m.rez_kisi or 2 }}" min="1" required data-autofocus>
+            <input class="input" id="kisi" type="number" name="kisi_sayisi" value="{{ m.rez_kisi if rezerve else 2 }}" min="1" required data-autofocus>
           </div>
-          {% if not m.rez_id %}
+          {% if not rezerve %}
           <div class="field c8">
             <label class="lbl" for="tel">Müşteri telefonu <span class="faint">(isteğe bağlı)</span></label>
             <input class="input" id="tel" type="tel" name="telefon" placeholder="05XX XXX XX XX">
@@ -39,7 +41,7 @@
           {% endif %}
         </div>
         <div class="panel-foot row" style="justify-content:flex-end">
-          <button class="btn primary" type="submit">{{ 'Misafir geldi, masayı aç' if m.rez_id else 'Masayı aç' }}</button>
+          <button class="btn primary" type="submit">{{ 'Misafir geldi, masayı aç' if rezerve else 'Masayı aç' }}</button>
         </div>
       </div>
     </form>

@@ -35,7 +35,8 @@ LEFT JOIN LATERAL (
         WHERE rz.masa_id = m.masa_id
           AND rz.durum = 'aktif'
           AND rz.zaman >= now() - INTERVAL '30 minutes'
-          AND rz.zaman::date = CURRENT_DATE
+          AND (rz.zaman::date = CURRENT_DATE
+               OR rz.zaman <= now() + INTERVAL '2 hours')
         ORDER BY rz.zaman
         LIMIT 1
      ) r ON TRUE

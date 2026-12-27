@@ -8,6 +8,10 @@ Rapor: `docs/TableFlow_Rapor.pdf`
 
 ## Çalıştırma
 
+Python 3.11 veya üstü ve PostgreSQL gerekiyor.
+
+macOS / Linux:
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -15,9 +19,19 @@ PGUSER=postgres ./scripts/setup_db.sh
 ./run.sh
 ```
 
+Windows (cmd):
+
+```bat
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+set PG_BIN=C:\Program Files\PostgreSQL\17\bin
+scripts\setup_db.bat
+.venv\Scripts\uvicorn app.main:app
+```
+
 Sonra http://127.0.0.1:8000
 
-`setup_db.sh` sadece `tableflow` veritabanını silip baştan kuruyor. PostgreSQL farklı porttaysa `PGPORT=5433` gibi verilebilir, uygulama için de `.env.example`'ı `.env` yapıp adresi değiştirmek yeterli. Windows'ta `scripts\setup_db.bat` var.
+`setup_db` sadece `tableflow` veritabanını silip baştan kuruyor. PostgreSQL farklı porttaysa `PGPORT=5433` gibi verilebilir, uygulama için de `.env.example`'ı `.env` yapıp adresi değiştirmek yeterli.
 
 ## Giriş
 

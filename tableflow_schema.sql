@@ -6,6 +6,7 @@
 
 -- eski nesneleri siler (pgAdmin'den tekrar çalıştırırken lazım)
 
+SET client_encoding = 'UTF8';         -- Türkçe Windows'ta psql WIN1254 seçiyor, dosya UTF-8
 SET client_min_messages = warning;   -- "does not exist, skipping" uyarılarını gizle
 
 DROP VIEW IF EXISTS v_masa_durumu, v_mutfak_kuyrugu, v_rezervasyon_detay CASCADE;
@@ -226,7 +227,8 @@ LEFT JOIN LATERAL (
         WHERE rz.masa_id = m.masa_id
           AND rz.durum = 'aktif'
           AND rz.zaman >= now() - INTERVAL '30 minutes'
-          AND rz.zaman::date = CURRENT_DATE
+          AND (rz.zaman::date = CURRENT_DATE
+               OR rz.zaman <= now() + INTERVAL '2 hours')
         ORDER BY rz.zaman
         LIMIT 1
      ) r ON TRUE
@@ -854,9 +856,10 @@ BEGIN
     IF TG_OP = 'INSERT' THEN
         v_mesaj := format('Rezervasyon #%s kaydedildi: Masa %s, %s kişi, %s. Masa şu an: %s.',
                           NEW.rezervasyon_id, v_masa, NEW.kisi_sayisi,
-                          to_char(NEW.zaman, 'DD.MM.YYYY HH24:MI'), v_yeni);
+                          to_char(NEW.zaman, 'DD.MM.YYYY HH24:MI'), replace(v_yeni, 'bos', 'boş'));
     ELSIF NEW.durum = 'iptal' AND OLD.durum <> 'iptal' THEN
-        v_mesaj := format('Rezervasyon #%s iptal edildi. Masa %s şu an: %s.', NEW.rezervasyon_id, v_masa, v_yeni);
+        v_mesaj := format('Rezervasyon #%s iptal edildi. Masa %s şu an: %s.',
+                          NEW.rezervasyon_id, v_masa, replace(v_yeni, 'bos', 'boş'));
     ELSIF NEW.durum = 'geldi' AND OLD.durum <> 'geldi' THEN
         v_mesaj := format('Rezervasyon #%s: müşteri geldi (Masa %s).', NEW.rezervasyon_id, v_masa);
     ELSE

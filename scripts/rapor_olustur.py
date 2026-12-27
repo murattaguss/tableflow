@@ -326,6 +326,10 @@ def main() -> None:
             rez = t.one("SELECT masa_id, musteri_id, zaman FROM rezervasyon WHERE durum = 'aktif' "
                         "AND zaman > now() + interval '1 day' ORDER BY zaman LIMIT 1")
             kategori = t.scalar("SELECT kategori_id FROM kategori WHERE ad = 'Tatlılar'")
+            hareket = t.one("SELECT r.masa_id, r.zaman::date AS gun FROM rezervasyon r "    # UNION'da iki kaynak da görünsün
+                            "JOIN siparis s ON s.masa_id = r.masa_id AND s.acilis::date = r.zaman::date "
+                            "WHERE r.durum = 'geldi' GROUP BY r.masa_id, r.zaman HAVING COUNT(*) = 1 "
+                            "ORDER BY r.zaman DESC LIMIT 1")
         sid = acik["siparis_id"]
 
         _istek("POST", f"/siparis/{sid}/kalem", {"urun_id": cay, "adet": 2, "aciklama": "demlik"}, garson)
@@ -347,9 +351,9 @@ def main() -> None:
         dun = (date.today() - timedelta(days=1)).isoformat()
         e["r_ciro"] = ekran("09_rapor_ciro", f"/raporlar?sekme=ciro&tarih={dun}", admin, 1000)
         e["r_satan"] = ekran("10_rapor_en_cok_satanlar", "/raporlar?sekme=satanlar", admin, 900)
-        e["r_garson"] = ekran("11_rapor_garson_having", "/raporlar?sekme=garson", admin, 650)
+        e["r_garson"] = ekran("11_rapor_garson_having", "/raporlar?sekme=garson&min_siparis=15", admin, 650)
         e["r_except"] = ekran("12_rapor_except", "/raporlar?sekme=satilmayan", admin, 650)
-        e["r_union"] = ekran("13_rapor_union", f"/raporlar?sekme=gecmis&masa_id=3&gecmis_tarihi={date.today()}", admin, 700)
+        e["r_union"] = ekran("13_rapor_union", f"/raporlar?sekme=gecmis&masa_id={hareket['masa_id']}&gecmis_tarihi={hareket['gun']}", admin, 700)
         e["r_intersect"] = ekran("14_rapor_intersect", "/raporlar?sekme=sadik", admin, 750)
         e["yonetim"] = ekran("15_yonetim", "/yonetim?sekme=yetki", admin, 900)
     finally:

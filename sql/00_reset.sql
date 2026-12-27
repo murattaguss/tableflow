@@ -1,5 +1,6 @@
 -- eski nesneleri siler (pgAdmin'den tekrar çalıştırırken lazım)
 
+SET client_encoding = 'UTF8';         -- Türkçe Windows'ta psql WIN1254 seçiyor, dosya UTF-8
 SET client_min_messages = warning;   -- "does not exist, skipping" uyarılarını gizle
 
 DROP VIEW IF EXISTS v_masa_durumu, v_mutfak_kuyrugu, v_rezervasyon_detay CASCADE;

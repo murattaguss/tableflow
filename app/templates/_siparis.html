@@ -28,7 +28,7 @@
       {% for kat, urunler in kategoriler.items() %}{% for u in urunler %}
       <form method="post" action="/siparis/{{ s.siparis_id }}/kalem" data-ajax style="display:contents">
         <input type="hidden" name="urun_id" value="{{ u.urun_id }}"><input type="hidden" name="adet" value="1">
-        <button class="product" type="submit" data-kat="{{ kat }}" data-ad="{{ u.ad|lower }}" title="{{ u.ad }} ekle">
+        <button class="product" type="submit" data-kat="{{ kat }}" data-ad="{{ u.ad }}" title="{{ u.ad }} ekle">
           <span class="n">{{ u.ad }}</span>
           <span class="p"><span>{{ u.fiyat|tl }}</span></span>
         </button>

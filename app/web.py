@@ -185,6 +185,12 @@ def hata_mesaji(hata: DBAPIError, user: dict | None) -> tuple[str, str | None]:
     return "İşlem tamamlanamadı.", mesaj
 
 
+def tr_baslik(metin: str) -> str:
+    """ "irem kılıç" → "İrem Kılıç". lower() i/İ ve ı/I harflerini eşlemediği için aramada ikinci deneme."""
+    return " ".join(k[:1].replace("i", "İ").upper() + k[1:].replace("I", "ı").replace("İ", "i").lower()
+                    for k in metin.split(" "))
+
+
 def db_islem(request: Request, user: dict | None, islem: Callable[[db.Tx], Any],
              basari: str | Callable[[Any], str] | None = None,
              notice_turu: str = "trigger") -> tuple[bool, Any]:

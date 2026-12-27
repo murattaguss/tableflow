@@ -327,9 +327,10 @@ BEGIN
     IF TG_OP = 'INSERT' THEN
         v_mesaj := format('Rezervasyon #%s kaydedildi: Masa %s, %s kişi, %s. Masa şu an: %s.',
                           NEW.rezervasyon_id, v_masa, NEW.kisi_sayisi,
-                          to_char(NEW.zaman, 'DD.MM.YYYY HH24:MI'), v_yeni);
+                          to_char(NEW.zaman, 'DD.MM.YYYY HH24:MI'), replace(v_yeni, 'bos', 'boş'));
     ELSIF NEW.durum = 'iptal' AND OLD.durum <> 'iptal' THEN
-        v_mesaj := format('Rezervasyon #%s iptal edildi. Masa %s şu an: %s.', NEW.rezervasyon_id, v_masa, v_yeni);
+        v_mesaj := format('Rezervasyon #%s iptal edildi. Masa %s şu an: %s.',
+                          NEW.rezervasyon_id, v_masa, replace(v_yeni, 'bos', 'boş'));
     ELSIF NEW.durum = 'geldi' AND OLD.durum <> 'geldi' THEN
         v_mesaj := format('Rezervasyon #%s: müşteri geldi (Masa %s).', NEW.rezervasyon_id, v_masa);
     ELSE

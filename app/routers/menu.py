@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from fastapi import APIRouter, Form, Request
 
 from .. import queries as Q
-from ..web import db_islem, flash, oku, render, rol, yonlendir
+from ..web import db_islem, flash, oku, render, rol, tr_baslik, yonlendir
 
 router = APIRouter()
 
@@ -23,7 +23,9 @@ def menu(request: Request, q: str = "", kategori_id: int = 0, user=rol("admin", 
 
     def veri(t):
         seq = t.one(Q.URUN_SEQ_DURUM) if user["rol"] == "admin" else None
-        return t.all(Q.MENU_LISTE, kategori_id=kategori_id, desen="%" + desen), t.all(Q.KATEGORI_LISTE), seq
+        urunler = (t.all(Q.MENU_LISTE, kategori_id=kategori_id, desen="%" + desen)
+                   or t.all(Q.MENU_LISTE, kategori_id=kategori_id, desen="%" + tr_baslik(desen)))
+        return urunler, t.all(Q.KATEGORI_LISTE), seq
 
     urunler, kategoriler, seq = oku(request, user, veri, ([], [], None))
     sorgular = [("Menü listesi", Q.MENU_LISTE), ("Ürün ekle (INSERT + urun_seq)", Q.URUN_EKLE),
